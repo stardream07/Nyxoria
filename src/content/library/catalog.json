@@ -1,0 +1,298 @@
+[
+  {
+    "id": "a-scandal-in-bohemia",
+    "ownerId": "me",
+    "title": "A Scandal in Bohemia",
+    "author": "Arthur Conan Doyle",
+    "summary": "A masked visitor who is plainly a king asks Sherlock Holmes to recover a compromising photograph from Irene Adler, an American opera singer who proves far harder to outwit than either man expects.",
+    "rating": "general",
+    "fandoms": ["Sherlock Holmes"],
+    "characters": ["Sherlock Holmes", "John Watson", "Irene Adler", "King of Bohemia", "Godfrey Norton"],
+    "relationships": ["Sherlock Holmes & John Watson", "Sherlock Holmes & Irene Adler"],
+    "categories": ["Gen"],
+    "tags": ["Mystery", "Case Fic", "Victorian London", "Disguise", "Short Story"],
+    "warnings": ["Substance use"],
+    "spoilerTags": [],
+    "status": "complete",
+    "publishedAt": "1891-07-01",
+    "publicDomain": {
+      "firstPublished": "The Strand Magazine, July 1891",
+      "year": 1891,
+      "edition": "Standard Ebooks edition of The Adventures of Sherlock Holmes",
+      "editionUrl": "https://standardebooks.org/ebooks/arthur-conan-doyle/the-adventures-of-sherlock-holmes"
+    },
+    "chapters": [
+      { "id": "c1", "title": "Part I", "file": "a-scandal-in-bohemia-1.txt" },
+      { "id": "c2", "title": "Part II", "file": "a-scandal-in-bohemia-2.txt" },
+      { "id": "c3", "title": "Part III", "file": "a-scandal-in-bohemia-3.txt" }
+    ]
+  },
+  {
+    "id": "the-happy-prince",
+    "ownerId": "me",
+    "title": "The Happy Prince",
+    "author": "Oscar Wilde",
+    "summary": "A gilded statue who can see all the misery of his city asks a swallow, already late for Egypt, to stay one more night and give away his jewels and gold.",
+    "rating": "general",
+    "fandoms": ["The Happy Prince and Other Tales"],
+    "characters": ["The Happy Prince", "The Swallow"],
+    "relationships": ["The Happy Prince & The Swallow"],
+    "categories": ["Gen"],
+    "tags": ["Fairy Tale", "Bittersweet", "Kindness", "Sacrifice", "Winter", "Short Story"],
+    "warnings": ["Character death"],
+    "spoilerTags": ["Sacrifice"],
+    "status": "complete",
+    "publishedAt": "1888-05-01",
+    "publicDomain": {
+      "firstPublished": "The Happy Prince and Other Tales, David Nutt, London, May 1888",
+      "year": 1888,
+      "edition": "Standard Ebooks edition of Oscar Wilde's Children's Stories",
+      "editionUrl": "https://standardebooks.org/ebooks/oscar-wilde/childrens-stories"
+    },
+    "chapters": [{ "id": "c1", "file": "the-happy-prince-1.txt" }]
+  },
+  {
+    "id": "the-gift-of-the-magi",
+    "ownerId": "me",
+    "title": "The Gift of the Magi",
+    "author": "O. Henry",
+    "summary": "One dollar and eighty-seven cents, and tomorrow is Christmas. Della has to find a present worthy of Jim.",
+    "rating": "general",
+    "fandoms": ["O. Henry Stories"],
+    "characters": ["Della Young", "Jim Young"],
+    "relationships": ["Della Young/Jim Young"],
+    "categories": ["F/M"],
+    "tags": ["Christmas", "Married Life", "Poverty", "Bittersweet", "Hopeful", "Short Story"],
+    "warnings": ["No warnings apply"],
+    "spoilerTags": [],
+    "status": "complete",
+    "publishedAt": "1905-12-10",
+    "publicDomain": {
+      "firstPublished": "The New York Sunday World, 10 December 1905",
+      "year": 1905,
+      "edition": "Standard Ebooks edition of O. Henry's Short Fiction",
+      "editionUrl": "https://standardebooks.org/ebooks/o-henry/short-fiction"
+    },
+    "chapters": [{ "id": "c1", "file": "the-gift-of-the-magi-1.txt" }]
+  },
+  {
+    "id": "the-masque-of-the-red-death",
+    "ownerId": "me",
+    "title": "The Masque of the Red Death",
+    "author": "Edgar Allan Poe",
+    "summary": "While a plague empties the country, Prince Prospero seals a thousand courtiers inside his abbey and throws a masked ball across seven rooms, each a different colour.",
+    "rating": "teen",
+    "fandoms": ["Tales of Edgar Allan Poe"],
+    "characters": ["Prince Prospero", "The Red Death"],
+    "relationships": [],
+    "categories": ["Gen"],
+    "tags": ["Gothic Horror", "Plague", "Masquerade", "Eerie", "Dark", "Short Story"],
+    "warnings": ["Character death", "Blood and injury"],
+    "spoilerTags": [],
+    "status": "complete",
+    "publishedAt": "1842-05-01",
+    "publicDomain": {
+      "firstPublished": "Graham's Magazine, May 1842",
+      "year": 1842,
+      "edition": "Standard Ebooks edition of Poe's Short Fiction",
+      "editionUrl": "https://standardebooks.org/ebooks/edgar-allan-poe/short-fiction"
+    },
+    "chapters": [{ "id": "c1", "file": "the-masque-of-the-red-death-1.txt" }]
+  },
+  {
+    "id": "the-fall-of-the-house-of-usher",
+    "ownerId": "me",
+    "title": "The Fall of the House of Usher",
+    "author": "Edgar Allan Poe",
+    "summary": "Summoned by a frantic letter from a boyhood friend, the narrator rides out to a decaying mansion beside a black tarn, and stays longer than he should.",
+    "rating": "teen",
+    "fandoms": ["Tales of Edgar Allan Poe"],
+    "characters": ["Narrator", "Roderick Usher", "Madeline Usher"],
+    "relationships": ["Roderick Usher & Madeline Usher", "Narrator & Roderick Usher"],
+    "categories": ["Gen"],
+    "tags": ["Gothic Horror", "Haunted House", "Eerie", "Melancholic", "Premature Burial", "Short Story"],
+    "warnings": ["Character death"],
+    "spoilerTags": ["Premature Burial"],
+    "status": "complete",
+    "publishedAt": "1839-09-01",
+    "publicDomain": {
+      "firstPublished": "Burton's Gentleman's Magazine, September 1839",
+      "year": 1839,
+      "edition": "Standard Ebooks edition of Poe's Short Fiction",
+      "editionUrl": "https://standardebooks.org/ebooks/edgar-allan-poe/short-fiction"
+    },
+    "chapters": [
+      {
+        "id": "c1",
+        "file": "the-fall-of-the-house-of-usher-1.txt",
+        "note": "* Watson, Dr. Percival, Spallanzani, and especially the Bishop of Landaff.—See Chemical Essays, vol. v."
+      }
+    ]
+  },
+  {
+    "id": "the-legend-of-sleepy-hollow",
+    "ownerId": "me",
+    "title": "The Legend of Sleepy Hollow",
+    "author": "Washington Irving",
+    "summary": "A lanky schoolmaster courts the richest heiress in a drowsy Hudson valley hamlet, where everyone knows about the Hessian trooper who rides out at night looking for his head.",
+    "rating": "general",
+    "fandoms": ["The Legend of Sleepy Hollow"],
+    "characters": ["Ichabod Crane", "Katrina Van Tassel", "Brom Bones", "Baltus Van Tassel", "The Headless Horseman"],
+    "relationships": ["Ichabod Crane/Katrina Van Tassel", "Ichabod Crane & Brom Bones"],
+    "categories": ["Gen"],
+    "tags": ["Ghost Story", "Folklore", "Humor", "Rivalry", "Autumn", "Eerie"],
+    "warnings": ["No warnings apply"],
+    "spoilerTags": [],
+    "status": "complete",
+    "publishedAt": "1820-03-01",
+    "publicDomain": {
+      "firstPublished": "The Sketch Book of Geoffrey Crayon, Gent., 1820",
+      "year": 1820,
+      "edition": "Standard Ebooks edition of The Sketch Book of Geoffrey Crayon, Gent.",
+      "editionUrl": "https://standardebooks.org/ebooks/washington-irving/the-sketchbook-of-geoffrey-crayon-gent"
+    },
+    "chapters": [
+      {
+        "id": "c1",
+        "title": "The Legend of Sleepy Hollow",
+        "file": "the-legend-of-sleepy-hollow-1.txt",
+        "note": "* The whippoorwill is a bird which is only heard at night. It receives its name from its note, which is thought to resemble those words."
+      },
+      { "id": "c2", "title": "Postscript", "file": "the-legend-of-sleepy-hollow-2.txt" }
+    ]
+  },
+  {
+    "id": "a-christmas-carol",
+    "ownerId": "me",
+    "title": "A Christmas Carol",
+    "author": "Charles Dickens",
+    "summary": "Seven years after his partner's death, the miser Ebenezer Scrooge is visited on Christmas Eve by Marley's ghost, and warned that three more spirits are coming.",
+    "rating": "general",
+    "fandoms": ["A Christmas Carol"],
+    "characters": ["Ebenezer Scrooge", "Jacob Marley", "Bob Cratchit", "Tiny Tim", "Fred", "Ghost of Christmas Past", "Ghost of Christmas Present", "Ghost of Christmas Yet to Come"],
+    "relationships": ["Ebenezer Scrooge & Bob Cratchit", "Ebenezer Scrooge & Jacob Marley", "Ebenezer Scrooge & Fred"],
+    "categories": ["Gen"],
+    "tags": ["Christmas", "Ghost Story", "Redemption", "Victorian London", "Hopeful", "Novella"],
+    "warnings": ["Character death"],
+    "spoilerTags": ["Redemption"],
+    "status": "complete",
+    "publishedAt": "1843-12-19",
+    "authorNote": "I have endeavoured in this Ghostly little book to raise the Ghost of an Idea which shall not put my readers out of humour with themselves, with each other, with the season, or with me. May it haunt their house pleasantly, and no one wish to lay it.\n\nTheir faithful Friend and Servant,\n\nC. D.\n\nDecember, 1843.",
+    "publicDomain": {
+      "firstPublished": "Chapman & Hall, London, 19 December 1843",
+      "year": 1843,
+      "edition": "Standard Ebooks edition of A Christmas Carol",
+      "editionUrl": "https://standardebooks.org/ebooks/charles-dickens/a-christmas-carol",
+      "frontLabel": "Preface"
+    },
+    "chapters": [
+      { "id": "c1", "title": "Stave I: Marley’s Ghost", "file": "a-christmas-carol-1.txt" },
+      { "id": "c2", "title": "Stave II: The First of the Three Spirits", "file": "a-christmas-carol-2.txt" },
+      { "id": "c3", "title": "Stave III: The Second of the Three Spirits", "file": "a-christmas-carol-3.txt" },
+      { "id": "c4", "title": "Stave IV: The Last of the Spirits", "file": "a-christmas-carol-4.txt" },
+      { "id": "c5", "title": "Stave V: The End of It", "file": "a-christmas-carol-5.txt" }
+    ]
+  },
+  {
+    "id": "jekyll-and-hyde",
+    "ownerId": "me",
+    "title": "Strange Case of Dr Jekyll and Mr Hyde",
+    "author": "Robert Louis Stevenson",
+    "summary": "The lawyer Utterson cannot understand why his respectable friend Dr Jekyll has left everything in his will to a man named Hyde, whom nobody can describe without a shudder.",
+    "rating": "teen",
+    "fandoms": ["Strange Case of Dr Jekyll and Mr Hyde"],
+    "characters": ["Gabriel John Utterson", "Henry Jekyll", "Edward Hyde", "Hastie Lanyon", "Richard Enfield", "Poole"],
+    "relationships": ["Gabriel John Utterson & Henry Jekyll", "Henry Jekyll & Hastie Lanyon"],
+    "categories": ["Gen"],
+    "tags": ["Gothic Horror", "Mystery", "Victorian London", "Transformation", "Dark", "Novella"],
+    "warnings": ["Violence", "Character death", "Substance use"],
+    "spoilerTags": ["Transformation"],
+    "status": "complete",
+    "publishedAt": "1886-01-05",
+    "publicDomain": {
+      "firstPublished": "Longmans, Green & Co., London, 5 January 1886",
+      "year": 1886,
+      "edition": "Standard Ebooks edition of The Strange Case of Dr. Jekyll and Mr. Hyde",
+      "editionUrl": "https://standardebooks.org/ebooks/robert-louis-stevenson/the-strange-case-of-dr-jekyll-and-mr-hyde"
+    },
+    "chapters": [
+      { "id": "c1", "title": "Story of the Door", "file": "jekyll-and-hyde-1.txt" },
+      { "id": "c2", "title": "Search for Mr. Hyde", "file": "jekyll-and-hyde-2.txt" },
+      { "id": "c3", "title": "Dr. Jekyll Was Quite at Ease", "file": "jekyll-and-hyde-3.txt" },
+      { "id": "c4", "title": "The Carew Murder Case", "file": "jekyll-and-hyde-4.txt" },
+      { "id": "c5", "title": "Incident of the Letter", "file": "jekyll-and-hyde-5.txt" },
+      { "id": "c6", "title": "Remarkable Incident of Dr. Lanyon", "file": "jekyll-and-hyde-6.txt" },
+      { "id": "c7", "title": "Incident at the Window", "file": "jekyll-and-hyde-7.txt" },
+      { "id": "c8", "title": "The Last Night", "file": "jekyll-and-hyde-8.txt" },
+      { "id": "c9", "title": "Dr. Lanyon’s Narrative", "file": "jekyll-and-hyde-9.txt" },
+      { "id": "c10", "title": "Henry Jekyll’s Full Statement of the Case", "file": "jekyll-and-hyde-10.txt" }
+    ]
+  },
+  {
+    "id": "the-monkeys-paw",
+    "ownerId": "me",
+    "title": "The Monkey’s Paw",
+    "author": "W. W. Jacobs",
+    "summary": "A sergeant-major home from India leaves the White family a shrivelled paw that will grant three wishes, along with his advice to throw it on the fire.",
+    "rating": "teen",
+    "fandoms": ["The Monkey's Paw"],
+    "characters": ["Mr. White", "Mrs. White", "Herbert White", "Sergeant-Major Morris"],
+    "relationships": ["Mr. White/Mrs. White", "Herbert White & Mr. White"],
+    "categories": ["Gen"],
+    "tags": ["Horror", "Supernatural", "Be Careful What You Wish For", "Grief", "Eerie", "Short Story"],
+    "warnings": ["Character death", "Grief and loss"],
+    "spoilerTags": [],
+    "status": "complete",
+    "publishedAt": "1902-09-01",
+    "publicDomain": {
+      "firstPublished": "Harper's Monthly Magazine, September 1902",
+      "year": 1902,
+      "edition": "Standard Ebooks edition of The Lady of the Barge",
+      "editionUrl": "https://standardebooks.org/ebooks/w-w-jacobs/the-lady-of-the-barge"
+    },
+    "chapters": [
+      { "id": "c1", "title": "Part I", "file": "the-monkeys-paw-1.txt" },
+      { "id": "c2", "title": "Part II", "file": "the-monkeys-paw-2.txt" },
+      { "id": "c3", "title": "Part III", "file": "the-monkeys-paw-3.txt" }
+    ]
+  },
+  {
+    "id": "alices-adventures-in-wonderland",
+    "ownerId": "me",
+    "title": "Alice’s Adventures in Wonderland",
+    "author": "Lewis Carroll",
+    "summary": "Alice follows a White Rabbit with a pocket watch down a hole, into a country where size, manners and arithmetic all refuse to behave.",
+    "rating": "general",
+    "fandoms": ["Alice in Wonderland"],
+    "characters": ["Alice", "White Rabbit", "Cheshire Cat", "The Hatter", "March Hare", "Dormouse", "Queen of Hearts", "Caterpillar", "Mock Turtle", "Duchess"],
+    "relationships": [],
+    "categories": ["Gen"],
+    "tags": ["Fantasy", "Dream Logic", "Talking Animals", "Adventure", "Humor", "Novel"],
+    "warnings": ["No warnings apply"],
+    "spoilerTags": [],
+    "status": "complete",
+    "publishedAt": "1865-11-26",
+    "authorNote": "All in the golden afternoon\n    Full leisurely we glide;\nFor both our oars, with little skill,\n    By little arms are plied;\nWhile little hands make vain pretence\n    Our wanderings to guide.\n\nAh, cruel Three! In such an hour,\n    Beneath such dreamy weather,\nTo beg a tale of breath too weak\n    To stir the tiniest feather!\nYet what can one poor voice avail\n    Against three tongues together?\n\nImperious Prima flashes forth\n    Her edict “to begin it”:\nIn gentler tones Secunda hopes\n    “There will be nonsense in it.”\nWhile Tertia interrupts the tale\n    Not more than once a minute.\n\nAnon, to sudden silence won,\n    In fancy they pursue\nThe dream-child moving through a land\n    Of wonders wild and new,\nIn friendly chat with bird or beast—\n    And half believe it true.\n\nAnd ever, as the story drained\n    The wells of fancy dry,\nAnd faintly strove that weary one\n    To put the subject by,\n“The rest next time—” “It is next time!”\n    The happy voices cry.\n\nThus grew the tale of Wonderland:\n    Thus slowly, one by one,\nIts quaint events were hammered out—\n    And now the tale is done,\nAnd home we steer, a merry crew,\n    Beneath the setting sun.\n\nAlice! A childish story take,\n    And with a gentle hand\nLay it where Childhood’s dreams are twined\n    In Memory’s mystic band,\nLike pilgrim’s withered wreath of flowers\n    Pluck’d in a far-off land.",
+    "publicDomain": {
+      "firstPublished": "Macmillan, London, 1865",
+      "year": 1865,
+      "edition": "Standard Ebooks edition of Alice's Adventures in Wonderland (with John Tenniel's illustrations, not reproduced here)",
+      "editionUrl": "https://standardebooks.org/ebooks/lewis-carroll/alices-adventures-in-wonderland/john-tenniel",
+      "frontLabel": "Prefatory poem"
+    },
+    "chapters": [
+      { "id": "c1", "title": "Down the Rabbit-Hole", "file": "alices-adventures-in-wonderland-1.txt" },
+      { "id": "c2", "title": "The Pool of Tears", "file": "alices-adventures-in-wonderland-2.txt" },
+      { "id": "c3", "title": "A Caucus-Race and a Long Tale", "file": "alices-adventures-in-wonderland-3.txt" },
+      { "id": "c4", "title": "The Rabbit Sends in a Little Bill", "file": "alices-adventures-in-wonderland-4.txt" },
+      { "id": "c5", "title": "Advice from a Caterpillar", "file": "alices-adventures-in-wonderland-5.txt" },
+      { "id": "c6", "title": "Pig and Pepper", "file": "alices-adventures-in-wonderland-6.txt" },
+      { "id": "c7", "title": "A Mad Tea-Party", "file": "alices-adventures-in-wonderland-7.txt" },
+      { "id": "c8", "title": "The Queen’s Croquet-Ground", "file": "alices-adventures-in-wonderland-8.txt" },
+      { "id": "c9", "title": "The Mock Turtle’s Story", "file": "alices-adventures-in-wonderland-9.txt" },
+      { "id": "c10", "title": "The Lobster Quadrille", "file": "alices-adventures-in-wonderland-10.txt" },
+      { "id": "c11", "title": "Who Stole the Tarts?", "file": "alices-adventures-in-wonderland-11.txt" },
+      { "id": "c12", "title": "Alice’s Evidence", "file": "alices-adventures-in-wonderland-12.txt" }
+    ]
+  }
+]
