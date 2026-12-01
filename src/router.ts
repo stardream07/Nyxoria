@@ -1,0 +1,120 @@
+import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
+
+export type Route =
+  | { name: 'archive'; query: string }
+  | { name: 'fandoms'; query: string }
+  | { name: 'fandom'; id: string }
+  | { name: 'story'; id: string; chapter?: number; at?: number; para?: string; comment?: string; thread?: string }
+  | { name: 'studio'; id?: string }
+  | { name: 'write'; id?: string }
+  | { name: 'community'; tab?: string; query: string }
+  | { name: 'author'; id: string; tab?: string }
+  | { name: 'library'; tab?: string }
+  | { name: 'following'; tab?: string }
+  | { name: 'inbox'; id?: string }
+  | { name: 'notifications'; tab?: string }
+  | { name: 'notfound' };
+
+export function parseHash(hash: string): Route {
+  const [path, query = ''] = hash.replace(/^#\/?/, '').split('?');
+  let parts: string[];
+  try {
+    parts = path.split('/').filter(Boolean).map(decodeURIComponent);
+  } catch {
+    return { name: 'notfound' };
+  }
+  const params = new URLSearchParams(query);
+  if (parts.length === 0) return { name: 'archive', query };
+  switch (parts[0]) {
+    case 'story': {
+      if (!parts[1]) return { name: 'notfound' };
+      const n = parts[2] ? Number.parseInt(parts[2], 10) : undefined;
+      const atRaw = params.get('at');
+      const at = atRaw === null ? undefined : Number.parseFloat(atRaw);
+      return {
+        name: 'story',
+        id: parts[1],
+        chapter: n !== undefined && Number.isFinite(n) && n > 0 ? n : undefined,
+        at: at !== undefined && Number.isFinite(at) ? Math.min(1, Math.max(0, at)) : undefined,
+        para: params.get('para') ?? undefined,
+        comment: params.get('c') ?? undefined,
+        thread: params.get('t') ?? undefined,
+      };
+    }
+    case 'library':
+      return { name: 'library', tab: parts[1] };
+    case 'following':
+      return { name: 'following', tab: parts[1] };
+    case 'inbox':
+      return { name: 'inbox', id: parts[1] };
+    case 'notifications':
+      return { name: 'notifications', tab: params.get('tab') ?? parts[1] };
+    case 'profile':
+      return { name: 'author', id: 'me', tab: parts[1] };
+    case 'fandoms':
+      return { name: 'fandoms', query };
+    case 'fandom':
+      return parts[1] ? { name: 'fandom', id: parts[1] } : { name: 'fandoms', query };
+    case 'studio':
+    case 'atelier':
+      return { name: 'studio', id: parts[1] };
+    case 'write':
+      return { name: 'write', id: parts[1] };
+    case 'community':
+      return { name: 'community', tab: parts[1], query };
+    case 'author':
+      return parts[1] ? { name: 'author', id: parts[1], tab: parts[2] } : { name: 'notfound' };
+    default:
+      return { name: 'notfound' };
+  }
+}
+
+export type FilterKind = 'fandom' | 'char' | 'rel' | 'tag' | 'rating';
+
+export const hrefs = {
+  archive: (query = '') => (query ? `#/?${query}` : '#/'),
+  filter: (kind: FilterKind, value: string) => `#/?${new URLSearchParams({ [kind]: value })}`,
+  fandoms: () => '#/fandoms',
+  fandom: (name: string) => `#/fandom/${encodeURIComponent(name)}`,
+  landing: (id: string) => `#/story/${encodeURIComponent(id)}`,
+  story: (id: string, chapter = 1, at?: number) =>
+    `#/story/${encodeURIComponent(id)}/${chapter}${at !== undefined ? `?at=${at.toFixed(3)}` : ''}`,
+  studio: (id?: string) => (id ? `#/atelier/${encodeURIComponent(id)}` : '#/atelier'),
+  write: (id?: string) => (id ? `#/write/${encodeURIComponent(id)}` : '#/write'),
+  community: (tab?: string) => (tab ? `#/community/${tab}` : '#/community'),
+  author: (id: string) => `#/author/${encodeURIComponent(id)}`,
+  library: (tab?: string) => (tab ? `#/library/${tab}` : '#/library'),
+  following: (tab?: string) => (tab ? `#/following/${tab}` : '#/following'),
+  inbox: (id?: string) => (id ? `#/inbox/${encodeURIComponent(id)}` : '#/inbox'),
+  notifications: () => '#/notifications',
+};
+
+type VT = { ready?: Promise<unknown>; finished?: Promise<unknown>; updateCallbackDone?: Promise<unknown> };
+type DocWithVT = Document & { startViewTransition?: (cb: () => void) => VT };
+
+/**
+ * Current route plus a counter that changes on every hash navigation.
+ * Route changes run inside a View Transition when the browser supports it and the reader allows motion.
+ */
+export function useRoute(animate: boolean): { route: Route; nonce: number } {
+  const [state, setState] = useState(() => ({ route: parseHash(window.location.hash), nonce: 0 }));
+  useEffect(() => {
+    const onChange = () => {
+      const apply = () => setState((s) => ({ route: parseHash(window.location.hash), nonce: s.nonce + 1 }));
+      const doc = document as DocWithVT;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (animate && !reduced && doc.startViewTransition) {
+        const vt = doc.startViewTransition(() => flushSync(apply));
+        // A quick second navigation skips the first transition; that's expected, not an error.
+        const ignore = () => {};
+        vt?.ready?.catch(ignore);
+        vt?.finished?.catch(ignore);
+        vt?.updateCallbackDone?.catch(ignore);
+      } else apply();
+    };
+    window.addEventListener('hashchange', onChange);
+    return () => window.removeEventListener('hashchange', onChange);
+  }, [animate]);
+  return state;
+}

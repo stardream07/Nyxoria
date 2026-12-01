@@ -1,0 +1,7 @@
+node_modules
+dist
+*.log
+tests/e2e/.shots
+.env
+.env.*
+!.env.example

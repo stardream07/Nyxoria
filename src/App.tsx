@@ -1,0 +1,147 @@
+import { useEffect } from 'react';
+import { CommunityProvider, useCommunity } from './community';
+import { FollowingPage, InboxPage, LibraryPage, NotificationsPage } from './pages/SocialPages';
+import { Header } from './components/Header';
+import { Atmosphere, Librarian } from './components/Librarian';
+import { Toasts } from './components/Toasts';
+import { Archive } from './pages/Archive';
+import { Atelier } from './pages/Atelier';
+import { AuthorPage, CommunityPage } from './pages/Community';
+import { FandomLibrary, FandomPage } from './pages/Fandoms';
+import { Reader, StoryHome } from './pages/Reader';
+import { Write } from './pages/Write';
+import { hrefs, useRoute } from './router';
+import { AppProvider, useApp } from './store';
+
+/** Each section of the site has its own visual personality. */
+const SECTION: Record<string, string> = {
+  archive: 'hall',
+  fandoms: 'hall',
+  fandom: 'hall',
+  story: 'room',
+  studio: 'atelier',
+  write: 'atelier',
+  community: 'commons',
+  author: 'commons',
+  library: 'commons',
+  following: 'commons',
+  inbox: 'commons',
+  notifications: 'commons',
+  notfound: 'hall',
+};
+
+function Shell() {
+  const { prefs, getDesign } = useApp();
+  const { meId } = useCommunity();
+  const { route, nonce } = useRoute(prefs.transitions);
+
+  // The story's chosen page transition drives the View Transition style while reading.
+  useEffect(() => {
+    const style = route.name === 'story' ? getDesign(route.id).motion.pageTransition : 'fade';
+    document.documentElement.dataset.transition = prefs.transitions ? style : 'none';
+    document.documentElement.dataset.section = SECTION[route.name];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route, prefs.transitions]);
+
+  // New pages start at the top (the Reader restores its own saved position). Archive filter
+  // changes keep their place because they don't change the route.
+  useEffect(() => {
+    if (route.name === 'story' && route.chapter) return;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nonce]);
+
+  let page;
+  switch (route.name) {
+    case 'archive':
+      page = <Archive key={nonce} query={route.query} />;
+      break;
+    case 'fandoms':
+      page = <FandomLibrary />;
+      break;
+    case 'fandom':
+      page = <FandomPage key={route.id} name={route.id} />;
+      break;
+    case 'story':
+      page = route.chapter ? (
+        <Reader key={`${route.id}|${meId}`} storyId={route.id} chapterNumber={route.chapter} at={route.at} para={route.para} comment={route.comment} />
+      ) : (
+        <StoryHome key={`${route.id}|${meId}`} storyId={route.id} thread={route.thread} />
+      );
+      break;
+    case 'library':
+      page = <LibraryPage tab={route.tab} />;
+      break;
+    case 'following':
+      page = <FollowingPage tab={route.tab} />;
+      break;
+    case 'inbox':
+      page = <InboxPage key={route.id ?? 'list'} id={route.id} />;
+      break;
+    case 'notifications':
+      page = <NotificationsPage tab={route.tab} />;
+      break;
+    case 'studio':
+      page = <Atelier key={route.id ?? 'home'} storyId={route.id} />;
+      break;
+    case 'write':
+      page = <Write key={route.id ?? 'list'} id={route.id} />;
+      break;
+    case 'community':
+      page = <CommunityPage key={nonce} tab={route.tab} query={route.query} />;
+      break;
+    case 'author':
+      page = <AuthorPage key={`${route.id}|${meId}`} id={route.id} />;
+      break;
+    default:
+      page = (
+        <main id="main" className="page">
+          <section className="empty">
+            <h1>Page not found</h1>
+            <a className="btn" href={hrefs.archive()}>Back to the archive</a>
+          </section>
+        </main>
+      );
+  }
+
+  const focus = prefs.mode === 'focus';
+  return (
+    <div className={`app app--${SECTION[route.name]}${focus ? ' app--calm' : ''}`}>
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          const main = document.getElementById('main');
+          main?.setAttribute('tabindex', '-1');
+          main?.focus();
+        }}
+      >
+        Skip to content
+      </a>
+      <Header route={route} />
+      {prefs.atmosphere && !focus && route.name !== 'story' && route.name !== 'studio' && <Atmosphere />}
+      <div className="view" key={route.name === 'story' ? `story-${route.id}` : route.name}>
+        {page}
+      </div>
+      <footer className="site-footer">
+        <p>
+          Local demo. Stories you write, designs, images, reading settings, bookmarks, comments and follows are saved only in this browser.
+          Demo stories are original fan works on public-domain classics, written to show what the platform can do.
+        </p>
+      </footer>
+      {prefs.librarian && !focus && <Librarian route={route} />}
+      <Toasts />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AppProvider>
+      <CommunityProvider>
+        <Shell />
+      </CommunityProvider>
+    </AppProvider>
+  );
+}
