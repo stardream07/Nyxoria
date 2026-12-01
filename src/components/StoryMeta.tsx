@@ -53,7 +53,10 @@ function LinkList({ story, kind, items, label }: { story: Story; kind: FilterKin
 export function StoryMeta({ story }: { story: Story }) {
   const r = ratingInfo(story.rating);
   const words = storyWords(story);
+  // Rating, warnings, fandom and stats are always visible; the long tag lists fold away.
+  const more = story.relationships.length + story.characters.length + story.tags.length;
   return (
+    <>
     <dl className="meta">
       <dt>Rating</dt>
       <dd>
@@ -93,24 +96,6 @@ export function StoryMeta({ story }: { story: Story }) {
           </dd>
         </>
       )}
-      {story.relationships.length > 0 && (
-        <>
-          <dt>Relationships</dt>
-          <dd><LinkList story={story} kind="rel" items={story.relationships} label="Relationships" /></dd>
-        </>
-      )}
-      {story.characters.length > 0 && (
-        <>
-          <dt>Characters</dt>
-          <dd><LinkList story={story} kind="char" items={story.characters} label="Characters" /></dd>
-        </>
-      )}
-      {story.tags.length > 0 && (
-        <>
-          <dt>Tags</dt>
-          <dd><LinkList story={story} kind="tag" items={story.tags} label="Tags" /></dd>
-        </>
-      )}
       {story.publicDomain && (
         <>
           <dt>Source</dt>
@@ -127,6 +112,34 @@ export function StoryMeta({ story }: { story: Story }) {
             : ''}
       </dd>
     </dl>
+    {more > 0 && (
+      <details className="meta-more">
+        <summary>
+          Characters, relationships and tags <span className="hint">({more})</span>
+        </summary>
+        <dl className="meta">
+          {story.relationships.length > 0 && (
+            <>
+              <dt>Relationships</dt>
+              <dd><LinkList story={story} kind="rel" items={story.relationships} label="Relationships" /></dd>
+            </>
+          )}
+          {story.characters.length > 0 && (
+            <>
+              <dt>Characters</dt>
+              <dd><LinkList story={story} kind="char" items={story.characters} label="Characters" /></dd>
+            </>
+          )}
+          {story.tags.length > 0 && (
+            <>
+              <dt>Tags</dt>
+              <dd><LinkList story={story} kind="tag" items={story.tags} label="Tags" /></dd>
+            </>
+          )}
+        </dl>
+      </details>
+    )}
+    </>
   );
 }
 

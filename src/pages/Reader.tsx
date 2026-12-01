@@ -12,7 +12,7 @@ import { AMBIENCES } from '../design';
 import { paragraphIds, resolveParagraph, resolveRange } from '../narrative';
 import { hrefs } from '../router';
 import { resolveTheme, useApp } from '../store';
-import { parseChapter } from '../text';
+import { formatCount, parseChapter, storyWords } from '../text';
 import { FONTS, focusTheme, ownColorsTheme, themeVars } from '../themes';
 import type { CleanTone, ReaderFont, ReaderPrefs, Story, ThemeSettings } from '../types';
 
@@ -216,17 +216,27 @@ export function StoryHome({ storyId, thread }: { storyId: string; thread?: strin
   return (
     <main id="main" className="room room--landing" style={roomStyle(theme, prefs)}>
       <StoryLanding story={story} theme={theme} design={getDesign(story.id)} prefs={prefs}>
-        <div className="room-actions">
-          <a className="btn" href={hrefs.story(story.id, lastIdx >= 0 ? lastIdx + 1 : 1, lastIdx >= 0 ? p.pct : undefined)}>
-            {lastIdx >= 0 ? `Continue chapter ${lastIdx + 1}` : 'Begin reading'}
-          </a>
-          <FollowButton kind="stories" id={story.id} />
-          {story.authorId && <FollowButton kind="authors" id={story.authorId} />}
-          <BookmarkStory story={story} />
-          <Reactions storyId={story.id} />
-          <a className="btn btn--ghost" href={hrefs.studio(story.id)}>Open in the Atelier</a>
-          {story.source === 'local' && owner === meId && <a className="btn btn--ghost" href={hrefs.write(story.id)}>Edit text</a>}
-        </div>
+        <section className="room-begin" aria-label="Start reading">
+          <div className="room-begin__main">
+            <a className="btn btn--begin" href={hrefs.story(story.id, lastIdx >= 0 ? lastIdx + 1 : 1, lastIdx >= 0 ? p.pct : undefined)}>
+              {lastIdx >= 0 ? `Continue chapter ${lastIdx + 1}` : 'Begin reading'} <Icon name="arrow-right" size={18} />
+            </a>
+            <p className="room-begin__meta">
+              {story.chapters.length} {story.chapters.length === 1 ? 'chapter' : 'chapters'} · {formatCount(storyWords(story))} words
+              {lastIdx >= 0 && ` · you stopped in ${story.chapters[lastIdx].title ?? `chapter ${lastIdx + 1}`}`}
+            </p>
+          </div>
+          <div className="room-actions">
+            <FollowButton kind="stories" id={story.id} />
+            {story.authorId && <FollowButton kind="authors" id={story.authorId} />}
+            <BookmarkStory story={story} />
+            <Reactions storyId={story.id} />
+          </div>
+          <p className="room-begin__more">
+            <a href={hrefs.studio(story.id)}>Open in the Atelier</a>
+            {story.source === 'local' && owner === meId && <a href={hrefs.write(story.id)}>Edit text</a>}
+          </p>
+        </section>
         {news.length > 0 && (
           <section className="room-panel">
             <h2>From the author</h2>
@@ -381,6 +391,17 @@ export function Reader({ storyId, chapterNumber, at, para, comment }: { storyId:
   }, [comments, story, chapter, paras, ids]);
 
   useRoomChrome(story && chapter ? roomStyle(resolveTheme(getAppearance(story.id), chapter.id, 0), prefs) : undefined);
+  // The dock wraps on narrow screens; panels below it follow its real height.
+  useEffect(() => {
+    const el = document.querySelector<HTMLElement>('.room .dock');
+    if (!el) return;
+    const root = document.documentElement;
+    const set = () => root.style.setProperty('--dock-h', `${Math.round(el.getBoundingClientRect().height)}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [storyId, chapter?.id]);
   if (!story || !chapter) return libraryReady ? <NotFound /> : <LibraryLoading />;
 
   const appearance = getAppearance(story.id);

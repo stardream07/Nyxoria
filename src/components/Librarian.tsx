@@ -55,21 +55,65 @@ export function Atmosphere() {
   );
 }
 
+/** Pages where reading or writing comes first: the librarian keeps quiet there. */
+const QUIET: Route['name'][] = ['story', 'studio', 'write'];
+const SEEN_KEY = 'nyx.librarian.greeted.v2';
+
+/** Greetings already given this visit, by section: when, and what was said. */
+function greeted(): Record<string, { at: number; line: string }> {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(SEEN_KEY) || '{}');
+    return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * A small stone angel reading in the corner. She speaks once per section per visit, never on reading or
+ * writing pages, and steps aside while menus or panels are open or the page end (footer) is in view.
+ */
 export function Librarian({ route }: { route: Route }) {
   const [line, setLine] = useState<string | null>(null);
-  const routeKey = route.name === 'story' ? `story:${route.id}` : route.name;
+  const [away, setAway] = useState(false);
+  const quiet = QUIET.includes(route.name);
 
   useEffect(() => {
+    const seen = greeted()[route.name];
+    // A greeting recorded a moment ago is this same arrival (React re-runs effects in development).
+    if (quiet || (seen && Date.now() - seen.at > 1500)) {
+      setLine(null);
+      return;
+    }
     const pool = GREETINGS[route.name];
-    setLine(pool[Math.floor(Math.random() * pool.length)]);
-    const t = window.setTimeout(() => setLine(null), 9000);
-    return () => window.clearTimeout(t);
-    // Greet once per page, not on every chapter change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [routeKey]);
+    const said = seen?.line ?? pool[Math.floor(Math.random() * pool.length)];
+    if (!seen) sessionStorage.setItem(SEEN_KEY, JSON.stringify({ ...greeted(), [route.name]: { at: Date.now(), line: said } }));
+    setLine(said);
+    const start = window.scrollY;
+    const hide = () => setLine(null);
+    const onScroll = () => { if (Math.abs(window.scrollY - start) > 80) hide(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') hide(); };
+    const t = window.setTimeout(hide, 8000);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [route.name, quiet]);
+
+  // Step aside at the end of the page, where chapter navigation and the footer live.
+  useEffect(() => {
+    const foot = document.querySelector('.site-footer');
+    if (!foot) return;
+    const io = new IntersectionObserver(([e]) => setAway(e.isIntersecting));
+    io.observe(foot);
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <aside className={`librarian${route.name === 'story' ? ' librarian--quiet' : ''}`} aria-label="The librarian">
+    <aside className={`librarian${quiet ? ' librarian--quiet' : ''}${away ? ' is-away' : ''}`} aria-label="The librarian">
       {line && (
         <p className="librarian__bubble" role="status">
           {line}
@@ -78,16 +122,25 @@ export function Librarian({ route }: { route: Route }) {
           </button>
         </p>
       )}
-      <svg className="librarian__figure" viewBox="0 0 120 200" role="img" aria-label="An angelic librarian with a halo and folded wings">
-        <ellipse className="librarian__halo" cx="60" cy="22" rx="26" ry="6" fill="none" stroke="#c9a85a" strokeWidth="2.5" />
-        <path className="fig-wing" d="M60 70 C20 50 6 90 14 150 C30 120 44 110 60 108Z" fill="#fffaf0" stroke="#c9a85a" strokeWidth="1.5" />
-        <path className="fig-wing" d="M60 70 C100 50 114 90 106 150 C90 120 76 110 60 108Z" fill="#fffaf0" stroke="#c9a85a" strokeWidth="1.5" />
-        <path className="fig-robe" d="M60 64 C44 64 36 90 34 196 L86 196 C84 90 76 64 60 64Z" fill="#efe4c8" stroke="#b8964f" strokeWidth="1.5" />
-        <ellipse className="fig-skin" cx="60" cy="44" rx="15" ry="19" fill="#fbf3e0" stroke="#b8964f" strokeWidth="1.5" />
-        <path className="fig-ink" d="M51 42 q4 3 8 0 M62 42 q4 3 8 0" fill="none" stroke="#6b5530" strokeWidth="1.5" strokeLinecap="round" />
-        <path className="fig-ink" d="M55 54 q5 3 10 0" fill="none" stroke="#6b5530" strokeWidth="1.3" strokeLinecap="round" />
-        <rect className="fig-book" x="46" y="118" width="28" height="20" rx="2" fill="#7a5c2a" />
-        <path d="M60 118 v20" stroke="#c9a85a" strokeWidth="1.5" />
+      <svg className="librarian__figure" viewBox="0 0 120 200" role="img" aria-label="A small stone angel reading a book">
+        <ellipse className="librarian__halo" cx="66" cy="24" rx="19" ry="4.5" transform="rotate(12 66 24)" fill="none" strokeWidth="1.8" />
+        {/* folded wings, tips resting on the plinth */}
+        <path className="fig-wing" d="M48 62 C22 52 12 80 16 120 C20 150 30 170 40 178 C38 150 40 120 50 96Z" strokeWidth="1.3" />
+        <path className="fig-wing" d="M74 60 C102 48 112 80 106 122 C102 150 92 170 82 178 C84 150 82 120 72 96Z" strokeWidth="1.3" />
+        <path className="fig-ink" d="M24 92 C30 100 36 104 44 106 M22 116 C28 124 36 128 44 130 M98 92 C92 100 86 104 78 106 M100 116 C94 124 86 128 78 130" fill="none" strokeWidth="0.9" opacity="0.45" />
+        {/* robe with folds */}
+        <path className="fig-robe" d="M61 64 C46 66 40 96 38 180 L84 180 C82 96 76 66 61 64Z" strokeWidth="1.3" />
+        <path className="fig-ink" d="M52 104 C50 130 50 156 50 178 M61 112 V178 M70 104 C72 130 72 156 72 178" fill="none" strokeWidth="0.8" opacity="0.4" />
+        {/* bowed head */}
+        <ellipse className="fig-skin" cx="63" cy="46" rx="12" ry="15" transform="rotate(18 63 46)" strokeWidth="1.3" />
+        <path className="fig-ink" d="M58 49 q3 2 6 1 M67 51 q3 2 5 0" fill="none" strokeWidth="1.1" strokeLinecap="round" />
+        <path className="fig-robe" d="M52 38 C54 28 72 26 76 40 C72 34 60 33 52 38Z" strokeWidth="1" />
+        {/* open book held low */}
+        <path className="fig-page" d="M61 98 L44 92 L42 110 L61 116Z" strokeWidth="1.1" />
+        <path className="fig-page" d="M61 98 L78 92 L80 110 L61 116Z" strokeWidth="1.1" />
+        <path className="fig-ink" d="M47 97 l11 3.4 M47 101 l11 3.4 M75 97 l-11 3.4 M75 101 l-11 3.4" fill="none" strokeWidth="0.7" opacity="0.6" />
+        {/* plinth */}
+        <path className="fig-plinth" d="M30 180 H92 V192 H30Z" strokeWidth="1.2" />
       </svg>
     </aside>
   );
