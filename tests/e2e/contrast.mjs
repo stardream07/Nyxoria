@@ -2,7 +2,7 @@
 // Text colour and opacity are composited over every background layer between the element and the page.
 export async function contrastFailures(page, { limit = 12 } = {}) {
   return page.evaluate((limit) => {
-    const SKIP = '.room, .cv, .lp, .book, .stage-frame, .stage-cover, .rating, .spoiler, .fx, svg, .hall-hero__books, .float-book, [aria-hidden="true"], .sr-only, .swatches, .scene-sugs__swatch, .preset, .pair, .plate-btn, .image-picker__thumb, .librarian, .toasts, [disabled], :disabled, .is-unavailable';
+    const SKIP = '.room, .cv, .lp, .book, .stage-frame, .stage-cover, .rating, .spoiler, .fx, svg, .threshold__books, .drift-book, [aria-hidden="true"], .sr-only, .swatches, .scene-sugs__swatch, .preset, .pair, .plate-btn, .image-picker__thumb, .librarian, .toasts, [disabled], :disabled, .is-unavailable';
     const parse = (c) => {
       if (!c || c === 'transparent') return { r: 0, g: 0, b: 0, a: 0 };
       let m = c.match(/^rgba?\(([^)]+)\)/);

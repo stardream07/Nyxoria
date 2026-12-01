@@ -36,7 +36,7 @@ const selectWords = async (scope, paraIdx, words) => {
 };
 try {
   // ---------- Part 1: navigation ----------
-  await go('', '.volume');
+  await go('#/stacks', '.volume');
   for (const l of ['Archive', 'Fandoms', 'Write', 'Atelier', 'Community']) ok(`nav: ${l}`, await p.locator('.site-nav a', { hasText: l }).isVisible());
   await p.locator('.user-menu__btn').click();
   for (const l of ['My Profile', 'My Library', 'Following', 'Inbox', 'Notifications']) ok(`user menu: ${l}`, await p.locator('.site-tools .user-menu__links a', { hasText: l }).isVisible());
@@ -84,9 +84,9 @@ try {
   await go('#/inbox/cv-demo-welcome', '.messages');
   await p.locator('#msg-input').fill('Hello Mira, glad you are here.');
   await p.getByRole('button', { name: 'Send' }).click();
-  await go('', '.volume');
+  await go('#/stacks', '.volume');
   await switchTo('Mira');
-  await go('', '.volume');
+  await go('#/stacks', '.volume');
   ok('header unread message badge', (await p.locator('.icon-link[href="#/inbox"] .nav-badge').count()) === 1);
   await go('#/notifications', '.notes');
   ok('announcement notification', (await p.locator('.note', { hasText: 'Chapter three is coming at midnight' }).count()) === 1);
@@ -303,7 +303,7 @@ try {
 
   // Mobile
   await p.setViewportSize({ width: 375, height: 760 });
-  await go('', '.volume');
+  await go('#/stacks', '.volume');
   ok('mobile drawer button', await p.locator('.drawer-btn').isVisible());
   await p.locator('.drawer-btn').click();
   ok('drawer has main links', (await p.locator('.drawer > nav a').count()) === 5 && (await p.locator('.drawer .user-menu__links a').count()) === 5);
@@ -315,7 +315,19 @@ try {
     await go(h, 'main');
     await p.waitForTimeout(400);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    ok(`mobile no overflow ${h || 'archive'}`, over <= 1, String(over));
+    // On failure, name the deepest element whose removal fixes the overflow.
+    const culprit = over > 1 ? await p.evaluate(() => {
+      const o = () => document.documentElement.scrollWidth - innerWidth;
+      let hit = '';
+      for (const el of document.querySelectorAll('body *')) {
+        const d = el.style.display;
+        el.style.display = 'none';
+        if (o() <= 1) hit = `${el.tagName.toLowerCase()}.${String(el.className?.baseVal ?? el.className).trim().split(/\s+/).join('.')}`;
+        el.style.display = d;
+      }
+      return hit;
+    }) : '';
+    ok(`mobile no overflow ${h || 'archive'}`, over <= 1, `${over} ${culprit}`);
   }
   await p.locator('.room .cv-para[data-para="4"] .cv-note-btn').click();
   ok('mobile paragraph panel', await p.locator('.para-panel').isVisible());

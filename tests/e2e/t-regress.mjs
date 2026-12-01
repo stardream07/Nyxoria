@@ -82,7 +82,7 @@ try {
   await p.goto(base + '#/author/me');
   await p.goto(base + '#/author/' + 'me');
   await p.waitForSelector('.profile__head');
-  await p.goto(base + '#/');
+  await p.goto(base + '#/stacks');
   await p.waitForSelector('.volume');
   // follow Rena (local id "me") as Inkwell
   await p.goto(base + '#/author/me');

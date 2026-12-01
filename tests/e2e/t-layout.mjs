@@ -29,7 +29,7 @@ const overlaps = (p, selectors) =>
       }
     return hits;
   }, selectors);
-const CONTROLS = ['.dock', '.dock-panel', '.volume__actions', '.chapter-nav', '.room-actions', '.room-begin', '.hall-hero__actions', '.results__bar', '.editor__nav'];
+const CONTROLS = ['.dock', '.dock-panel', '.volume__actions', '.chapter-nav', '.room-actions', '.room-begin', '.threshold__actions', '.threshold__wings', '.threshold__deck', '.results__bar', '.editor__nav'];
 
 try {
   for (const w of [1440, 1280, 1180]) {
@@ -56,8 +56,10 @@ try {
   // Search icon: lands on the stacks with the search box focused.
   await go(p, '#/community');
   await p.getByRole('link', { name: 'Search the stacks' }).click();
-  await p.waitForTimeout(700);
-  ok('search icon focuses the archive search', await p.evaluate(() => document.activeElement?.matches('.stacks input[type="search"]')));
+  const focused = await p
+    .waitForFunction(() => document.activeElement?.matches('.stacks input[type="search"]'), null, { timeout: 4000 })
+    .then(() => true, () => false);
+  ok('search icon focuses the archive search', focused);
   // Reading mode now lives in Comfort.
   await p.getByRole('button', { name: 'Comfort settings' }).click();
   await p.locator('.menu__panel').getByRole('group', { name: 'Reading' }).getByRole('button', { name: 'Distraction-free' }).click();
@@ -70,7 +72,7 @@ try {
   const ctx2 = await b.newContext({ viewport: { width: 1280, height: 860 } });
   await ctx2.addInitScript(() => localStorage.setItem('kindly.entrance.v1', '1'));
   const q = await ctx2.newPage();
-  await go(q, '#/', 'main h1');
+  await go(q, '#/stacks', 'main h1');
   ok('librarian greets on first arrival', await q.locator('.librarian__bubble').isVisible());
   ok('greeting covers no controls (archive)', (await overlaps(q, CONTROLS)).length === 0, (await overlaps(q, CONTROLS)).join(','));
   await q.evaluate(() => document.getElementById('results')?.scrollIntoView());
@@ -78,7 +80,7 @@ try {
   ok('greeting leaves when you scroll', !(await q.locator('.librarian__bubble').count()));
   ok('figure covers no controls among the shelves', (await overlaps(q, CONTROLS)).length === 0, (await overlaps(q, CONTROLS)).join(','));
   await go(q, '#/community');
-  await go(q, '#/', 'main h1');
+  await go(q, '#/stacks', 'main h1');
   ok('no second greeting in the same section', !(await q.locator('.librarian__bubble').count()));
   await go(q, '#/story/angel-lantern-room', '.room-begin');
   ok('quiet on story pages', !(await q.locator('.librarian__bubble').count()));

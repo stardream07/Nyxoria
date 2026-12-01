@@ -15,7 +15,7 @@ watch(p);
 const count = (sel) => p.locator(sel).count();
 const settle = () => p.waitForTimeout(450); // view transitions
 try {
-  await p.goto(base);
+  await p.goto(base + '#/stacks');
   await p.waitForFunction(() => /of 15 volumes/.test(document.querySelector('.result-count')?.textContent ?? ''), null, { timeout: 15000 });
   ok('15 volumes after library loads', (await count('.shelf .volume')) === 15);
   ok('10 public-domain pills', (await count('.shelf .volume .pill--pd')) === 10);
@@ -29,7 +29,7 @@ try {
   await p.getByRole('group', { name: 'Shelf' }).getByRole('button', { name: 'Fan works' }).click();
   ok('shelf: fan works only', (await count('.shelf .volume')) === 5 && (await count('.shelf .volume .pill--pd')) === 0);
   await p.getByRole('group', { name: 'Shelf' }).getByRole('button', { name: 'Everything' }).click();
-  await p.locator('.hall-hero').getByRole('button', { name: 'Public-domain books' }).click();
+  await p.locator('.stacks-head').getByRole('button', { name: 'Public-domain books' }).click();
   ok('hero button opens the shelf', (await count('.shelf .volume')) === 10);
   await p.getByLabel('Search in').selectOption('author');
   await p.getByLabel('Search', { exact: true }).fill('poe');
