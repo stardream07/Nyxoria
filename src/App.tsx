@@ -6,6 +6,7 @@ import { Atmosphere, Librarian } from './components/Librarian';
 import { Toasts } from './components/Toasts';
 import { Archive } from './pages/Archive';
 import { Atelier } from './pages/Atelier';
+import { CreditsPage } from './pages/Credits';
 import { AuthorPage, CommunityPage } from './pages/Community';
 import { FandomLibrary, FandomPage } from './pages/Fandoms';
 import { Reader, StoryHome } from './pages/Reader';
@@ -27,6 +28,7 @@ const SECTION: Record<string, string> = {
   following: 'commons',
   inbox: 'commons',
   notifications: 'commons',
+  credits: 'hall',
   notfound: 'hall',
 };
 
@@ -100,6 +102,9 @@ function Shell() {
     case 'author':
       page = <AuthorPage key={`${route.id}|${meId}`} id={route.id} />;
       break;
+    case 'credits':
+      page = <CreditsPage />;
+      break;
     default:
       page = (
         <main id="main" className="page">
@@ -135,6 +140,9 @@ function Shell() {
         <p>
           Local demo. Stories you write, designs, images, reading settings, bookmarks, comments and follows are saved only in this browser.
           Demo stories are original fan works on public-domain classics, written to show what the platform can do.
+        </p>
+        <p>
+          <a href={hrefs.credits()}>Credits and sources</a> · engravings, botanical plates and type by their original makers.
         </p>
       </footer>
       {prefs.librarian && !focus && <Librarian route={route} />}

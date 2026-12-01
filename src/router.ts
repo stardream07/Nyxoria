@@ -14,6 +14,7 @@ export type Route =
   | { name: 'following'; tab?: string }
   | { name: 'inbox'; id?: string }
   | { name: 'notifications'; tab?: string }
+  | { name: 'credits' }
   | { name: 'notfound' };
 
 export function parseHash(hash: string): Route {
@@ -65,6 +66,8 @@ export function parseHash(hash: string): Route {
       return { name: 'community', tab: parts[1], query };
     case 'author':
       return parts[1] ? { name: 'author', id: parts[1], tab: parts[2] } : { name: 'notfound' };
+    case 'credits':
+      return { name: 'credits' };
     default:
       return { name: 'notfound' };
   }
@@ -88,6 +91,7 @@ export const hrefs = {
   following: (tab?: string) => (tab ? `#/following/${tab}` : '#/following'),
   inbox: (id?: string) => (id ? `#/inbox/${encodeURIComponent(id)}` : '#/inbox'),
   notifications: () => '#/notifications',
+  credits: () => '#/credits',
 };
 
 type VT = { ready?: Promise<unknown>; finished?: Promise<unknown>; updateCallbackDone?: Promise<unknown> };

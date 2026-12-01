@@ -32,6 +32,7 @@ const GREETINGS: Record<Route['name'], string[]> = {
   following: ['New chapters from the people you follow gather here.'],
   inbox: ['Letters are private. You choose who may write to you.'],
   notifications: ['Replies, followers and new chapters, all in one place.'],
+  credits: ['Every picture here was made by someone long ago. Their names are kept.'],
   notfound: ['That shelf seems to be empty.'],
 };
 
