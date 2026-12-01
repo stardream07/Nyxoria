@@ -4,6 +4,12 @@ import { useReducedMotion } from './Effects';
 
 // Scripted greetings. These are interface copy for the librarian character, not story text.
 const GREETINGS: Record<Route['name'], string[]> = {
+  threshold: [
+    'Mind the lanterns. They always lead back here.',
+    'Every corridor ends at a shelf. Take your time.',
+    'Some doors here are easy to miss.',
+  ],
+  wing: ['Each wing keeps its own kind of story.', 'The doors at the far end lead deeper in.'],
   archive: [
     'Welcome in. The shelves are quiet, and so am I.',
     'Browse by fandom, or follow a tag that calls to you.',

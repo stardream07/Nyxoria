@@ -6,7 +6,7 @@ import { Icon } from './Icon';
 import { Avatar } from './Social';
 
 const PRIMARY = [
-  { label: 'Archive', href: hrefs.archive(), on: ['archive'] },
+  { label: 'Archive', href: hrefs.archive(), on: ['archive', 'wing'] },
   { label: 'Fandoms', href: hrefs.fandoms(), on: ['fandoms', 'fandom'] },
   { label: 'Write', href: hrefs.write(), on: ['write'] },
   { label: 'Atelier', href: hrefs.studio(), on: ['studio'] },
@@ -153,7 +153,7 @@ export function Header({ route }: { route: Route }) {
         <Icon name="menu" size={22} />
         <Badge n={total} label="unread" />
       </button>
-      <a className="brand" href={hrefs.archive()}>
+      <a className="brand" href={hrefs.home()} aria-label="Nyxoria, the Threshold">
         <Icon name="compass" size={22} className="brand__mark" />
         <span className="brand__word">Nyxoria</span>
       </a>

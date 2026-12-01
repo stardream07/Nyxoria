@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 export type Route =
+  | { name: 'threshold' }
+  /** The stacks: every volume, with search and filters. */
   | { name: 'archive'; query: string }
+  | { name: 'wing'; id: string }
   | { name: 'fandoms'; query: string }
   | { name: 'fandom'; id: string }
   | { name: 'story'; id: string; chapter?: number; at?: number; para?: string; comment?: string; thread?: string }
@@ -26,7 +29,8 @@ export function parseHash(hash: string): Route {
     return { name: 'notfound' };
   }
   const params = new URLSearchParams(query);
-  if (parts.length === 0) return { name: 'archive', query };
+  // Old archive links (#/?fandom=…) still open the stacks; a bare #/ is the Threshold.
+  if (parts.length === 0) return query ? { name: 'archive', query } : { name: 'threshold' };
   switch (parts[0]) {
     case 'story': {
       if (!parts[1]) return { name: 'notfound' };
@@ -68,6 +72,10 @@ export function parseHash(hash: string): Route {
       return parts[1] ? { name: 'author', id: parts[1], tab: parts[2] } : { name: 'notfound' };
     case 'credits':
       return { name: 'credits' };
+    case 'stacks':
+      return { name: 'archive', query };
+    case 'wing':
+      return parts[1] ? { name: 'wing', id: parts[1] } : { name: 'threshold' };
     default:
       return { name: 'notfound' };
   }
@@ -76,8 +84,10 @@ export function parseHash(hash: string): Route {
 export type FilterKind = 'fandom' | 'char' | 'rel' | 'tag' | 'rating';
 
 export const hrefs = {
-  archive: (query = '') => (query ? `#/?${query}` : '#/'),
-  filter: (kind: FilterKind, value: string) => `#/?${new URLSearchParams({ [kind]: value })}`,
+  home: () => '#/',
+  archive: (query = '') => (query ? `#/stacks?${query}` : '#/stacks'),
+  filter: (kind: FilterKind, value: string) => `#/stacks?${new URLSearchParams({ [kind]: value })}`,
+  wing: (id: string) => `#/wing/${encodeURIComponent(id)}`,
   fandoms: () => '#/fandoms',
   fandom: (name: string) => `#/fandom/${encodeURIComponent(name)}`,
   landing: (id: string) => `#/story/${encodeURIComponent(id)}`,
@@ -93,7 +103,7 @@ export const hrefs = {
   notifications: () => '#/notifications',
   credits: () => '#/credits',
   /** Opens the archive search with the field focused. */
-  search: () => '#/?find=1',
+  search: () => '#/stacks?find=1',
 };
 
 type VT = { ready?: Promise<unknown>; finished?: Promise<unknown>; updateCallbackDone?: Promise<unknown> };

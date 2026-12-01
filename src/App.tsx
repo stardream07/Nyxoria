@@ -7,6 +7,8 @@ import { Toasts } from './components/Toasts';
 import { Archive } from './pages/Archive';
 import { Atelier } from './pages/Atelier';
 import { CreditsPage } from './pages/Credits';
+import { Threshold } from './pages/Threshold';
+import { WingPage } from './pages/Wings';
 import { AuthorPage, CommunityPage } from './pages/Community';
 import { FandomLibrary, FandomPage } from './pages/Fandoms';
 import { Reader, StoryHome } from './pages/Reader';
@@ -16,6 +18,8 @@ import { AppProvider, useApp } from './store';
 
 /** Each section of the site has its own visual personality. */
 const SECTION: Record<string, string> = {
+  threshold: 'hall',
+  wing: 'hall',
   archive: 'hall',
   fandoms: 'hall',
   fandom: 'hall',
@@ -62,6 +66,12 @@ function Shell() {
 
   let page;
   switch (route.name) {
+    case 'threshold':
+      page = <Threshold />;
+      break;
+    case 'wing':
+      page = <WingPage key={route.id} id={route.id} />;
+      break;
     case 'archive':
       page = <Archive key={nonce} query={route.query} />;
       break;
