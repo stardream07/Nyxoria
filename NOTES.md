@@ -1,0 +1,72 @@
+# The Kindly Archive: architecture notes
+
+Vite + React 19 + TypeScript. Hash routing. localStorage for data, IndexedDB for images.
+`server/ai.mjs` proxies AI requests (keys stay server-side). `npm run dev`, or `npm run build && npm start`.
+
+## Social layer (local profiles)
+No backend yet. Several profiles live on this device: you, the four demo authors, and any you create
+(user menu, "Switch profile"; no passwords). Messages, follows, replies, notifications, reports and moderation
+are real data passing between those profiles, persisted in `kindly.social.v3`.
+All reads/writes go through `src/community.tsx` (`useCommunity`), so a server API can replace it later.
+Older data (community v1/v2, progress v1, bookmarks v1) is migrated into the "me" profile on first load.
+Demo data: `src/content/seed.ts` (follows, announcements, passage comments, a fandom thread, a welcome message).
+
+## Sections
+Archive, Fandoms, Write, Story Atelier, Community (discussions, fandom boards, popular + recs + public
+collections, reader activity, author updates); user menu: My Profile (`#/profile`), My Library
+(reading, bookmarks, completed, history, collections), Following (updates feed, authors, fandoms,
+subscriptions, followers), Inbox (`#/inbox/:id`), Notifications (filters + moderation queue). Mobile drawer.
+
+## Paragraph comments
+- Every paragraph gets a stable id: FNV hash of its normalized text plus an occurrence counter (`narrative.ts`).
+- Comments store `paraId`, index, opening words and an optional text range `{start, end, quote}`. They are
+  re-anchored by id, then by opening words, then by position; text ranges are re-found by quote. Notes whose
+  passage was edited away are listed under the chapter discussion.
+- Reader: hover control and count indicator beside each paragraph, panel opens under the paragraph,
+  threaded replies, select words -> "Comment on these words", highlights on commented words,
+  chapter-wide discussion, deep links (`?para=&c=`) from notifications.
+- Moderation: story owner (`ownerId` or `authorId`) can turn comments / passage comments off, hide or delete
+  comments, and works a reports queue. Readers can report comments, posts, messages and profiles, and block
+  people (their comments disappear for you; they can't message you).
+
+## Narrative visual layers (v2)
+Targets: paragraph, selected words, chapter opening, chapter transition, scene.
+Kinds: margin motif, illustration (beside or full), living words (glow, shimmer, ink, whisper, tremble,
+redacted), hidden detail cards, character art and dramatic reveal, atmosphere shift, lighting, overlays,
+parallax backdrop, sound change, inscription, cinematic (letterbox, iris, fade, title card),
+memory/flashback spans, interruptions (single soft flash, tremor, tear, static, blackout).
+All run through `ChapterView` (shared by Atelier and Reading Room). Distraction-free mode, the reader's
+layer/effect toggles and reduced motion turn them off. Atelier Layers tool supports click-to-place and
+select-words-to-attach.
+
+## Public-domain library
+Ten complete source works shelved beside the fan works, marked "Public domain · year" and filterable with the
+Archive's Shelf control (`?shelf=classic` / `?shelf=fan`):
+A Scandal in Bohemia (Conan Doyle, 1891), The Happy Prince (Wilde, 1888), The Gift of the Magi (O. Henry, 1905),
+The Masque of the Red Death (Poe, 1842), The Fall of the House of Usher (Poe, 1839), The Legend of Sleepy Hollow
+(Irving, 1820), A Christmas Carol (Dickens, 1843), Strange Case of Dr Jekyll and Mr Hyde (Stevenson, 1886),
+The Monkey's Paw (Jacobs, 1902), Alice's Adventures in Wonderland (Carroll, 1865). About 120,000 words.
+- Text source: Standard Ebooks editions (standardebooks.org). Standard Ebooks dedicates its editions to the public
+  domain (CC0); the underlying texts are US public domain. Every author died before 1944, so the works are also
+  public domain in countries with life+70 or shorter terms. Each book's page links to the exact edition.
+- Conversion: XHTML to the archive's plain-text format (blank line between paragraphs, verse keeps its line breaks
+  and indentation, `* * *` for scene breaks). Wording is unchanged and a word-count check confirmed nothing was
+  dropped. Italic emphasis is not reproduced, because the reader renders plain text; the story page says so.
+  Authors' footnotes (Usher, Sleepy Hollow) are kept as chapter "Notes"; Dickens's preface and Carroll's prefatory
+  poem appear where an author's note would. Tenniel's Alice illustrations are not included.
+- Files: `src/content/library/catalog.json` (metadata) and `src/content/library/text/*.txt`, loaded by
+  `src/content/library.ts` as a separate chunk (~695 KB, 256 KB gzipped) right after first render, so the main
+  bundle stays the same size. Story, reader and Atelier pages show "Fetching the volume…" until it arrives.
+- The local "me" profile is the curator (`ownerId: "me"`) and moderates comments on these books, as with Dreams.
+  Looks for each book are in `appearance.json` / `design.json` like any other story and can be changed in the Atelier.
+
+## Verified (Playwright, Nov 30 2026)
+95 checks for navigation, social, inbox, notifications, library, paragraph/range comments, moderation,
+blocking, narrative layers, Atelier range attach, reduced motion and mobile; 24 regression checks for earlier
+features. AI path was tested earlier against a mock OpenAI-compatible server.
+Dec 1 2026: 37 checks for the public-domain library (catalog, shelf filter, source notes, verse and footnotes,
+passage comments on a book, Atelier shelf, cold deep links); all 95 + 24 earlier checks still pass.
+
+## Limits
+- Single device, no accounts or sync. "Popular" counts activity from profiles on this device.
+- The brief arrived cut off after "Visual interruptions"; anything after that isn't built yet.
