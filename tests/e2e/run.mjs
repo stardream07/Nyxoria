@@ -1,7 +1,7 @@
 // Runs every browser suite against a fresh Vite dev server.
 // Usage: npm run test:e2e            (all suites)
 //        npm run test:e2e -- library  (only suites whose file name contains "library")
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -34,14 +34,16 @@ const base = `http://localhost:${port}/`;
 const isWin = process.platform === 'win32';
 // Tests run without an AI key unless a suite starts the mock server itself.
 const viteEnv = { ...process.env, AI_API_KEY: '', AI_TEXT_MODEL: '', AI_BASE_URL: '' };
-const vite = spawn(isWin ? 'npx.cmd' : 'npx', ['vite', '--port', String(port), '--strictPort'], { cwd: root, env: viteEnv, shell: isWin, stdio: ['ignore', 'pipe', 'pipe'] });
+// Run Vite's own entry with this Node binary (no shell wrapper), so the pid we hold is the server itself.
+const vite = spawn(process.execPath, [join(root, 'node_modules', 'vite', 'bin', 'vite.js'), '--port', String(port), '--strictPort'], { cwd: root, env: viteEnv, stdio: ['ignore', 'pipe', 'pipe'] });
 let viteLog = '';
 vite.stdout.on('data', (d) => (viteLog += d));
 vite.stderr.on('data', (d) => (viteLog += d));
 
+// Synchronous, so it also works from the 'exit' handler.
 const stop = () => {
-  if (vite.exitCode !== null) return;
-  if (isWin) spawn('taskkill', ['/pid', String(vite.pid), '/T', '/F'], { stdio: 'ignore' });
+  if (vite.exitCode !== null || vite.killed) return;
+  if (isWin) spawnSync('taskkill', ['/pid', String(vite.pid), '/T', '/F'], { stdio: 'ignore' });
   else vite.kill('SIGTERM');
 };
 process.on('exit', stop);

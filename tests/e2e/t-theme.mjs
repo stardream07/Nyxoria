@@ -60,7 +60,7 @@ try {
 
   // Contrast in both lighting modes on Nyxoria's own pages.
   const { contrastFailures } = await import('./contrast.mjs');
-  const PAGES = ['#/', '#/fandoms', '#/community', '#/author/wren', '#/library', '#/notifications', '#/write/new', '#/atelier'];
+  const PAGES = ['#/', '#/fandoms', '#/community', '#/author/wren', '#/library', '#/notifications', '#/write/new', '#/atelier', '#/credits'];
   for (const theme of ['twilight', 'daylight']) {
     const t = await fresh();
     await t.ctx.addInitScript((th) => localStorage.setItem('kindly.prefs.v2', JSON.stringify({ siteTheme: th, librarian: false, atmosphere: false })), theme);

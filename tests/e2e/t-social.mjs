@@ -128,8 +128,10 @@ try {
   await p.locator('.para-panel__close').click();
   // new paragraph comment via hover control
   await p.locator('.room .cv-para[data-para="0"]').hover();
-  await p.waitForTimeout(400);
-  ok('hover reveals control', (await p.locator('.room .cv-para[data-para="0"] .cv-note-btn').evaluate((el) => getComputedStyle(el).opacity)) === '1');
+  const revealed = await p
+    .waitForFunction(() => getComputedStyle(document.querySelector('.room .cv-para[data-para="0"] .cv-note-btn')).opacity === '1', null, { timeout: 3000 })
+    .then(() => true, () => false);
+  ok('hover reveals control', revealed);
   await p.locator('.room .cv-para[data-para="0"] .cv-note-btn').click();
   await p.locator('.para-panel textarea').last().fill('The lantern room is such a good setting.');
   await p.locator('.para-panel').getByRole('button', { name: 'Post' }).last().click();
@@ -137,8 +139,8 @@ try {
   await p.locator('.para-panel__close').click();
   // text-range annotation
   await selectWords('.room', 1, 'the light is best there');
-  ok('selection toolbar', await p.getByRole('button', { name: '💬 Comment on these words' }).isVisible());
-  await p.getByRole('button', { name: '💬 Comment on these words' }).click();
+  ok('selection toolbar', await p.getByRole('button', { name: 'Comment on these words' }).isVisible());
+  await p.getByRole('button', { name: 'Comment on these words' }).click();
   ok('panel quotes selection', (await p.locator('.para-panel .composer__quote').innerText()).includes('the light is best there'));
   await p.locator('.para-panel textarea').last().fill('Agatha choosing the light, of course.');
   await p.locator('.para-panel').getByRole('button', { name: 'Post' }).last().click();
@@ -249,9 +251,10 @@ try {
   ok('living words (ink) on Agatha', (await p.locator('.room .cv-fx--ink').innerText()) === 'Agatha.');
   await p.locator('.room .cv-hot', { hasText: 'the alphabet page' }).click();
   ok('hidden detail card', await p.locator('.cv-hot-card', { hasText: "The page from Felix's grammar" }).isVisible());
+  // Start watching before scrolling: the flash lasts well under a second.
+  const flashWait = p.waitForSelector('.room .cv-int--flash', { state: 'attached', timeout: 4000 }).then(() => true, () => false);
   await p.locator('.room .cv-para[data-para="7"]').evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - innerHeight * 0.3));
-  await p.waitForTimeout(250);
-  const flashed = await p.waitForSelector('.room .cv-int--flash', { timeout: 1500 }).then(() => true, () => false);
+  const flashed = await flashWait;
   ok('interruption fires once on reach', flashed);
   await go('#/story/what-the-dust-remembers/1', '.room .cv');
   await p.locator('.room .cv-para[data-para="6"]').evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - innerHeight * 0.3));
@@ -273,7 +276,7 @@ try {
   await p.getByRole('button', { name: /Narrative layers/ }).click();
   await p.waitForSelector('.atelier__stage .cv-para');
   await selectWords('.atelier__stage', 5, 'bonnetless');
-  await p.getByRole('button', { name: '✦ Attach a visual to these words' }).click();
+  await p.getByRole('button', { name: 'Attach a visual to these words' }).click();
   ok('range target preselected', (await p.getByLabel('Attached to').inputValue()) === 'range');
   await p.getByLabel('Living words effect').selectOption('tremble');
   await p.getByRole('button', { name: 'Save layer' }).click();
