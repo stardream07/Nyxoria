@@ -1,0 +1,142 @@
+{
+  "dreams": {
+    "theme": { "preset": "cold-rain", "divider": "flourish", "reveal": true },
+    "chapters": {},
+    "scenes": {
+      "1:1": { "preset": "rose-dawn" },
+      "1:2": { "preset": "dreamscape" }
+    }
+  },
+  "angel-lantern-room": {
+    "theme": { "preset": "seraph", "reveal": true },
+    "chapters": {
+      "c2": { "headingFont": "fell" }
+    },
+    "scenes": {
+      "c1:1": { "bg": "#e9e4da", "gradientTo": "#b9bfca", "accent": "#6f5a35", "effect": "snow", "effectColor": "#ffffff", "effectIntensity": 0.4, "desaturate": 0.25 },
+      "c2:1": { "bg": "#f4f1ec", "gradientTo": "#d8dce3", "text": "#26231f", "accent": "#7a5c2a", "effect": "snow", "effectColor": "#9aa3b0", "effectIntensity": 0.35 }
+    }
+  },
+  "what-the-dust-remembers": {
+    "theme": { "preset": "battlefield", "reveal": true },
+    "chapters": {},
+    "scenes": {
+      "c1:0": { "bg": "#2a2117", "gradientTo": "#6b4c26", "text": "#f3e8d4", "accent": "#e2b86a", "effect": "motes", "effectColor": "#f0cf8c", "effectIntensity": 0.6, "desaturate": 0 }
+    }
+  },
+  "tea-for-the-recently-deceased": {
+    "theme": {
+      "preset": "dark-academia",
+      "bg": "#1c1d20", "gradientTo": "#3a3a36", "accent": "#d8b56e",
+      "effect": "fog", "effectColor": "#c9c3b4", "effectIntensity": 0.55,
+      "headingFont": "cormorant", "divider": "candle", "reveal": false
+    },
+    "chapters": {},
+    "scenes": {}
+  },
+  "small-garden-after-rain": {
+    "theme": {
+      "preset": "custom",
+      "bg": "#f6f4ec", "gradientTo": "#dfe9dc", "text": "#263127", "accent": "#7b4559", "panel": "#ecefe4",
+      "headingFont": "script", "bodyFont": "garamond", "background": "gradient",
+      "divider": "flourish", "effect": "petals", "effectColor": "#e3b9c4", "effectIntensity": 0.3, "reveal": true
+    },
+    "chapters": {},
+    "scenes": {}
+  },
+  "a-scandal-in-bohemia": {
+    "theme": {
+      "preset": "dark-academia",
+      "bg": "#1c1e22", "gradientTo": "#34363b", "accent": "#c9a35a",
+      "headingFont": "cormorant", "divider": "candle",
+      "effect": "fog", "effectColor": "#c9c3b4", "effectIntensity": 0.35, "reveal": false
+    },
+    "chapters": {},
+    "scenes": {}
+  },
+  "the-happy-prince": {
+    "theme": {
+      "preset": "seraph",
+      "bg": "#f4efe2", "gradientTo": "#d9d0b8", "accent": "#9a7420", "background": "gradient",
+      "headingFont": "cinzel", "divider": "wing",
+      "effect": "snow", "effectColor": "#ffffff", "effectIntensity": 0.3, "reveal": true
+    },
+    "chapters": {},
+    "scenes": {}
+  },
+  "the-gift-of-the-magi": {
+    "theme": {
+      "preset": "custom",
+      "bg": "#f5efe6", "gradientTo": "#e6d3c3", "text": "#2e2420", "accent": "#8c3b3b", "panel": "#efe4d6",
+      "headingFont": "garamond", "bodyFont": "garamond", "background": "gradient",
+      "divider": "stars", "effect": "snow", "effectColor": "#ffffff", "effectIntensity": 0.25, "reveal": true
+    },
+    "chapters": {},
+    "scenes": {}
+  },
+  "the-masque-of-the-red-death": {
+    "theme": {
+      "preset": "gothic",
+      "bg": "#120a0c", "gradientTo": "#3a0d12", "text": "#efe2dc", "accent": "#d1323a", "panel": "#1f1114",
+      "effect": "ash", "effectColor": "#b8a6a6", "effectIntensity": 0.35, "divider": "thorns", "reveal": true
+    },
+    "chapters": {},
+    "scenes": {}
+  },
+  "the-fall-of-the-house-of-usher": {
+    "theme": {
+      "preset": "gothic",
+      "bg": "#151413", "gradientTo": "#33302b", "text": "#e7e0d0", "accent": "#a89a73", "panel": "#1f1d1a",
+      "headingFont": "fell", "effect": "fog", "effectColor": "#a9a294", "effectIntensity": 0.5, "desaturate": 0.3, "reveal": true
+    },
+    "chapters": {},
+    "scenes": {}
+  },
+  "the-legend-of-sleepy-hollow": {
+    "theme": {
+      "preset": "custom",
+      "bg": "#241a10", "gradientTo": "#52361b", "text": "#f1e6d2", "accent": "#e08a2a", "panel": "#2f2215",
+      "headingFont": "fell", "bodyFont": "garamond", "background": "gradient",
+      "divider": "flourish", "effect": "petals", "effectColor": "#c9762b", "effectIntensity": 0.3, "reveal": true
+    },
+    "chapters": {},
+    "scenes": {}
+  },
+  "a-christmas-carol": {
+    "theme": {
+      "preset": "custom",
+      "bg": "#18202c", "gradientTo": "#34445a", "text": "#eef1f4", "accent": "#d9b25f", "panel": "#212b39",
+      "headingFont": "fell", "bodyFont": "garamond", "background": "gradient",
+      "divider": "candle", "effect": "snow", "effectColor": "#ffffff", "effectIntensity": 0.45, "reveal": true
+    },
+    "chapters": {
+      "c5": { "bg": "#f6f3ea", "gradientTo": "#e1e7ee", "text": "#262a30", "accent": "#a3342b", "panel": "#ece8dc", "effectIntensity": 0.2 }
+    },
+    "scenes": {}
+  },
+  "jekyll-and-hyde": {
+    "theme": {
+      "preset": "custom",
+      "bg": "#17191c", "gradientTo": "#30333a", "text": "#e6e1d6", "accent": "#a8976b", "panel": "#1f2226",
+      "headingFont": "cinzel", "bodyFont": "garamond", "background": "gradient",
+      "divider": "rule", "effect": "fog", "effectColor": "#b9b4a8", "effectIntensity": 0.55, "desaturate": 0.35, "reveal": false
+    },
+    "chapters": {},
+    "scenes": {}
+  },
+  "the-monkeys-paw": {
+    "theme": { "preset": "cold-rain", "headingFont": "fell", "effect": "rain", "effectIntensity": 0.45, "reveal": true },
+    "chapters": {},
+    "scenes": {}
+  },
+  "alices-adventures-in-wonderland": {
+    "theme": {
+      "preset": "custom",
+      "bg": "#fbf6ea", "gradientTo": "#e6efdc", "text": "#2a2a33", "accent": "#b0364a", "panel": "#f1ecdd",
+      "headingFont": "cormorant", "bodyFont": "spectral", "background": "gradient",
+      "divider": "flourish", "effect": "petals", "effectColor": "#e7a0b0", "effectIntensity": 0.2, "reveal": true
+    },
+    "chapters": {},
+    "scenes": {}
+  }
+}

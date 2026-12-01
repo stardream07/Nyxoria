@@ -1,0 +1,164 @@
+{
+  "dreams": {
+    "cover": { "style": "painted", "motif": "rose", "frame": "thorn", "titleFont": "cormorant", "bg": "#1d1538", "bg2": "#a8455c", "ink": "#fff3ea", "accent": "#ffc79a" },
+    "motif": "feather",
+    "ambience": { "sound": "rain", "volume": 0.3 },
+    "chapter": { "layout": "classic", "dropCap": false, "opening": "fade", "ending": "none" }
+  },
+  "angel-lantern-room": {
+    "cover": { "style": "engraved", "motif": "eye", "frame": "halo", "titleFont": "cormorant", "bg": "#f7f3ea", "bg2": "#c9ced8", "ink": "#2a2622", "accent": "#8a6b2f", "subtitle": "a winter in two letters" },
+    "landing": {
+      "layout": "diptych",
+      "blocks": [
+        { "id": "cover", "kind": "cover", "visible": true, "width": "wide", "align": "center" },
+        { "id": "title", "kind": "title", "visible": true, "width": "narrow", "align": "left" },
+        { "id": "epigraph", "kind": "epigraph", "visible": true, "width": "narrow", "align": "left", "text": "\"Then we are being looked after. Leave something in return. It is only polite.\"" },
+        { "id": "meta", "kind": "meta", "visible": true, "width": "narrow", "align": "left" },
+        { "id": "summary", "kind": "summary", "visible": true, "width": "narrow", "align": "left" },
+        { "id": "chapters", "kind": "chapters", "visible": true, "width": "narrow", "align": "left" },
+        { "id": "authorNote", "kind": "authorNote", "visible": true, "width": "narrow", "align": "left" }
+      ]
+    },
+    "chapter": { "layout": "margins", "dropCap": true, "opening": "veil", "ending": "seal" },
+    "motion": { "pageTransition": "veil", "sceneFade": 2.2, "reveal": "blur" },
+    "motif": "eye",
+    "ambience": { "sound": "wind", "volume": 0.3 },
+    "layers": [
+      { "id": "l-halo", "chapterId": "c1", "anchor": 6, "anchorText": "Safie laughed at me for calling it an angel", "kind": "margin", "trigger": "reach", "motif": "halo", "side": "right", "caption": "Angel.", "approved": true, "source": "author" },
+      { "id": "l-steps", "chapterId": "c1", "anchor": 8, "anchorText": "I tell myself that the footprints", "kind": "margin", "trigger": "reach", "motif": "eye", "side": "left", "approved": true, "source": "author" },
+      { "id": "l-plate", "chapterId": "c2", "anchor": 2, "anchorText": "For a long time there was only the dark", "kind": "illustration", "trigger": "visible", "image": "plate:lantern", "caption": "The round window that faces the woods", "approved": true, "source": "author" },
+      { "id": "l-night", "chapterId": "c2", "anchor": 3, "anchorText": "It came slowly, the way the deer come", "kind": "mood", "trigger": "reach", "mood": { "bg": "#0f1424", "gradientTo": "#27324a", "text": "#e8e6f0", "accent": "#c9b37a", "effect": "fog", "effectColor": "#aab4cc", "effectIntensity": 0.5, "desaturate": 0.2 }, "approved": true, "source": "author", "note": "The angelic palette gives way to night when the figure appears." },
+      { "id": "l-eye", "chapterId": "c2", "anchor": 4, "anchorText": "I have tried to write down the face", "kind": "margin", "trigger": "reach", "motif": "eye", "side": "right", "caption": "watching", "approved": true, "source": "author" },
+      { "id": "l-quote", "chapterId": "c2", "anchor": 6, "anchorText": "I did not scream", "kind": "quote", "trigger": "click", "text": "I raised my hand to the glass, and the lantern flame between us bent toward it like something breathing.", "approved": true, "source": "author" },
+      { "id": "l-candle", "chapterId": "c2", "anchor": 0, "anchorText": "Felix keeps the lantern in the room", "kind": "light", "trigger": "reach", "light": "candle", "intensity": 0.55, "approved": true, "source": "author" },
+      { "id": "l-visitor", "chapterId": "c2", "anchor": 3, "anchorText": "It came slowly, the way the deer come", "kind": "character", "trigger": "reach", "placement": "reveal", "motif": "eye", "name": "The visitor", "caption": "taller than the door", "approved": true, "source": "author" },
+      { "id": "l-page", "chapterId": "c2", "anchor": 5, "anchorText": "It lifted one hand.", "target": "range", "range": { "start": 0, "end": 0, "quote": "the alphabet page" }, "kind": "hotspot", "trigger": "click", "caption": "The page from Felix's grammar", "text": "Agatha left it on the step in the first chapter. It never came back, until now.", "approved": true, "source": "author" },
+      { "id": "l-name", "chapterId": "c2", "anchor": 8, "anchorText": "Agatha.", "target": "range", "range": { "start": 0, "end": 7, "quote": "Agatha." }, "kind": "inline", "trigger": "reach", "inlineEffect": "ink", "approved": true, "source": "author" },
+      { "id": "l-flash", "chapterId": "c2", "anchor": 7, "anchorText": "In the morning Felix found the woodpile", "kind": "interruption", "trigger": "reach", "interruption": "flash", "approved": true, "source": "author" },
+      { "id": "l-memory", "chapterId": "c1", "anchor": 2, "anchorText": "I told Father, and he smiled", "kind": "flashback", "trigger": "reach", "flashback": "sepia", "endAnchor": 3, "endAnchorText": "So I left bread, a heel of it", "approved": true, "source": "author", "note": "Agatha remembering the first night." },
+      { "id": "l-to-c2", "chapterId": "c1", "anchor": 0, "anchorText": "", "target": "transition", "kind": "cinematic", "trigger": "reach", "cinematic": "fade-black", "text": "The Window", "approved": true, "source": "author" }
+    ]
+  },
+  "what-the-dust-remembers": {
+    "cover": { "style": "engraved", "motif": "sword", "frame": "gilded", "titleFont": "fell", "bg": "#3a342b", "bg2": "#8a7a5c", "ink": "#efe6d2", "accent": "#d9b97a" },
+    "landing": {
+      "layout": "gallery",
+      "blocks": [
+        { "id": "cover", "kind": "cover", "visible": true, "width": "full", "align": "center" },
+        { "id": "title", "kind": "title", "visible": true, "width": "narrow", "align": "center" },
+        { "id": "epigraph", "kind": "epigraph", "visible": true, "width": "narrow", "align": "center", "text": "Sing, goddess, the anger." },
+        { "id": "meta", "kind": "meta", "visible": true, "width": "narrow", "align": "center" },
+        { "id": "summary", "kind": "summary", "visible": true, "width": "narrow", "align": "center" },
+        { "id": "chapters", "kind": "chapters", "visible": true, "width": "narrow", "align": "center" }
+      ]
+    },
+    "chapter": { "layout": "wide", "dropCap": true, "opening": "title-card", "ending": "fade-out" },
+    "motion": { "pageTransition": "fade", "sceneFade": 2.6, "reveal": "rise" },
+    "motif": "sword",
+    "ambience": { "sound": "wind", "volume": 0.35 },
+    "layers": [
+      { "id": "d-plate", "chapterId": "c1", "anchor": 6, "anchorText": "The plain has no colour.", "kind": "illustration", "trigger": "visible", "image": "plate:battlefield", "caption": "The plain before Troy", "approved": true, "source": "author" },
+      { "id": "d-sword", "chapterId": "c1", "anchor": 10, "anchorText": "He thinks: one more line", "kind": "margin", "trigger": "reach", "motif": "sword", "side": "left", "approved": true, "source": "author" },
+      { "id": "d-dusk", "chapterId": "c1", "anchor": 11, "anchorText": "Far behind, on the beach", "kind": "mood", "trigger": "reach", "mood": { "bg": "#1c1f24", "gradientTo": "#3d4046", "text": "#e6e3dc", "accent": "#b8b2a6", "effect": "ash", "effectColor": "#a9a59c", "effectIntensity": 0.35, "desaturate": 0.85 }, "approved": true, "source": "author" },
+      { "id": "d-cine", "chapterId": "c1", "anchor": 6, "anchorText": "The plain has no colour.", "target": "scene", "scene": 1, "kind": "cinematic", "trigger": "scene", "cinematic": "letterbox", "text": "The plain", "approved": true, "source": "author" },
+      { "id": "d-grain", "chapterId": "c1", "anchor": 7, "anchorText": "That is what Patroclus will remember", "kind": "overlay", "trigger": "reach", "overlay": "grain", "intensity": 0.35, "approved": true, "source": "author" },
+      { "id": "d-tremor", "chapterId": "c1", "anchor": 8, "anchorText": "The Trojans break when they see the armour", "kind": "interruption", "trigger": "reach", "interruption": "tremble", "approved": true, "source": "author" },
+      { "id": "d-name", "chapterId": "c1", "anchor": 8, "anchorText": "The Trojans break when they see the armour", "target": "range", "range": { "start": 0, "end": 0, "quote": "Achilles, they shout" }, "kind": "inline", "trigger": "reach", "inlineEffect": "glow", "approved": true, "source": "author" },
+      { "id": "d-tent-light", "chapterId": "c1", "anchor": 4, "anchorText": "The tent is full of a gold, low light", "kind": "light", "trigger": "reach", "light": "candle", "intensity": 0.5, "approved": true, "source": "author" }
+    ]
+  },
+  "tea-for-the-recently-deceased": {
+    "cover": { "style": "painted", "motif": "moon", "frame": "gilded", "titleFont": "cinzel", "bg": "#1c1d20", "bg2": "#4a4436", "ink": "#efe6d2", "accent": "#d8b56e", "subtitle": "a Baker Street mystery" },
+    "chapter": { "layout": "classic", "dropCap": true, "opening": "fade", "ending": "none" },
+    "motif": "moon",
+    "ambience": { "sound": "fire", "volume": 0.3 },
+    "layers": [
+      { "id": "t-moon", "chapterId": "c1", "anchor": 0, "anchorText": "It was Mrs. Hudson who first noticed", "kind": "margin", "trigger": "visible", "motif": "moon", "side": "right", "caption": "no reflection", "approved": true, "source": "author" },
+      { "id": "t-quote", "chapterId": "c2", "anchor": 6, "anchorText": "I am four hundred years old", "kind": "quote", "trigger": "visible", "text": "Eventually one keeps only the things that remember you.", "approved": true, "source": "author" },
+      { "id": "t-earth", "chapterId": "c1", "anchor": 7, "anchorText": "\"Earth,\" said Holmes.", "target": "range", "range": { "start": 0, "end": 0, "quote": "Transylvanian earth" }, "kind": "hotspot", "trigger": "click", "caption": "Exhibit A: soil", "text": "Holmes kept a sample. Mrs. Hudson does not know.", "approved": true, "source": "author" },
+      { "id": "t-gas", "chapterId": "c1", "anchor": 2, "anchorText": "Holmes, when I entered, was standing", "kind": "light", "trigger": "reach", "light": "flicker", "intensity": 0.45, "approved": true, "source": "author" },
+      { "id": "t-count", "chapterId": "c1", "anchor": 3, "anchorText": "Our visitor was tall, pale, and dressed", "kind": "character", "trigger": "reach", "placement": "beside-right", "side": "right", "motif": "moon", "name": "The Count", "caption": "has not touched the tea", "approved": true, "source": "author" },
+      { "id": "t-to-c2", "chapterId": "c1", "anchor": 0, "anchorText": "", "target": "transition", "kind": "cinematic", "trigger": "reach", "cinematic": "title-card", "text": "Tuesday. Bermondsey. Onions.", "approved": true, "source": "author" },
+      { "id": "t-fog", "chapterId": "c2", "anchor": 7, "anchorText": "Holmes said nothing to that.", "kind": "overlay", "trigger": "reach", "overlay": "fog", "intensity": 0.5, "approved": true, "source": "author" }
+    ]
+  },
+  "small-garden-after-rain": {
+    "cover": { "style": "painted", "motif": "rose", "frame": "none", "titleFont": "script", "bg": "#f6f4ec", "bg2": "#c9dcc4", "ink": "#263127", "accent": "#7b4559" },
+    "landing": {
+      "layout": "cathedral",
+      "blocks": [
+        { "id": "cover", "kind": "cover", "visible": true, "width": "wide", "align": "center" },
+        { "id": "title", "kind": "title", "visible": true, "width": "narrow", "align": "center" },
+        { "id": "summary", "kind": "summary", "visible": true, "width": "narrow", "align": "center" },
+        { "id": "garden", "kind": "illustration", "visible": true, "width": "wide", "align": "center", "image": "plate:garden", "text": "The west lawn, after rain" },
+        { "id": "meta", "kind": "meta", "visible": true, "width": "narrow", "align": "center" },
+        { "id": "chapters", "kind": "chapters", "visible": true, "width": "narrow", "align": "center" }
+      ]
+    },
+    "chapter": { "layout": "classic", "dropCap": true, "opening": "fade", "ending": "seal" },
+    "motif": "rose",
+    "ambience": { "sound": "chimes", "volume": 0.25 },
+    "layers": [
+      { "id": "g-dawn", "chapterId": "c1", "anchor": 5, "anchorText": "He found her ten minutes later", "kind": "light", "trigger": "reach", "light": "dawn", "intensity": 0.45, "approved": true, "source": "author" },
+      { "id": "g-bloom", "chapterId": "c1", "anchor": 12, "anchorText": "Georgiana, watching from the library window", "target": "range", "range": { "start": 0, "end": 0, "quote": "and blooming" }, "kind": "inline", "trigger": "reach", "inlineEffect": "shimmer", "approved": true, "source": "author" },
+      { "id": "g-parallax", "chapterId": "c1", "anchor": 0, "anchorText": "It had rained all morning at Pemberley", "kind": "parallax", "trigger": "reach", "image": "plate:garden", "intensity": 0.4, "approved": true, "source": "author" }
+    ]
+  },
+  "a-scandal-in-bohemia": {
+    "cover": { "style": "engraved", "motif": "eye", "frame": "gilded", "titleFont": "cormorant", "bg": "#1e2126", "bg2": "#44474f", "ink": "#efe7d6", "accent": "#c9a35a", "subtitle": "The Adventures of Sherlock Holmes" },
+    "chapter": { "layout": "classic", "dropCap": true, "opening": "fade", "ending": "none" },
+    "motif": "eye",
+    "ambience": { "sound": "fire", "volume": 0.25 }
+  },
+  "the-happy-prince": {
+    "cover": { "style": "painted", "motif": "feather", "frame": "gilded", "titleFont": "cinzel", "bg": "#e9e1c9", "bg2": "#c7b27a", "ink": "#2b2418", "accent": "#a37a1c", "subtitle": "a fairy tale" },
+    "chapter": { "layout": "classic", "dropCap": true, "opening": "fade", "ending": "seal" },
+    "motif": "feather"
+  },
+  "the-gift-of-the-magi": {
+    "cover": { "style": "minimal", "motif": "star", "frame": "none", "titleFont": "garamond", "bg": "#f2e8dc", "bg2": "#d9b8a3", "ink": "#3a2420", "accent": "#8c3b3b" },
+    "chapter": { "layout": "classic", "dropCap": true, "opening": "fade", "ending": "none" },
+    "motif": "star"
+  },
+  "the-masque-of-the-red-death": {
+    "cover": { "style": "painted", "motif": "thorn", "frame": "thorn", "titleFont": "blackletter", "bg": "#14090b", "bg2": "#5c0f16", "ink": "#f1e3dd", "accent": "#d1323a" },
+    "chapter": { "layout": "classic", "dropCap": true, "opening": "veil", "ending": "fade-out" },
+    "motif": "thorn",
+    "ambience": { "sound": "drone", "volume": 0.25 }
+  },
+  "the-fall-of-the-house-of-usher": {
+    "cover": { "style": "engraved", "motif": "moon", "frame": "thorn", "titleFont": "fell", "bg": "#1d1c1a", "bg2": "#47433b", "ink": "#e7e0d0", "accent": "#a89a73" },
+    "chapter": { "layout": "classic", "dropCap": true, "opening": "veil", "ending": "fade-out" },
+    "motif": "moon",
+    "ambience": { "sound": "wind", "volume": 0.3 }
+  },
+  "the-legend-of-sleepy-hollow": {
+    "cover": { "style": "painted", "motif": "moon", "frame": "none", "titleFont": "fell", "bg": "#2b1d10", "bg2": "#7a4a1d", "ink": "#f3e5cc", "accent": "#e08a2a", "subtitle": "found among the papers of Diedrich Knickerbocker" },
+    "chapter": { "layout": "classic", "dropCap": true, "opening": "fade", "ending": "none" },
+    "motif": "moon",
+    "ambience": { "sound": "wind", "volume": 0.25 }
+  },
+  "a-christmas-carol": {
+    "cover": { "style": "engraved", "motif": "star", "frame": "gilded", "titleFont": "fell", "bg": "#1c2533", "bg2": "#44566e", "ink": "#f1f3f5", "accent": "#d9b25f", "subtitle": "a ghost story of Christmas" },
+    "chapter": { "layout": "classic", "dropCap": true, "opening": "title-card", "ending": "none" },
+    "motif": "star",
+    "ambience": { "sound": "fire", "volume": 0.25 }
+  },
+  "jekyll-and-hyde": {
+    "cover": { "style": "minimal", "motif": "key", "frame": "none", "titleFont": "cinzel", "bg": "#151618", "bg2": "#3a3c40", "ink": "#e9e4d8", "accent": "#8e7f5b" },
+    "chapter": { "layout": "classic", "dropCap": true, "opening": "fade", "ending": "none" },
+    "motif": "key",
+    "ambience": { "sound": "rain", "volume": 0.25 }
+  },
+  "the-monkeys-paw": {
+    "cover": { "style": "painted", "motif": "thorn", "frame": "none", "titleFont": "fell", "bg": "#1f2422", "bg2": "#4a524c", "ink": "#e8e4da", "accent": "#b38b4d" },
+    "chapter": { "layout": "classic", "dropCap": true, "opening": "fade", "ending": "fade-out" },
+    "motif": "thorn",
+    "ambience": { "sound": "rain", "volume": 0.3 }
+  },
+  "alices-adventures-in-wonderland": {
+    "cover": { "style": "painted", "motif": "key", "frame": "halo", "titleFont": "script", "bg": "#f6efe0", "bg2": "#d8e3c8", "ink": "#2a2733", "accent": "#b0364a" },
+    "chapter": { "layout": "classic", "dropCap": true, "opening": "fade", "ending": "none" },
+    "motif": "key"
+  }
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "wren",
+    "name": "Wren Lantern",
+    "demo": true,
+    "pronouns": "she/her",
+    "bio": "Writes quiet horror about kind monsters and the people brave enough to look at them. Demo profile.",
+    "joined": "2025-02-11"
+  },
+  {
+    "id": "ilios",
+    "name": "Ilios Grey",
+    "demo": true,
+    "pronouns": "he/him",
+    "bio": "Classics teacher by day. Mostly writes the bits Homer skipped. Demo profile.",
+    "joined": "2024-07-30"
+  },
+  {
+    "id": "inkwell",
+    "name": "Inkwell and Vellum",
+    "demo": true,
+    "pronouns": "they/them",
+    "bio": "Two friends, one pen name, too many Victorian crossovers. Demo profile.",
+    "joined": "2023-12-01"
+  },
+  {
+    "id": "hollyhock",
+    "name": "Hollyhock",
+    "demo": true,
+    "pronouns": "she/they",
+    "bio": "Gardens, rain, married couples being soft. Demo profile.",
+    "joined": "2025-05-19"
+  }
+]
