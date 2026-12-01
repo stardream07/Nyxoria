@@ -92,6 +92,8 @@ export const hrefs = {
   inbox: (id?: string) => (id ? `#/inbox/${encodeURIComponent(id)}` : '#/inbox'),
   notifications: () => '#/notifications',
   credits: () => '#/credits',
+  /** Opens the archive search with the field focused. */
+  search: () => '#/?find=1',
 };
 
 type VT = { ready?: Promise<unknown>; finished?: Promise<unknown>; updateCallbackDone?: Promise<unknown> };

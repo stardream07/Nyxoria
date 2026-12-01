@@ -204,6 +204,18 @@ export function Archive({ query }: { query: string }) {
   const [open, setOpen] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
 
+  // The header's search button lands here with ?find=1: go to the stacks and put the cursor in the search box.
+  useEffect(() => {
+    if (!new URLSearchParams(query).get('find')) return;
+    setOpen(true);
+    const t = window.setTimeout(() => {
+      document.getElementById('results')?.scrollIntoView({ block: 'start' });
+      document.querySelector<HTMLInputElement>('.stacks input[type="search"]')?.focus({ preventScroll: true });
+    }, 60);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     const qs = toQuery(f);
     const target = hrefs.archive(qs);

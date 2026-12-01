@@ -9,7 +9,7 @@ const PRIMARY = [
   { label: 'Archive', href: hrefs.archive(), on: ['archive'] },
   { label: 'Fandoms', href: hrefs.fandoms(), on: ['fandoms', 'fandom'] },
   { label: 'Write', href: hrefs.write(), on: ['write'] },
-  { label: 'Story Atelier', href: hrefs.studio(), on: ['studio'] },
+  { label: 'Atelier', href: hrefs.studio(), on: ['studio'] },
   { label: 'Community', href: hrefs.community(), on: ['community'] },
 ] as const;
 
@@ -22,6 +22,13 @@ function ComfortMenu() {
   const { prefs, setPrefs } = useApp();
   return (
     <div className="menu__panel">
+      <div className="comfort__row">
+        <span className="comfort__label" id="reading-label">Reading</span>
+        <div className="segmented segmented--small" role="group" aria-labelledby="reading-label">
+          <button type="button" aria-pressed={prefs.mode === 'immersive'} onClick={() => setPrefs({ mode: 'immersive' })}>Immersive</button>
+          <button type="button" aria-pressed={prefs.mode === 'focus'} onClick={() => setPrefs({ mode: 'focus' })}>Distraction-free</button>
+        </div>
+      </div>
       <div className="comfort__row">
         <span className="comfort__label" id="lighting-label">Lighting</span>
         <div className="segmented segmented--small" role="group" aria-labelledby="lighting-label">
@@ -100,7 +107,6 @@ function UserMenu({ route, onNavigate }: { route: Route; onNavigate: () => void 
 }
 
 export function Header({ route }: { route: Route }) {
-  const { prefs, setPrefs } = useApp();
   const c = useCommunity();
   const [menu, setMenu] = useState<'none' | 'user' | 'comfort' | 'drawer'>('none');
   const ref = useRef<HTMLElement>(null);
@@ -120,6 +126,22 @@ export function Header({ route }: { route: Route }) {
     };
   }, [menu]);
 
+  // Sticky offsets below the header (reader dock, filters, Atelier panels) follow its real height.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const set = () => root.style.setProperty('--header-h', `${getComputedStyle(el).position === 'sticky' ? Math.round(el.getBoundingClientRect().height) : 0}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    window.addEventListener('resize', set);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', set);
+    };
+  }, []);
+
   const close = () => setMenu('none');
   const links = PRIMARY.map((l) => (
     <a key={l.label} href={l.href} aria-current={(l.on as readonly string[]).includes(route.name) ? 'page' : undefined} onClick={close}>{l.label}</a>
@@ -132,19 +154,16 @@ export function Header({ route }: { route: Route }) {
         <Badge n={total} label="unread" />
       </button>
       <a className="brand" href={hrefs.archive()}>
-        <Icon name="compass" size={24} className="brand__mark" />
-        <span>Nyxoria</span>
+        <Icon name="compass" size={22} className="brand__mark" />
+        <span className="brand__word">Nyxoria</span>
       </a>
       <nav className="site-nav" aria-label="Main">{links}</nav>
       <div className="site-tools">
-        <div className="segmented segmented--small mode-toggle" role="group" aria-label="Reading mode">
-          <button type="button" aria-pressed={prefs.mode === 'immersive'} onClick={() => setPrefs({ mode: 'immersive' })}>Immersive</button>
-          <button type="button" aria-pressed={prefs.mode === 'focus'} onClick={() => setPrefs({ mode: 'focus' })}>Distraction-free</button>
-        </div>
+        <a className="icon-link icon-link--search" href={hrefs.search()} aria-label="Search the stacks"><Icon name="search" size={20} /></a>
         <a className="icon-link" href={hrefs.inbox()} aria-label={`Inbox${c.unreadMessages ? `, ${c.unreadMessages} unread` : ''}`}><Icon name="mail" size={20} /><Badge n={c.unreadMessages} label="unread messages" /></a>
         <a className="icon-link" href={hrefs.notifications()} aria-label={`Notifications${c.unreadNotifications ? `, ${c.unreadNotifications} unread` : ''}`}><Icon name="bell" size={20} /><Badge n={c.unreadNotifications} label="unread notifications" /></a>
         <div className="menu">
-          <button type="button" className="menu__btn" aria-expanded={menu === 'comfort'} onClick={() => setMenu(menu === 'comfort' ? 'none' : 'comfort')}>Comfort</button>
+          <button type="button" className="icon-link menu__btn" aria-label="Comfort settings" aria-expanded={menu === 'comfort'} onClick={() => setMenu(menu === 'comfort' ? 'none' : 'comfort')}><Icon name="sliders" size={20} /></button>
           {menu === 'comfort' && <ComfortMenu />}
         </div>
         <div className="menu user-menu">
@@ -157,6 +176,7 @@ export function Header({ route }: { route: Route }) {
       </div>
       {menu === 'drawer' && (
         <div className="drawer" id="site-drawer">
+          <a className="drawer__search" href={hrefs.search()} onClick={close}><Icon name="search" size={18} /> Search the stacks</a>
           <nav aria-label="Main">{links}</nav>
           <UserMenu route={route} onNavigate={close} />
           <details>
