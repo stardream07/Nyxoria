@@ -1,4 +1,6 @@
-# The Kindly Archive: architecture notes
+# Nyxoria: architecture notes
+
+(Formerly "The Kindly Archive". Storage keys keep the old `kindly.*` prefix so saved data carries over.)
 
 Vite + React 19 + TypeScript. Hash routing. localStorage for data, IndexedDB for images.
 `server/ai.mjs` proxies AI requests (keys stay server-side). `npm run dev`, or `npm run build && npm start`.

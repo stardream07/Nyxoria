@@ -333,7 +333,7 @@ export function Archive({ query }: { query: string }) {
         </div>
         <div className="hall-hero__text">
           <p className="eyebrow">An archive where every story builds its own world</p>
-          <h1 id="hall-title">The Kindly Archive</h1>
+          <h1 id="hall-title">Nyxoria</h1>
           <p className="hall-hero__lede">Wander the stacks. Each volume is dressed by its author: its own sky, its own light, its own small strange angels. Readers can always set the decoration aside.</p>
           <div className="hall-hero__actions">
             <button type="button" className="btn btn--lux" onClick={() => document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' })}>Browse the stacks</button>

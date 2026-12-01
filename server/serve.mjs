@@ -39,4 +39,4 @@ createServer(async (req, res) => {
     res.setHeader('Content-Type', TYPES['.html']);
     res.end(await readFile(join(root, 'index.html')));
   }
-}).listen(port, host, () => console.log(`Kindly Archive on http://${host}:${port}`));
+}).listen(port, host, () => console.log(`Nyxoria on http://${host}:${port}`));

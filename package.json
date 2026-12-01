@@ -1,9 +1,9 @@
 {
-  "name": "kindly-archive",
+  "name": "nyxoria",
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "The Kindly Archive - a fanfiction archive where every story builds its own world",
+  "description": "Nyxoria - a labyrinth of fan fiction where every story builds its own world",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

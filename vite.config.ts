@@ -7,7 +7,7 @@ import { createAiHandler } from './server/ai.mjs';
 function aiProxy(env: Record<string, string>): Plugin {
   const handler = createAiHandler(env);
   return {
-    name: 'kindly-ai-proxy',
+    name: 'nyxoria-ai-proxy',
     configureServer(server) {
       server.middlewares.use(handler);
     },

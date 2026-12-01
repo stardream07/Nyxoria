@@ -123,7 +123,7 @@ export function Header({ route }: { route: Route }) {
       </button>
       <a className="brand" href={hrefs.archive()}>
         <Motif kind="halo" size={26} className="brand__mark" />
-        <span>The Kindly Archive</span>
+        <span>Nyxoria</span>
       </a>
       <nav className="site-nav" aria-label="Main">{links}</nav>
       <div className="site-tools">
