@@ -46,7 +46,7 @@ try {
   const src = p.locator('.pd-note a');
   ok('source link', (await src.getAttribute('href')) === 'https://standardebooks.org/ebooks/charles-dickens/a-christmas-carol');
   ok('source note text', (await p.locator('.pd-note').innerText()).includes('First published in Chapman & Hall, London, 19 December 1843'));
-  ok('stats show first published', (await p.locator('.meta').innerText()).includes('first published 1843'));
+  ok('stats show first published', (await p.locator('.meta').first().innerText()).includes('first published 1843'));
   ok('5 staves listed', (await count('.lp-chapters li')) === 5 && (await p.locator('.lp-chapters__t').first().innerText()) === 'Stave I: Marley’s Ghost');
   ok('owner moderation tab (curator)', (await p.getByRole('tab', { name: 'Moderation' }).count()) === 1);
 

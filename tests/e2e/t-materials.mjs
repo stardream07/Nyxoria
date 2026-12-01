@@ -44,7 +44,8 @@ try {
 
   await go('#/', 'main h1');
   ok('header has no emoji', !EMOJI.test(await p.locator('.site-header').innerText()));
-  ok('header icons are SVG', (await p.locator('.site-header .icon-link svg.icon').count()) === 2);
+  // Search, inbox, notifications and comfort are all line icons.
+  ok('header icons are SVG', (await p.locator('.site-header .icon-link svg.icon').count()) === 4);
   for (const h of ['#/', '#/story/angel-lantern-room', '#/story/small-garden-after-rain/1', '#/community', '#/atelier/what-the-dust-remembers']) {
     await go(h);
     const bad = await unnamed();

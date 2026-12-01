@@ -37,7 +37,7 @@ const selectWords = async (scope, paraIdx, words) => {
 try {
   // ---------- Part 1: navigation ----------
   await go('', '.volume');
-  for (const l of ['Archive', 'Fandoms', 'Write', 'Story Atelier', 'Community']) ok(`nav: ${l}`, await p.locator('.site-nav a', { hasText: l }).isVisible());
+  for (const l of ['Archive', 'Fandoms', 'Write', 'Atelier', 'Community']) ok(`nav: ${l}`, await p.locator('.site-nav a', { hasText: l }).isVisible());
   await p.locator('.user-menu__btn').click();
   for (const l of ['My Profile', 'My Library', 'Following', 'Inbox', 'Notifications']) ok(`user menu: ${l}`, await p.locator('.site-tools .user-menu__links a', { hasText: l }).isVisible());
   ok('unread badges (seed message)', (await p.locator('.site-tools .icon-link .nav-badge').count()) >= 1);
