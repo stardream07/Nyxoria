@@ -1,0 +1,160 @@
+import { useEffect, useRef, useState } from 'react';
+import { updatesFor, useCommunity } from '../community';
+import { hrefs, type Route } from '../router';
+import { useApp } from '../store';
+import { Motif } from './Art';
+import { Avatar } from './Social';
+
+const PRIMARY = [
+  { label: 'Archive', href: hrefs.archive(), on: ['archive'] },
+  { label: 'Fandoms', href: hrefs.fandoms(), on: ['fandoms', 'fandom'] },
+  { label: 'Write', href: hrefs.write(), on: ['write'] },
+  { label: 'Story Atelier', href: hrefs.studio(), on: ['studio'] },
+  { label: 'Community', href: hrefs.community(), on: ['community'] },
+] as const;
+
+function Badge({ n, label }: { n: number; label: string }) {
+  if (!n) return null;
+  return <span className="nav-badge" aria-label={`${n} ${label}`}>{n > 99 ? '99+' : n}</span>;
+}
+
+function ComfortMenu() {
+  const { prefs, setPrefs } = useApp();
+  return (
+    <div className="menu__panel">
+      {(
+        [
+          ['storyEffects', 'Animated story effects'],
+          ['layers', 'Narrative layers'],
+          ['interactive', 'Interactive moments'],
+          ['audio', 'Ambient sound'],
+          ['transitions', 'Page transitions'],
+          ['librarian', 'The librarian'],
+          ['atmosphere', 'Drifting light on archive pages'],
+        ] as const
+      ).map(([k, label]) => (
+        <label key={k} className="toggle">
+          <input type="checkbox" checked={prefs[k]} onChange={(e) => setPrefs({ [k]: e.target.checked })} />
+          <span>{label}</span>
+        </label>
+      ))}
+      <label className="toggle">
+        <input type="checkbox" checked={prefs.spoilers === 'show'} onChange={(e) => setPrefs({ spoilers: e.target.checked ? 'show' : 'hide' })} />
+        <span>Show spoiler-marked tags</span>
+      </label>
+      <p className="hint">Distraction-free keeps each story's palette and fonts and removes effects, layers and motion. Reduced-motion settings are always respected.</p>
+    </div>
+  );
+}
+
+function UserMenu({ route, onNavigate }: { route: Route; onNavigate: () => void }) {
+  const c = useCommunity();
+  const { stories } = useApp();
+  const [newName, setNewName] = useState('');
+  const fresh = updatesFor(stories, c).filter((u) => u.isNew).length;
+  const at = (n: Route['name']) => (route.name === n ? 'page' : undefined);
+  return (
+    <div className="user-menu__panel" role="menu">
+      <div className="user-menu__who">
+        <Avatar user={c.me} size={40} />
+        <div>
+          <strong>{c.displayName()}</strong>
+          <a href={hrefs.author('me')} onClick={onNavigate} className="hint">View profile</a>
+        </div>
+      </div>
+      <nav className="user-menu__links" aria-label="Your account">
+        <a role="menuitem" href={hrefs.author('me')} aria-current={route.name === 'author' && (route.id === 'me' || route.id === c.meId) ? 'page' : undefined} onClick={onNavigate}>My Profile</a>
+        <a role="menuitem" href={hrefs.library()} aria-current={at('library')} onClick={onNavigate}>My Library</a>
+        <a role="menuitem" href={hrefs.following()} aria-current={at('following')} onClick={onNavigate}>Following <Badge n={fresh} label="new chapters" /></a>
+        <a role="menuitem" href={hrefs.inbox()} aria-current={at('inbox')} onClick={onNavigate}>Inbox <Badge n={c.unreadMessages} label="unread messages" /></a>
+        <a role="menuitem" href={hrefs.notifications()} aria-current={at('notifications')} onClick={onNavigate}>Notifications <Badge n={c.unreadNotifications} label="unread notifications" /></a>
+      </nav>
+      <div className="user-menu__switch">
+        <p className="user-menu__label">Switch profile <span className="hint">(local demo, no passwords)</span></p>
+        <ul>
+          {c.users.map((u) => (
+            <li key={u.id}>
+              <button type="button" role="menuitemradio" aria-checked={u.id === c.meId} className={u.id === c.meId ? 'is-on' : ''} onClick={() => { c.switchUser(u.id); onNavigate(); }}>
+                <Avatar user={u} size={22} /> {c.displayName(u.id)}{u.demo ? ' · demo' : ''}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <form className="row" onSubmit={(e) => { e.preventDefault(); if (!newName.trim()) return; c.createUser(newName); setNewName(''); onNavigate(); }}>
+          <input type="text" aria-label="New profile name" placeholder="New profile name" value={newName} maxLength={40} onChange={(e) => setNewName(e.target.value)} />
+          <button type="submit" className="btn btn--small" disabled={!newName.trim()}>Create</button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export function Header({ route }: { route: Route }) {
+  const { prefs, setPrefs } = useApp();
+  const c = useCommunity();
+  const [menu, setMenu] = useState<'none' | 'user' | 'comfort' | 'drawer'>('none');
+  const ref = useRef<HTMLElement>(null);
+  const total = c.unreadMessages + c.unreadNotifications;
+
+  // Close menus on navigation, outside clicks and Escape.
+  useEffect(() => setMenu('none'), [route]);
+  useEffect(() => {
+    if (menu === 'none') return;
+    const onDown = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setMenu('none'); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu('none'); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [menu]);
+
+  const close = () => setMenu('none');
+  const links = PRIMARY.map((l) => (
+    <a key={l.label} href={l.href} aria-current={(l.on as readonly string[]).includes(route.name) ? 'page' : undefined} onClick={close}>{l.label}</a>
+  ));
+
+  return (
+    <header className="site-header" ref={ref}>
+      <button type="button" className="drawer-btn" aria-expanded={menu === 'drawer'} aria-controls="site-drawer" onClick={() => setMenu(menu === 'drawer' ? 'none' : 'drawer')} aria-label="Menu">
+        <span aria-hidden="true">☰</span>
+        <Badge n={total} label="unread" />
+      </button>
+      <a className="brand" href={hrefs.archive()}>
+        <Motif kind="halo" size={26} className="brand__mark" />
+        <span>The Kindly Archive</span>
+      </a>
+      <nav className="site-nav" aria-label="Main">{links}</nav>
+      <div className="site-tools">
+        <div className="segmented segmented--small mode-toggle" role="group" aria-label="Reading mode">
+          <button type="button" aria-pressed={prefs.mode === 'immersive'} onClick={() => setPrefs({ mode: 'immersive' })}>Immersive</button>
+          <button type="button" aria-pressed={prefs.mode === 'focus'} onClick={() => setPrefs({ mode: 'focus' })}>Distraction-free</button>
+        </div>
+        <a className="icon-link" href={hrefs.inbox()} aria-label={`Inbox${c.unreadMessages ? `, ${c.unreadMessages} unread` : ''}`}>✉<Badge n={c.unreadMessages} label="unread messages" /></a>
+        <a className="icon-link" href={hrefs.notifications()} aria-label={`Notifications${c.unreadNotifications ? `, ${c.unreadNotifications} unread` : ''}`}>🔔<Badge n={c.unreadNotifications} label="unread notifications" /></a>
+        <div className="menu">
+          <button type="button" className="menu__btn" aria-expanded={menu === 'comfort'} onClick={() => setMenu(menu === 'comfort' ? 'none' : 'comfort')}>Comfort</button>
+          {menu === 'comfort' && <ComfortMenu />}
+        </div>
+        <div className="menu user-menu">
+          <button type="button" className="user-menu__btn" aria-expanded={menu === 'user'} aria-haspopup="menu" onClick={() => setMenu(menu === 'user' ? 'none' : 'user')}>
+            <Avatar user={c.me} size={32} />
+            <span className="user-menu__name">{c.displayName()}</span>
+          </button>
+          {menu === 'user' && <UserMenu route={route} onNavigate={close} />}
+        </div>
+      </div>
+      {menu === 'drawer' && (
+        <div className="drawer" id="site-drawer">
+          <nav aria-label="Main">{links}</nav>
+          <UserMenu route={route} onNavigate={close} />
+          <details>
+            <summary>Comfort settings</summary>
+            <ComfortMenu />
+          </details>
+        </div>
+      )}
+    </header>
+  );
+}
