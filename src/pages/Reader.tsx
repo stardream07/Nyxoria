@@ -3,6 +3,7 @@ import { useAmbience } from '../audio';
 import { ownerOf, useCommunity, type Comment } from '../community';
 import { ChapterView, type Annotations } from '../components/ChapterView';
 import { BookmarkStory, CommentTree, Comments, Discussions, ParagraphPanel, Reactions, when } from '../components/CommunityPanel';
+import { Icon } from '../components/Icon';
 import { FollowButton } from '../components/Social';
 import { StoryLanding } from '../components/StoryLanding';
 import { LibraryLoading, authorName } from '../components/StoryMeta';
@@ -465,19 +466,19 @@ export function Reader({ storyId, chapterNumber, at, para, comment }: { storyId:
         </a>
         <ModeSwitch />
         <button type="button" className={`dock__btn${prefs.audio ? ' is-on' : ''}`} aria-pressed={prefs.audio} onClick={() => setPrefs({ audio: !prefs.audio })} title={`Ambient sound: ${AMBIENCES[sound]}`}>
-          {prefs.audio ? '♪ Sound on' : '♪ Sound off'}
+          <Icon name={prefs.audio ? 'sound' : 'mute'} size={16} /> {prefs.audio ? 'Sound on' : 'Sound off'}
         </button>
         <button type="button" className="dock__btn" aria-expanded={panel === 'contents'} onClick={() => setPanel(panel === 'contents' ? 'none' : 'contents')}>Contents</button>
         <button type="button" className="dock__btn" aria-expanded={panel === 'settings'} onClick={() => setPanel(panel === 'settings' ? 'none' : 'settings')}>Settings</button>
-        <button type="button" className="dock__btn" onClick={() => addPlaceMark(story.id, { chapterId: chapter.id, pct: currentPct() })}>🔖 Mark place</button>
+        <button type="button" className="dock__btn" onClick={() => addPlaceMark(story.id, { chapterId: chapter.id, pct: currentPct() })}><Icon name="bookmark" size={16} /> Mark place</button>
         <a className="dock__btn" href="#chapter-discussion" onClick={(e) => { e.preventDefault(); document.getElementById('chapter-discussion')?.scrollIntoView({ behavior: 'smooth' }); }}>
-          💬 Discussion
+          <Icon name="comment" size={16} /> Discussion
         </a>
       </div>
 
       {panel !== 'none' && (
         <div className="dock-panel panel" role="region" aria-label={panel === 'settings' ? 'Reading settings' : 'Contents and bookmarks'}>
-          <button type="button" className="dock-panel__close" onClick={() => setPanel('none')} aria-label="Close">×</button>
+          <button type="button" className="dock-panel__close" onClick={() => setPanel('none')} aria-label="Close"><Icon name="close" size={20} /></button>
           {panel === 'settings' ? (
             <ReadingSettings />
           ) : (
@@ -530,7 +531,7 @@ export function Reader({ storyId, chapterNumber, at, para, comment }: { storyId:
           title={chapter.title ?? (many ? `Chapter ${index + 1}` : story.title)}
           footer={footer}
           annotations={annotations}
-          selectionActions={annotationsOn ? [{ label: '💬 Comment on these words', run: (s) => setOpenPara({ pid: s.paraId, index: s.index, range: s.range }) }] : undefined}
+          selectionActions={annotationsOn ? [{ label: 'Comment on these words', run: (s) => setOpenPara({ pid: s.paraId, index: s.index, range: s.range }) }] : undefined}
         />
       </div>
 

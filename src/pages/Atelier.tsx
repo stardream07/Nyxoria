@@ -262,7 +262,7 @@ export function Atelier({ storyId }: { storyId?: string }) {
                 title={chapter.title ?? (many ? `Chapter ${chapterIdx + 1}` : story.title)}
                 onPickParagraph={tool === 'layers' ? setPicked : undefined}
                 selectedPara={tool === 'layers' ? picked : undefined}
-                selectionActions={tool === 'layers' ? [{ label: '✦ Attach a visual to these words', run: (s) => setPickedRange({ index: s.index, range: s.range }) }] : undefined}
+                selectionActions={tool === 'layers' ? [{ label: 'Attach a visual to these words', run: (s) => setPickedRange({ index: s.index, range: s.range }) }] : undefined}
               />
             )}
           </div>

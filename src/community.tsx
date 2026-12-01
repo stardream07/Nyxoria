@@ -16,11 +16,11 @@ import type { Story } from './types';
  */
 
 export const REACTIONS = {
-  candle: { icon: '🕯', label: 'Light a candle' },
-  heart: { icon: '♥', label: 'Loved it' },
-  tears: { icon: '💧', label: 'Made me cry' },
-  chills: { icon: '❄', label: 'Gave me chills' },
-  laugh: { icon: '☺', label: 'Made me laugh' },
+  candle: { icon: 'candle', label: 'Light a candle' },
+  heart: { icon: 'heart', label: 'Loved it' },
+  tears: { icon: 'tear', label: 'Made me cry' },
+  chills: { icon: 'snow', label: 'Gave me chills' },
+  laugh: { icon: 'smile', label: 'Made me laugh' },
 } as const;
 export type ReactionKey = keyof typeof REACTIONS;
 

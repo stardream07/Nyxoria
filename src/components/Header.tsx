@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { updatesFor, useCommunity } from '../community';
 import { hrefs, type Route } from '../router';
 import { useApp } from '../store';
-import { Motif } from './Art';
+import { Icon } from './Icon';
 import { Avatar } from './Social';
 
 const PRIMARY = [
@@ -128,11 +128,11 @@ export function Header({ route }: { route: Route }) {
   return (
     <header className="site-header" ref={ref}>
       <button type="button" className="drawer-btn" aria-expanded={menu === 'drawer'} aria-controls="site-drawer" onClick={() => setMenu(menu === 'drawer' ? 'none' : 'drawer')} aria-label="Menu">
-        <span aria-hidden="true">☰</span>
+        <Icon name="menu" size={22} />
         <Badge n={total} label="unread" />
       </button>
       <a className="brand" href={hrefs.archive()}>
-        <Motif kind="halo" size={26} className="brand__mark" />
+        <Icon name="compass" size={24} className="brand__mark" />
         <span>Nyxoria</span>
       </a>
       <nav className="site-nav" aria-label="Main">{links}</nav>
@@ -141,8 +141,8 @@ export function Header({ route }: { route: Route }) {
           <button type="button" aria-pressed={prefs.mode === 'immersive'} onClick={() => setPrefs({ mode: 'immersive' })}>Immersive</button>
           <button type="button" aria-pressed={prefs.mode === 'focus'} onClick={() => setPrefs({ mode: 'focus' })}>Distraction-free</button>
         </div>
-        <a className="icon-link" href={hrefs.inbox()} aria-label={`Inbox${c.unreadMessages ? `, ${c.unreadMessages} unread` : ''}`}>✉<Badge n={c.unreadMessages} label="unread messages" /></a>
-        <a className="icon-link" href={hrefs.notifications()} aria-label={`Notifications${c.unreadNotifications ? `, ${c.unreadNotifications} unread` : ''}`}>🔔<Badge n={c.unreadNotifications} label="unread notifications" /></a>
+        <a className="icon-link" href={hrefs.inbox()} aria-label={`Inbox${c.unreadMessages ? `, ${c.unreadMessages} unread` : ''}`}><Icon name="mail" size={20} /><Badge n={c.unreadMessages} label="unread messages" /></a>
+        <a className="icon-link" href={hrefs.notifications()} aria-label={`Notifications${c.unreadNotifications ? `, ${c.unreadNotifications} unread` : ''}`}><Icon name="bell" size={20} /><Badge n={c.unreadNotifications} label="unread notifications" /></a>
         <div className="menu">
           <button type="button" className="menu__btn" aria-expanded={menu === 'comfort'} onClick={() => setMenu(menu === 'comfort' ? 'none' : 'comfort')}>Comfort</button>
           {menu === 'comfort' && <ComfortMenu />}

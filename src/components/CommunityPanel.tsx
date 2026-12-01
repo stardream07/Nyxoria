@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { REACTIONS, ownerOf, useCommunity, type Comment, type CommentTarget, type Post, type ReactionKey, type StoryMark, type ThreadScope } from '../community';
 import { uid, type TextRange } from '../design';
 import { hrefs } from '../router';
+import { Icon } from './Icon';
 import type { Story } from '../types';
 import { Avatar } from './Social';
 
@@ -17,7 +18,7 @@ export function Reactions({ storyId }: { storyId: string }) {
         const on = mine.includes(k);
         return (
           <button key={k} type="button" className={`reaction${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => toggleReaction(storyId, k)} title={REACTIONS[k].label}>
-            <span aria-hidden="true">{REACTIONS[k].icon}</span>
+            <Icon name={REACTIONS[k].icon} size={17} />
             <span className="sr-only">{REACTIONS[k].label}</span>
           </button>
         );
@@ -36,7 +37,7 @@ export function BookmarkStory({ story }: { story: Story }) {
   const [newList, setNewList] = useState('');
   return (
     <details className="mark-menu" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
-      <summary className={`btn btn--ghost${mark ? ' is-on' : ''}`}>{mark ? '🔖 Bookmarked' : '🔖 Bookmark story'}</summary>
+      <summary className={`btn btn--ghost${mark ? ' is-on' : ''}`}><Icon name="bookmark" size={16} /> {mark ? 'Bookmarked' : 'Bookmark story'}</summary>
       <div className="mark-menu__panel panel">
         <label>
           Note (optional)
@@ -316,7 +317,7 @@ export function ParagraphPanel({
     <section className="para-panel" aria-label={`Comments on paragraph ${index + 1}`}>
       <header className="para-panel__head">
         <strong>On this passage</strong>
-        <button type="button" className="para-panel__close" onClick={onClose} aria-label="Close passage comments">×</button>
+        <button type="button" className="para-panel__close" onClick={onClose} aria-label="Close passage comments"><Icon name="close" size={18} /></button>
       </header>
       <CommentTree comments={comments} story={story} highlight={highlight} onReply={(pid, t) => post(t, pid)} />
       {settings.comments && settings.paragraphComments ? (
