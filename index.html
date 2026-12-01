@@ -4,8 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Nyxoria: a labyrinth of fan fiction where every story builds its own world." />
-    <meta name="theme-color" content="#f4eee1" />
+    <meta name="theme-color" content="#14111a" />
     <title>Nyxoria</title>
+    <script>
+      // Set the lighting before the first paint so pages never flash the wrong colours.
+      (function () {
+        var t = 'twilight';
+        try {
+          var p = JSON.parse(localStorage.getItem('kindly.prefs.v2') || '{}');
+          if (p && p.siteTheme === 'daylight') t = 'daylight';
+        } catch (e) {}
+        document.documentElement.setAttribute('data-theme', t);
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'daylight' ? '#f5eee2' : '#14111a');
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

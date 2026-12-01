@@ -34,6 +34,10 @@ export const DEFAULT_PREFS: ReaderPrefs = {
   spoilers: 'hide',
   atmosphere: true,
   librarian: true,
+  siteTheme: 'twilight',
+  entrance: 'first',
+  glossary: true,
+  matureArt: 'ask',
 };
 
 /**

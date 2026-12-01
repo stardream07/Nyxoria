@@ -22,6 +22,16 @@ function ComfortMenu() {
   const { prefs, setPrefs } = useApp();
   return (
     <div className="menu__panel">
+      <div className="comfort__row">
+        <span className="comfort__label" id="lighting-label">Lighting</span>
+        <div className="segmented segmented--small" role="group" aria-labelledby="lighting-label">
+          {(['twilight', 'daylight'] as const).map((t) => (
+            <button key={t} type="button" aria-pressed={prefs.siteTheme === t} onClick={() => setPrefs({ siteTheme: t })}>
+              {t === 'twilight' ? 'Twilight' : 'Daylight'}
+            </button>
+          ))}
+        </div>
+      </div>
       {(
         [
           ['storyEffects', 'Animated story effects'],

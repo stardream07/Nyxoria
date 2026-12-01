@@ -43,6 +43,13 @@ function Shell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route, prefs.transitions]);
 
+  // Lighting for Nyxoria's own pages (index.html sets it before first paint; this keeps it in sync).
+  useEffect(() => {
+    const t = prefs.siteTheme === 'daylight' ? 'daylight' : 'twilight';
+    document.documentElement.dataset.theme = t;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'daylight' ? '#f5eee2' : '#14111a');
+  }, [prefs.siteTheme]);
+
   // New pages start at the top (the Reader restores its own saved position). Archive filter
   // changes keep their place because they don't change the route.
   useEffect(() => {

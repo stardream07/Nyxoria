@@ -183,4 +183,14 @@ export interface ReaderPrefs {
   /** Site-wide drifting light. */
   atmosphere: boolean;
   librarian: boolean;
+  /** Lighting for Nyxoria's own pages. Stories always keep their own palettes. */
+  siteTheme: SiteTheme;
+  /** When the doorway entrance plays. */
+  entrance: 'first' | 'always' | 'never';
+  /** Glossary notes on words in stories (they also show in distraction-free mode). */
+  glossary: boolean;
+  /** Mature and Explicit fan art: blurred until clicked ('ask') or shown. */
+  matureArt: 'ask' | 'show';
 }
+
+export type SiteTheme = 'twilight' | 'daylight';
