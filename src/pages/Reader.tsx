@@ -100,6 +100,29 @@ export function ModeSwitch() {
   );
 }
 
+/**
+ * While a story is open, the site header and footer take the story's own colours, so a dark story
+ * never sits under a light bar (or the other way round). The values come from the same roomStyle.
+ */
+function useRoomChrome(style: CSSProperties | undefined) {
+  const s = style as Record<string, string> | undefined;
+  const bg = s?.['--t-bg'];
+  const text = s?.['--t-text'];
+  const accent = s?.['--t-accent'];
+  useEffect(() => {
+    if (!bg || !text || !accent) return;
+    const root = document.documentElement;
+    root.style.setProperty('--room-bg', bg);
+    root.style.setProperty('--room-text', text);
+    root.style.setProperty('--room-accent', accent);
+    root.dataset.roomChrome = '';
+    return () => {
+      for (const k of ['--room-bg', '--room-text', '--room-accent']) root.style.removeProperty(k);
+      delete root.dataset.roomChrome;
+    };
+  }, [bg, text, accent]);
+}
+
 function roomStyle(t: ThemeSettings, prefs: ReaderPrefs): CSSProperties {
   let x = prefs.mode === 'focus' ? focusTheme(t) : t;
   if (prefs.ownColors) x = ownColorsTheme(x, prefs.cleanTone);
@@ -182,6 +205,7 @@ export function StoryHome({ storyId, thread }: { storyId: string; thread?: strin
     if (story) markSeen(story.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storyId, found]);
+  useRoomChrome(story ? roomStyle(getAppearance(story.id).theme, prefs) : undefined);
   if (!story) return libraryReady ? <NotFound /> : <LibraryLoading />;
   const theme = getAppearance(story.id).theme;
   const owner = ownerOf(story);
@@ -355,6 +379,7 @@ export function Reader({ storyId, chapterNumber, at, para, comment }: { storyId:
     return { map, orphans };
   }, [comments, story, chapter, paras, ids]);
 
+  useRoomChrome(story && chapter ? roomStyle(resolveTheme(getAppearance(story.id), chapter.id, 0), prefs) : undefined);
   if (!story || !chapter) return libraryReady ? <NotFound /> : <LibraryLoading />;
 
   const appearance = getAppearance(story.id);
