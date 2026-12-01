@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useCommunity } from '../community';
-import { BookCover, Seraph } from '../components/Art';
+import { BookCover } from '../components/Art';
+import { Engraving } from '../components/Nyx';
 import { RatingBadge, Spoiler, Summary, authorName, isSpoiler } from '../components/StoryMeta';
 import { hrefs } from '../router';
 import { useApp } from '../store';
@@ -198,11 +199,10 @@ function Volume({ story, onPick }: { story: Story; onPick: (k: Facet, v: string)
 }
 
 export function Archive({ query }: { query: string }) {
-  const { stories, getDesign } = useApp();
+  const { stories } = useApp();
   const community = useCommunity();
   const [f, setF] = useState<Filters>(() => parseFilters(query));
   const [open, setOpen] = useState(false);
-  const heroRef = useRef<HTMLElement>(null);
 
   // The header's search button lands here with ?find=1: go to the stacks and put the cursor in the search box.
   useEffect(() => {
@@ -221,24 +221,6 @@ export function Archive({ query }: { query: string }) {
     const target = hrefs.archive(qs);
     if (window.location.hash !== target && !(qs === '' && window.location.hash === '')) window.history.replaceState(null, '', target);
   }, [f]);
-
-  // Parallax: the seraph and floating books follow the pointer and drift with scroll.
-  useEffect(() => {
-    const el = heroRef.current;
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const move = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--px', String((e.clientX - r.left) / r.width - 0.5));
-      el.style.setProperty('--py', String((e.clientY - r.top) / r.height - 0.5));
-    };
-    const scroll = () => el.style.setProperty('--sy', String(Math.min(1, window.scrollY / 600)));
-    el.addEventListener('pointermove', move);
-    window.addEventListener('scroll', scroll, { passive: true });
-    return () => {
-      el.removeEventListener('pointermove', move);
-      window.removeEventListener('scroll', scroll);
-    };
-  }, []);
 
   const counts = useMemo(() => {
     const out = {} as Record<Facet | 'hide', Map<string, number>>;
@@ -327,32 +309,20 @@ export function Archive({ query }: { query: string }) {
     ...(f.min || f.max ? [{ label: `${f.min || 0} to ${f.max || '∞'} words`, remove: () => setF((c) => ({ ...c, min: '', max: '' })) }] : []),
   ];
   const clear = () => setF((c) => ({ ...parseFilters(''), sort: c.sort }));
-  const fandomTiles = [...counts.fandom].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8);
-  const featured = stories.slice(0, 5);
 
   return (
-    <main id="main" className="hall">
-      <section ref={heroRef} className="hall-hero" aria-labelledby="hall-title">
-        <div className="hall-hero__arches" aria-hidden="true" />
-        <div className="hall-hero__light" aria-hidden="true" />
-        <Seraph className="hall-hero__seraph" />
-        <div className="hall-hero__books" aria-hidden="true">
-          {featured.map((s, i) => (
-            <a key={s.id} href={hrefs.landing(s.id)} tabIndex={-1} className={`float-book float-book--${i}`}>
-              <BookCover title={s.title} author={authorName(s)} cover={getDesign(s.id).cover} tilt={false} />
-            </a>
-          ))}
-        </div>
-        <div className="hall-hero__text">
-          <p className="eyebrow">An archive where every story builds its own world</p>
-          <h1 id="hall-title">Nyxoria</h1>
-          <p className="hall-hero__lede">Wander the stacks. Each volume is dressed by its author: its own sky, its own light, its own small strange angels. Readers can always set the decoration aside.</p>
-          <div className="hall-hero__actions">
-            <button type="button" className="btn btn--lux" onClick={() => document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' })}>Browse the stacks</button>
-            <a className="btn btn--ghost" href={hrefs.fandoms()}>Fandom library</a>
+    <main id="main" className="hall hall--stacks">
+      <header className="stacks-head">
+        <div className="stacks-head__art" aria-hidden="true"><Engraving id="library" /></div>
+        <div className="stacks-head__text">
+          <p className="eyebrow">The Stacks</p>
+          <h1>Every volume in Nyxoria</h1>
+          <p className="lede">Search titles, authors, fandoms, characters and tags. Include or exclude tags, hide warnings you would rather avoid, or keep to one shelf.</p>
+          <div className="stacks-head__actions">
+            <button type="button" className="btn btn--ghost btn--small" onClick={() => setF((c) => ({ ...c, shelf: 'fan' }))}>Fan works</button>
             <button
               type="button"
-              className="btn btn--ghost"
+              className="btn btn--ghost btn--small"
               onClick={() => {
                 setF((c) => ({ ...c, shelf: 'classic' }));
                 document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' });
@@ -360,25 +330,10 @@ export function Archive({ query }: { query: string }) {
             >
               Public-domain books
             </button>
-            <a className="btn btn--ghost" href={hrefs.write('new')}>Write a story</a>
+            <a className="btn btn--ghost btn--small" href={hrefs.home()}>Back to the Threshold</a>
           </div>
         </div>
-      </section>
-
-      <section className="hall-fandoms" aria-labelledby="fandoms-title">
-        <h2 id="fandoms-title">Wings of the library</h2>
-        <ul>
-          {fandomTiles.map(([name, n], i) => (
-            <li key={name} style={{ '--i': i } as React.CSSProperties}>
-              <a className="wing-tile" href={hrefs.fandom(name)}>
-                <span className="wing-tile__name">{name}</span>
-                <span className="wing-tile__count">{n} {n === 1 ? 'volume' : 'volumes'}</span>
-              </a>
-            </li>
-          ))}
-          <li><a className="wing-tile wing-tile--all" href={hrefs.fandoms()}><span className="wing-tile__name">All fandoms</span><span className="wing-tile__count">browse or add one</span></a></li>
-        </ul>
-      </section>
+      </header>
 
       <div className="stacks" id="results">
         <aside className={`stacks__filters${open ? ' is-open' : ''}`} aria-label="Search and filters">
