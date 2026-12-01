@@ -79,13 +79,13 @@ export function Librarian({ route }: { route: Route }) {
       )}
       <svg className="librarian__figure" viewBox="0 0 120 200" role="img" aria-label="An angelic librarian with a halo and folded wings">
         <ellipse className="librarian__halo" cx="60" cy="22" rx="26" ry="6" fill="none" stroke="#c9a85a" strokeWidth="2.5" />
-        <path d="M60 70 C20 50 6 90 14 150 C30 120 44 110 60 108Z" fill="#fffaf0" stroke="#c9a85a" strokeWidth="1.5" />
-        <path d="M60 70 C100 50 114 90 106 150 C90 120 76 110 60 108Z" fill="#fffaf0" stroke="#c9a85a" strokeWidth="1.5" />
-        <path d="M60 64 C44 64 36 90 34 196 L86 196 C84 90 76 64 60 64Z" fill="#efe4c8" stroke="#b8964f" strokeWidth="1.5" />
-        <ellipse cx="60" cy="44" rx="15" ry="19" fill="#fbf3e0" stroke="#b8964f" strokeWidth="1.5" />
-        <path d="M51 42 q4 3 8 0 M62 42 q4 3 8 0" fill="none" stroke="#6b5530" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M55 54 q5 3 10 0" fill="none" stroke="#6b5530" strokeWidth="1.3" strokeLinecap="round" />
-        <rect x="46" y="118" width="28" height="20" rx="2" fill="#7a5c2a" />
+        <path className="fig-wing" d="M60 70 C20 50 6 90 14 150 C30 120 44 110 60 108Z" fill="#fffaf0" stroke="#c9a85a" strokeWidth="1.5" />
+        <path className="fig-wing" d="M60 70 C100 50 114 90 106 150 C90 120 76 110 60 108Z" fill="#fffaf0" stroke="#c9a85a" strokeWidth="1.5" />
+        <path className="fig-robe" d="M60 64 C44 64 36 90 34 196 L86 196 C84 90 76 64 60 64Z" fill="#efe4c8" stroke="#b8964f" strokeWidth="1.5" />
+        <ellipse className="fig-skin" cx="60" cy="44" rx="15" ry="19" fill="#fbf3e0" stroke="#b8964f" strokeWidth="1.5" />
+        <path className="fig-ink" d="M51 42 q4 3 8 0 M62 42 q4 3 8 0" fill="none" stroke="#6b5530" strokeWidth="1.5" strokeLinecap="round" />
+        <path className="fig-ink" d="M55 54 q5 3 10 0" fill="none" stroke="#6b5530" strokeWidth="1.3" strokeLinecap="round" />
+        <rect className="fig-book" x="46" y="118" width="28" height="20" rx="2" fill="#7a5c2a" />
         <path d="M60 118 v20" stroke="#c9a85a" strokeWidth="1.5" />
       </svg>
     </aside>

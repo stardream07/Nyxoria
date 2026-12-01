@@ -229,9 +229,9 @@ export function Seraph({ className, style }: { className?: string; style?: CSSPr
     <svg viewBox="0 0 400 400" className={className} style={style} aria-hidden="true">
       <defs>
         <radialGradient id="seraph-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="#fffaf0" stopOpacity="1" />
-          <stop offset="0.5" stopColor="#f4e3b4" stopOpacity="0.5" />
-          <stop offset="1" stopColor="#f4e3b4" stopOpacity="0" />
+          <stop className="fig-glow-a" offset="0" stopColor="#fffaf0" stopOpacity="1" />
+          <stop className="fig-glow-b" offset="0.5" stopColor="#f4e3b4" stopOpacity="0.5" />
+          <stop className="fig-glow-b" offset="1" stopColor="#f4e3b4" stopOpacity="0" />
         </radialGradient>
       </defs>
       <circle cx="200" cy="200" r="190" fill="url(#seraph-glow)" />
@@ -258,14 +258,14 @@ export function Seraph({ className, style }: { className?: string; style?: CSSPr
           const y = 200 + Math.sin(a) * 92;
           return (
             <g key={i} transform={`translate(${x} ${y})`}>
-              <path d="M-11 0 C-6 -7 6 -7 11 0 C6 7 -6 7 -11 0Z" fill="#fffdf6" stroke="#8a6b2f" strokeWidth="1.2" />
+              <path className="seraph__lid" d="M-11 0 C-6 -7 6 -7 11 0 C6 7 -6 7 -11 0Z" fill="#fffdf6" stroke="#8a6b2f" strokeWidth="1.2" />
               <circle r="3.4" fill="#3a3024" className="seraph__pupil" />
             </g>
           );
         })}
       </g>
       <g transform="translate(200 200)">
-        <path d="M-16 0 C-9 -11 9 -11 16 0 C9 11 -9 11 -16 0Z" fill="#fffdf6" stroke="#8a6b2f" strokeWidth="1.5" />
+        <path className="seraph__lid" d="M-16 0 C-9 -11 9 -11 16 0 C9 11 -9 11 -16 0Z" fill="#fffdf6" stroke="#8a6b2f" strokeWidth="1.5" />
         <circle r="6" fill="#2a2016" className="seraph__pupil" />
         <circle r="1.6" cx="-2" cy="-2" fill="#fff" />
       </g>
