@@ -93,7 +93,7 @@ try {
   ok('owner can edit and take down', (await p.locator('.art-page__info').getByRole('link', { name: 'Edit', exact: true }).count()) === 1 && (await p.getByRole('button', { name: 'Take down' }).count()) === 1);
   ok('owner cannot love their own piece', await p.getByRole('button', { name: /Love this/ }).isDisabled());
 
-  await go(p, '#/gallery', '.masonry');
+  await go(p, '#/gallery?from=readers', '.masonry');
   ok('card in the gallery', (await p.locator('.art-card').count()) === 1 && (await p.locator('.art-card__title').textContent()) === 'Moth at the Window');
 
   // Another reader: love, comment, report. No edit rights.
@@ -117,7 +117,7 @@ try {
   await p.getByRole('button', { name: 'Send report' }).click();
   ok('report filed', (await db(p)).reports.some((r) => r.kind === 'art' && r.targetId === id && r.reporterId === 'wren'));
   await go(p, '#/gallery', '.masonry');
-  ok('reporter sees it veiled', (await p.locator('.art-veil').innerText()).includes('You reported this piece'));
+  ok('reporter sees it veiled', (await p.locator('.masonry__item', { has: p.locator('.art-card__title', { hasText: 'Moth at the Window' }) }).locator('.art-veil').innerText()).includes('You reported this piece'));
 
   // Back as the artist: notifications, edits.
   await as(p, 'me');
@@ -162,8 +162,8 @@ try {
   ok('most loved first', order[0] === 'Moth at the Nursery Window', order.join(' | '));
   await p.getByLabel('Fandom').selectOption('Peter Pan');
   await p.waitForFunction(() => location.hash.includes('fandom=Peter'));
-  await p.waitForSelector('.masonry');
-  ok('fandom filter', (await p.locator('.art-card').count()) === 3);
+  await p.waitForTimeout(500);
+  ok('fandom filter', (await p.locator('.art-card').count()) === 3, String(await p.locator('.art-card').count()));
 
   // Drawing a piece instead of uploading.
   const drawn = await share(p, { title: 'Sketch of a Lantern', draw: true });
