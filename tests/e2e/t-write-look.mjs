@@ -10,6 +10,11 @@ const errors = [];
 const open = async () => {
   const ctx = await b.newContext({ viewport: { width: 1360, height: 900 } });
   await ctx.addInitScript(() => localStorage.setItem('kindly.entrance.v1', '1'));
+  // Counts React commits (through the DevTools hook) so a render loop shows up as a number.
+  await ctx.addInitScript(() => {
+    window.__commits = 0;
+    window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = { supportsFiber: true, isDisabled: false, renderers: new Map(), inject: () => 1, onCommitFiberRoot: () => { window.__commits++; }, onCommitFiberUnmount() {}, onPostCommitFiberRoot() {}, checkDCE() {} };
+  });
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push('PAGE ' + String(e)));
   p.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_|favicon/.test(m.text())) errors.push(m.text()); });
@@ -141,6 +146,10 @@ try {
     await rv.getByRole('button', { name: 'Preview Palette, type and effect' }).click();
     ok('preview labels itself', (await p.locator('.look-preview h3').innerText()).includes('with Palette, type and effect'));
     ok('preview shows the palette', (await p.locator('.look-preview .cv').evaluate((el) => el.style.getPropertyValue('--t-bg'))) === '#1a1420');
+    const c0 = await p.evaluate(() => window.__commits);
+    await p.waitForTimeout(1000);
+    const idle = (await p.evaluate(() => window.__commits)) - c0;
+    ok('an open preview sits still (no render loop)', idle < 5, ` commits in 1 s`);
     await rv.getByRole('button', { name: 'Edit Palette, type and effect' }).click();
     await rv.getByLabel('Suggested page colour').fill('#201a28');
     await rv.getByRole('button', { name: 'Accept Palette, type and effect' }).click();

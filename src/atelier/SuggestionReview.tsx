@@ -99,11 +99,13 @@ export function SuggestionReview<T>({
     mine.current = true;
     setPreview({ ...previewOf(list), label: id === '*' ? `all ${items.length} suggestions in “${title}”` : list[0].label });
   };
-  // Keep an open preview in step with edits.
+  // Keep an open preview in step with edits. Keyed on the items' content, not the array: callers often build the
+  // list inline, and re-previewing on every new array would re-render the preview owner forever.
+  const itemsKey = JSON.stringify(items.map((i) => [i.id, i.edited ?? false, i.value]));
   useEffect(() => {
     if (previewing) show(items.some((i) => i.id === previewing) || previewing === '*' ? previewing : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items]);
+  }, [itemsKey]);
 
   if (!items.length) return null;
   const accept = (list: ReviewItem<T>[]) => {
