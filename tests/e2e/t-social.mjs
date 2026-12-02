@@ -7,6 +7,7 @@ const R = [];
 const ok = (n, c, x = '') => R.push(`${c ? 'PASS' : 'FAIL'} ${n} ${x}`);
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 1360, height: 900 } });
+await ctx.addInitScript(() => localStorage.setItem('kindly.entrance.v1', '1'));
 const p = await ctx.newPage();
 var errors = [];
 p.on('pageerror', (e) => errors.push('PAGE ' + String(e)));
