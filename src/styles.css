@@ -1511,3 +1511,54 @@ html[data-theme="daylight"] .wing-head__art .engraving { opacity: 0.3; }
   .tape--tr { right: 0.2rem; }
   .tape--tl { left: 0.2rem; }
 }
+
+/* =================== The entrance: a doorway between the shelves =================== */
+.entrance { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 50% 55%, #1d1722, #0b090e 75%); color: #f1e4cb; }
+.entrance__shelves { position: absolute; inset: 0; pointer-events: none; }
+.entrance__shelf { position: absolute; top: 0; height: 100%; width: 50%; object-fit: cover; filter: invert(1) sepia(0.5) hue-rotate(-18deg) brightness(0.55); mix-blend-mode: screen; opacity: 0.32; }
+.entrance__shelf--l { left: 0; object-position: 0% 50%; -webkit-mask-image: linear-gradient(to right, #000 40%, transparent); mask-image: linear-gradient(to right, #000 40%, transparent); }
+.entrance__shelf--r { right: 0; object-position: 100% 50%; transform: scaleX(-1); -webkit-mask-image: linear-gradient(to right, #000 40%, transparent); mask-image: linear-gradient(to right, #000 40%, transparent); }
+.entrance__stage { position: relative; display: grid; justify-items: center; gap: 1.2rem; transform-origin: 50% 46%; }
+.entrance__arch {
+  position: relative; width: min(64vw, 30rem); height: min(72vh, 40rem); overflow: hidden; perspective: 1400px;
+  border-radius: 50% 50% 3px 3px / 34% 34% 3px 3px; border: 3px solid #6b5536; outline: 1px solid rgb(201 168 90 / 45%); outline-offset: 8px;
+  box-shadow: 0 0 0 14px #19141c, 0 0 0 15px rgb(201 168 90 / 22%), 0 40px 80px -30px #000;
+}
+.entrance__beyond { position: absolute; inset: 0; display: grid; place-items: center; background: #2a1d17; }
+.entrance__hall { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: sepia(0.85) brightness(0.7) contrast(0.9); opacity: 0.55; }
+.entrance__light { position: absolute; inset: -20%; background: radial-gradient(circle at 50% 55%, rgb(255 214 140 / 95%), rgb(240 170 90 / 45%) 30%, transparent 62%); mix-blend-mode: screen; opacity: 0.15; }
+.entrance__lantern { position: relative; margin-top: -10%; }
+.entrance__door {
+  position: absolute; top: 0; bottom: 0; width: 50%; backface-visibility: hidden;
+  background:
+    linear-gradient(rgb(0 0 0 / 0%), rgb(0 0 0 / 0%)) padding-box,
+    var(--grain),
+    linear-gradient(90deg, #2b1c13, #43301f 45%, #2e1f15);
+  box-shadow: inset 0 0 0 10px #241811, inset 0 0 0 11px rgb(201 168 90 / 25%), inset 0 -40px 60px -30px #000;
+}
+.entrance__door::before, .entrance__door::after { content: ""; position: absolute; left: 18%; right: 18%; border: 1px solid rgb(201 168 90 / 28%); box-shadow: inset 0 0 22px rgb(0 0 0 / 55%); border-radius: 2px; }
+.entrance__door::before { top: 22%; height: 30%; border-radius: 50% 50% 2px 2px / 22% 22% 2px 2px; }
+.entrance__door::after { top: 60%; height: 28%; }
+.entrance__door--l { left: 0; transform-origin: 0 50%; border-right: 1px solid #120c09; }
+.entrance__door--r { right: 0; transform-origin: 100% 50%; border-left: 1px solid #120c09; }
+.entrance__ring { position: absolute; top: 54%; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid #b08a4e; box-shadow: 0 2px 4px #000; }
+.entrance__door--l .entrance__ring { right: 0.9rem; }
+.entrance__door--r .entrance__ring { left: 0.9rem; }
+.entrance__word { margin: 0; font: 500 clamp(2.2rem, 5vw, 3.4rem)/1 var(--display); letter-spacing: 0.04em; color: #f1e4cb; opacity: 0; }
+.entrance--still .entrance__word { opacity: 1; }
+.entrance--still .entrance__door { display: none; }
+.entrance--still .entrance__light { opacity: 0.8; }
+.entrance__skip { position: absolute; right: 1.4rem; bottom: 1.4rem; font: 600 0.85rem var(--sans); letter-spacing: 0.04em; color: #f1e4cb; background: rgb(255 255 255 / 6%); border: 1px solid rgb(241 228 203 / 45%); border-radius: 999px; padding: 0.55rem 1.1rem; cursor: pointer; }
+.entrance__skip:hover { background: rgb(255 255 255 / 12%); }
+.entrance__skip:focus-visible { outline: 3px solid #ffd27a; outline-offset: 3px; }
+.comfort__replay { justify-self: start; margin: -0.2rem 0 0.2rem; }
+/* 3D-rotated doors ignore border-radius clipping; clip-path holds them inside the arch. */
+.entrance__arch { clip-path: inset(0 round 50% 50% 3px 3px / 34% 34% 3px 3px); }
+.entrance__arch-frame { position: absolute; inset: 0; border-radius: 50% 50% 3px 3px / 34% 34% 3px 3px; pointer-events: none; }
+/* Keep only the shelves: fade out the engraving's printed caption at the bottom. */
+.entrance__shelf--l, .entrance__shelf--r {
+  -webkit-mask-image: linear-gradient(to right, #000 40%, transparent), linear-gradient(to bottom, #000 62%, transparent 80%);
+  mask-image: linear-gradient(to right, #000 40%, transparent), linear-gradient(to bottom, #000 62%, transparent 80%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  height: 125%; top: -4%;
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { updatesFor, useCommunity } from '../community';
 import { hrefs, type Route } from '../router';
 import { useApp } from '../store';
+import { REPLAY_EVENT } from './Entrance';
 import { Icon } from './Icon';
 import { Avatar } from './Social';
 
@@ -29,6 +30,21 @@ function ComfortMenu() {
           <button type="button" aria-pressed={prefs.mode === 'focus'} onClick={() => setPrefs({ mode: 'focus' })}>Distraction-free</button>
         </div>
       </div>
+      <div className="comfort__row">
+        <span className="comfort__label" id="entrance-label">Entrance</span>
+        <div className="segmented segmented--small" role="group" aria-labelledby="entrance-label">
+          {(
+            [
+              ['first', 'First visit'],
+              ['always', 'Every visit'],
+              ['never', 'Never'],
+            ] as const
+          ).map(([k, label]) => (
+            <button key={k} type="button" aria-pressed={prefs.entrance === k} onClick={() => setPrefs({ entrance: k })}>{label}</button>
+          ))}
+        </div>
+      </div>
+      <button type="button" className="link-btn comfort__replay" onClick={() => window.dispatchEvent(new Event(REPLAY_EVENT))}>Replay the entrance</button>
       <div className="comfort__row">
         <span className="comfort__label" id="lighting-label">Lighting</span>
         <div className="segmented segmented--small" role="group" aria-labelledby="lighting-label">

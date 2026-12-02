@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { CommunityProvider, useCommunity } from './community';
 import { FollowingPage, InboxPage, LibraryPage, NotificationsPage } from './pages/SocialPages';
+import { Entrance, REPLAY_EVENT, entranceDue, markEntrance } from './components/Entrance';
 import { Header } from './components/Header';
 import { Atmosphere, Librarian } from './components/Librarian';
 import { Toasts } from './components/Toasts';
@@ -48,6 +49,29 @@ function Shell() {
     document.documentElement.dataset.section = SECTION[route.name];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route, prefs.transitions]);
+
+  // The doorway plays on the Threshold: first visit only, every visit, or never (Comfort menu).
+  // A first visit that starts on a deep link skips it; it plays later, when the Threshold is reached.
+  const [entering, setEntering] = useState(false);
+  useEffect(() => {
+    if (route.name !== 'threshold' || !entranceDue(prefs.entrance)) return;
+    markEntrance();
+    setEntering(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route.name]);
+  useEffect(() => {
+    const replay = () => setEntering(true);
+    window.addEventListener(REPLAY_EVENT, replay);
+    return () => window.removeEventListener(REPLAY_EVENT, replay);
+  }, []);
+  const entered = useCallback(() => {
+    setEntering(false);
+    requestAnimationFrame(() => {
+      const main = document.getElementById('main');
+      main?.setAttribute('tabindex', '-1');
+      main?.focus({ preventScroll: true });
+    });
+  }, []);
 
   // Lighting for Nyxoria's own pages (index.html sets it before first paint; this keeps it in sync).
   useEffect(() => {
@@ -155,8 +179,9 @@ function Shell() {
           <a href={hrefs.credits()}>Credits and sources</a> · engravings, botanical plates and type by their original makers.
         </p>
       </footer>
-      {prefs.librarian && !focus && <Librarian route={route} />}
+      {prefs.librarian && !focus && !entering && <Librarian route={route} />}
       <Toasts />
+      {entering && <Entrance onDone={entered} />}
     </div>
   );
 }
