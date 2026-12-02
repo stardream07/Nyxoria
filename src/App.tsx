@@ -11,6 +11,7 @@ import { CreditsPage } from './pages/Credits';
 import { Threshold } from './pages/Threshold';
 import { WingPage } from './pages/Wings';
 import { DiscoveryWatcher, RoomPage, ShelfPage } from './pages/Rooms';
+import { ArtForm, ArtPage, GalleryPage } from './pages/Gallery';
 import { AuthorPage, CommunityPage } from './pages/Community';
 import { FandomLibrary, FandomPage } from './pages/Fandoms';
 import { Reader, StoryHome } from './pages/Reader';
@@ -37,6 +38,9 @@ const SECTION: Record<string, string> = {
   credits: 'hall',
   room: 'hall',
   shelf: 'hall',
+  gallery: 'hall',
+  art: 'hall',
+  artform: 'commons',
   notfound: 'hall',
 };
 
@@ -147,6 +151,15 @@ function Shell() {
       break;
     case 'shelf':
       page = <ShelfPage key={`${route.id}|${meId}`} id={route.id} />;
+      break;
+    case 'gallery':
+      page = <GalleryPage key={route.query} query={route.query} />;
+      break;
+    case 'art':
+      page = <ArtPage key={`${route.id}|${meId}`} id={route.id} />;
+      break;
+    case 'artform':
+      page = <ArtForm key={`${route.id ?? 'new'}|${meId}`} id={route.id} />;
       break;
     default:
       page = (

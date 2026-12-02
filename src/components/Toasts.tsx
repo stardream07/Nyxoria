@@ -14,6 +14,8 @@ export function Toasts() {
       const detail = (e as CustomEvent<Notice>).detail;
       const id = ++counter;
       setItems((cur) => [...cur.slice(-2), { ...detail, id }]);
+      // Information fades on its own (longer when it carries a link); errors wait to be dismissed.
+      if (detail.kind !== 'error') window.setTimeout(() => setItems((cur) => cur.filter((i) => i.id !== id)), detail.link ? 10000 : 6500);
     };
     window.addEventListener(NOTICE_EVENT_NAME, onNotice);
     return () => window.removeEventListener(NOTICE_EVENT_NAME, onNotice);

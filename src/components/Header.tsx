@@ -9,6 +9,7 @@ import { Avatar } from './Social';
 const PRIMARY = [
   { label: 'Archive', href: hrefs.archive(), on: ['archive', 'wing'] },
   { label: 'Fandoms', href: hrefs.fandoms(), on: ['fandoms', 'fandom'] },
+  { label: 'Gallery', href: hrefs.gallery(), on: ['gallery', 'art', 'artform'] },
   { label: 'Write', href: hrefs.write(), on: ['write'] },
   { label: 'Atelier', href: hrefs.studio(), on: ['studio'] },
   { label: 'Community', href: hrefs.community(), on: ['community'] },
@@ -74,6 +75,10 @@ function ComfortMenu() {
       <label className="toggle">
         <input type="checkbox" checked={prefs.spoilers === 'show'} onChange={(e) => setPrefs({ spoilers: e.target.checked ? 'show' : 'hide' })} />
         <span>Show spoiler-marked tags</span>
+      </label>
+      <label className="toggle">
+        <input type="checkbox" checked={prefs.matureArt === 'show'} onChange={(e) => setPrefs({ matureArt: e.target.checked ? 'show' : 'ask' })} />
+        <span>Show Mature and Explicit fan art without asking</span>
       </label>
       <p className="hint">Distraction-free keeps each story's palette and fonts and removes effects, layers and motion. Reduced-motion settings are always respected.</p>
     </div>

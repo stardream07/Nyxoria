@@ -416,6 +416,7 @@ const KIND_LABEL: Record<NotificationKind, string> = {
   message: 'Message',
   'story-update': 'Story update',
   report: 'Report',
+  art: 'Fan art',
 };
 const FILTERS = { all: 'All', unread: 'Unread', replies: 'Replies', stories: 'Stories', social: 'People', moderation: 'Moderation' } as const;
 type Filter = keyof typeof FILTERS;

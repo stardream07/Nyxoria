@@ -22,6 +22,10 @@ export type Route =
   | { name: 'room'; id: string }
   /** One reader's public collection, shelved as its own small wing. */
   | { name: 'shelf'; id: string }
+  /** The fan art gallery, one piece, and the form to share (or edit, with id) a piece. */
+  | { name: 'gallery'; query: string }
+  | { name: 'art'; id: string }
+  | { name: 'artform'; id?: string }
   | { name: 'notfound' };
 
 export function parseHash(hash: string): Route {
@@ -82,6 +86,11 @@ export function parseHash(hash: string): Route {
       return parts[1] ? { name: 'wing', id: parts[1] } : { name: 'threshold' };
     case 'room':
       return parts[1] ? { name: 'room', id: parts[1] } : { name: 'notfound' };
+    case 'gallery':
+      return parts[1] === 'new' ? { name: 'artform' } : { name: 'gallery', query };
+    case 'art':
+      if (!parts[1]) return { name: 'gallery', query };
+      return parts[2] === 'edit' ? { name: 'artform', id: parts[1] } : { name: 'art', id: parts[1] };
     case 'shelf':
       return parts[1] ? { name: 'shelf', id: parts[1] } : { name: 'wing', id: 'collections' };
     default:
@@ -111,6 +120,10 @@ export const hrefs = {
   notifications: () => '#/notifications',
   credits: () => '#/credits',
   room: (id: string) => `#/room/${encodeURIComponent(id)}`,
+  gallery: (query = '') => (query ? `#/gallery?${query}` : '#/gallery'),
+  galleryNew: () => '#/gallery/new',
+  art: (id: string) => `#/art/${encodeURIComponent(id)}`,
+  artEdit: (id: string) => `#/art/${encodeURIComponent(id)}/edit`,
   shelf: (id: string) => `#/shelf/${encodeURIComponent(id)}`,
   /** Opens the archive search with the field focused. */
   search: () => '#/stacks?find=1',

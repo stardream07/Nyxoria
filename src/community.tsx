@@ -3,7 +3,7 @@ import { bundledAuthors } from './content';
 import { seedSocial } from './content/seed';
 import { uid, type TextRange } from './design';
 import { readJSON, usePersisted } from './storage';
-import type { Story } from './types';
+import type { Rating, Story } from './types';
 
 /**
  * The social layer: profiles, follows, inbox, notifications, comments (chapter, story, paragraph and
@@ -60,7 +60,7 @@ export interface Conversation {
   messages: Message[];
   lastRead: Record<string, number>;
 }
-export type NotificationKind = 'chapter' | 'story' | 'reply' | 'para-reply' | 'comment' | 'follower' | 'announcement' | 'message' | 'story-update' | 'report';
+export type NotificationKind = 'chapter' | 'story' | 'reply' | 'para-reply' | 'comment' | 'follower' | 'announcement' | 'message' | 'story-update' | 'report' | 'art';
 export interface Notification {
   id: string;
   userId: string;
@@ -81,7 +81,9 @@ export interface Announcement {
 export type CommentTarget =
   | { kind: 'chapter' }
   | { kind: 'story' }
-  | { kind: 'para'; paraId: string; index: number; anchorText: string; range?: TextRange };
+  | { kind: 'para'; paraId: string; index: number; anchorText: string; range?: TextRange }
+  /** Comments on fan art use storyId `art:<id>`, so they never count towards a story. */
+  | { kind: 'art'; artId: string };
 export interface Comment {
   id: string;
   storyId: string;
@@ -95,10 +97,35 @@ export interface Comment {
   hidden?: boolean;
   deleted?: boolean;
 }
+export type ReportKind = 'comment' | 'message' | 'user' | 'post' | 'art';
+/** A piece of fan art. Pictures live in IndexedDB; `image` is the asset reference. */
+export interface Artwork {
+  id: string;
+  ownerId: string;
+  title: string;
+  image: string;
+  /** Required: describes the picture for people who can't see it. */
+  alt: string;
+  description: string;
+  fandoms: string[];
+  characters: string[];
+  tags: string[];
+  rating: Rating;
+  warnings: string[];
+  /** Veiled until a reader chooses to look. */
+  spoiler: boolean;
+  /** The story that inspired it, if any. */
+  storyId?: string;
+  at: number;
+  updatedAt?: number;
+  /** Removed after a report. */
+  hidden?: boolean;
+}
+export const artCommentKey = (artId: string) => `art:${artId}`;
 export interface Report {
   id: string;
   reporterId: string;
-  kind: 'comment' | 'message' | 'user' | 'post';
+  kind: ReportKind;
   targetId: string;
   /** Who reviews it: the story owner for comments, otherwise the archive (shown to the reporter as filed). */
   reviewerId?: string;
@@ -162,8 +189,10 @@ export interface Library {
   seen: Record<string, number>;
   /** Hidden rooms this profile has found (room id → when). */
   discoveries: Record<string, number>;
+  /** Fan art this profile liked (art id → when). */
+  artLikes: Record<string, number>;
 }
-export type ActivityKind = 'comment' | 'rec' | 'follow' | 'collection' | 'publish' | 'chapter' | 'announce' | 'thread' | 'reaction';
+export type ActivityKind = 'comment' | 'rec' | 'follow' | 'collection' | 'publish' | 'chapter' | 'announce' | 'thread' | 'reaction' | 'art';
 export interface Activity {
   id: string;
   userId: string;
@@ -194,11 +223,13 @@ export interface DB {
   library: Record<string, Library>;
   activity: Activity[];
   storySettings: Record<string, StorySettings>;
+  /** Fan art shared in the Gallery. */
+  art: Artwork[];
 }
 
 export const ME_ID = 'me';
 const now = () => Date.now();
-export const emptyLibrary = (): Library => ({ progress: {}, history: [], marks: {}, placeMarks: {}, reactions: {}, reads: {}, seen: {}, discoveries: {} });
+export const emptyLibrary = (): Library => ({ progress: {}, history: [], marks: {}, placeMarks: {}, reactions: {}, reads: {}, seen: {}, discoveries: {}, artLikes: {} });
 export const emptyFollows = (): Follows => ({ authors: [], fandoms: [], stories: [] });
 export const newUser = (id: string, name: string, extra: Partial<User> = {}): User => ({
   id, name, pronouns: '', bio: '', avatar: null, banner: null, accent: '#8a6b2f', joined: now(), messages: 'everyone', showActivity: true, fandoms: [], ...extra,
@@ -208,7 +239,7 @@ export const newUser = (id: string, name: string, extra: Partial<User> = {}): Us
 function initialDB(): DB {
   const db: DB = {
     v: 3, current: ME_ID, users: {}, follows: {}, blocks: {}, conversations: [], notifications: [], announcements: [], comments: [],
-    reports: [], threads: [], collections: [], library: {}, activity: [], storySettings: {},
+    reports: [], threads: [], collections: [], library: {}, activity: [], storySettings: {}, art: [],
   };
   db.users[ME_ID] = newUser(ME_ID, '', { accent: '#5f4b8b' });
   for (const a of bundledAuthors) {
@@ -254,6 +285,7 @@ function normalize(db: DB): DB {
     db.follows[id] = { ...emptyFollows(), ...(db.follows[id] ?? {}) };
   }
   if (!db.users[db.current]) db.current = ME_ID;
+  if (!Array.isArray(db.art)) db.art = [];
   return db;
 }
 
@@ -325,6 +357,17 @@ export interface SocialState {
   toggleReaction: (storyId: string, r: ReactionKey) => void;
   /** Records a hidden room as found. Returns true only the first time. */
   discover: (roomId: string) => boolean;
+
+  /** Fan art visible to the current profile (blocked people's art and removed art are left out). */
+  art: Artwork[];
+  getArt: (id: string) => Artwork | undefined;
+  /** Shares a new piece; returns its id. */
+  addArt: (a: Omit<Artwork, 'id' | 'ownerId' | 'at'>) => string;
+  /** Only the person who shared it may change or remove it. */
+  updateArt: (id: string, patch: Partial<Omit<Artwork, 'id' | 'ownerId' | 'at'>>) => void;
+  deleteArt: (id: string) => void;
+  toggleArtLike: (id: string) => void;
+  artLikes: (id: string) => number;
 
   collections: Collection[];
   saveCollection: (c: Omit<Collection, 'ownerId'> & { ownerId?: string }) => void;
@@ -455,6 +498,10 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
           if (c) c.hidden = true;
         }
         if (status === 'removed' && r.kind === 'post') for (const t of d.threads) for (const p of t.posts) if (p.id === r.targetId) p.hidden = true;
+        if (status === 'removed' && r.kind === 'art') {
+          const a = d.art.find((x) => x.id === r.targetId);
+          if (a) a.hidden = true;
+        }
       }),
 
     conversations: myConversations,
@@ -607,6 +654,44 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
       mutate((d) => { d.library[d.current].discoveries[roomId] ??= now(); });
       return true;
     },
+
+    art: db.art.filter((a) => !a.hidden && !blocked(db, meId, a.ownerId)).sort((a, b) => b.at - a.at),
+    getArt: (id) => db.art.find((a) => a.id === id && (!a.hidden || a.ownerId === meId) && !blocked(db, meId, a.ownerId)),
+    addArt: (a) => {
+      const id = uid('art');
+      mutate((d) => {
+        d.art.unshift({ ...a, id, ownerId: d.current, at: now() });
+        log(d, { kind: 'art', targetId: id, text: a.title.slice(0, 120), fandom: a.fandoms[0] });
+        for (const f of followersIn(d, d.current)) push(d, f, { kind: 'art', actorId: d.current, text: `${userName(d, d.current)} shared fan art: ${a.title}`, href: `#/art/${id}` });
+      });
+      return id;
+    },
+    updateArt: (id, patch) =>
+      mutate((d) => {
+        const a = d.art.find((x) => x.id === id);
+        if (!a || a.ownerId !== d.current) return;
+        Object.assign(a, patch, { id: a.id, ownerId: a.ownerId, at: a.at, updatedAt: now() });
+      }),
+    deleteArt: (id) =>
+      mutate((d) => {
+        const a = d.art.find((x) => x.id === id);
+        if (!a || a.ownerId !== d.current) return;
+        d.art = d.art.filter((x) => x.id !== id);
+        d.comments = d.comments.filter((c) => c.storyId !== artCommentKey(id));
+        for (const l of Object.values(d.library)) delete l.artLikes[id];
+      }),
+    toggleArtLike: (id) =>
+      mutate((d) => {
+        const a = d.art.find((x) => x.id === id);
+        const l = d.library[d.current];
+        if (!a) return;
+        if (l.artLikes[id]) delete l.artLikes[id];
+        else {
+          l.artLikes[id] = now();
+          push(d, a.ownerId, { kind: 'art', actorId: d.current, text: `${userName(d, d.current)} loved your fan art “${a.title}”.`, href: `#/art/${id}` });
+        }
+      }),
+    artLikes: (id) => allLibs.filter((l) => l.artLikes?.[id]).length,
 
     collections: db.collections,
     saveCollection: (c) =>

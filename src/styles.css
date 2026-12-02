@@ -1681,3 +1681,42 @@ html[data-theme="daylight"] .wing-head__art .engraving { opacity: 0.3; }
 .look-accepted h3, .look-preview h3 { font: 600 1rem var(--display); margin: 0 0 0.4rem; }
 .look-preview__frame .cv--contained { --stage-h: 26rem; height: 26rem; }
 .preset__hint { display: block; font: italic 0.72rem var(--sans); margin-top: 0.15rem; }
+
+/* =================== The Gallery =================== */
+.gallery__body { padding-top: 1.2rem; }
+.gallery__filters { display: flex; flex-wrap: wrap; align-items: end; gap: 0.6rem 1rem; margin-bottom: 1.4rem; }
+.gallery__filters input[type="search"] { min-width: min(100%, 22rem); }
+.gallery__filters label { display: grid; gap: 0.2rem; font: 0.82rem var(--sans); }
+.gallery__filters .hint { margin: 0 0 0 auto; }
+.masonry { list-style: none; margin: 0; padding: 0; columns: 4 15rem; column-gap: 1.1rem; }
+.masonry__item { break-inside: avoid; margin: 0 0 1.1rem; }
+.art-card { display: block; text-decoration: none; color: var(--text); background: var(--parchment); padding: 0.55rem 0.55rem 0.7rem; border-radius: 3px; box-shadow: 0 10px 22px -14px rgb(0 0 0 / 70%), 0 0 0 1px rgb(0 0 0 / 8%); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.masonry__item:nth-child(3n + 1) .art-card { rotate: -0.6deg; }
+.masonry__item:nth-child(3n + 2) .art-card { rotate: 0.5deg; }
+.art-card:hover, .art-card:focus-visible { transform: translateY(-3px); box-shadow: 0 18px 30px -16px rgb(0 0 0 / 75%), 0 0 0 1px var(--accent-soft); }
+.art-card__caption { display: grid; grid-template-columns: 1fr auto; gap: 0 0.5rem; padding: 0.5rem 0.2rem 0; color: var(--paper-ink); }
+.art-card__title { font: 600 1.05rem var(--display); grid-column: 1; }
+.art-card__by { font: 0.76rem var(--sans); opacity: 0.85; grid-column: 1; }
+.art-card__likes { grid-column: 2; grid-row: 1 / 3; align-self: center; display: inline-flex; align-items: center; gap: 0.2rem; font: 0.78rem var(--sans); }
+.art-frame { position: relative; overflow: hidden; border-radius: 2px; background: rgb(0 0 0 / 12%); }
+.art-frame img { display: block; width: 100%; height: auto; }
+.art-frame__missing { padding: 2.5rem 1rem; text-align: center; font: 0.8rem var(--sans); color: var(--paper-ink); }
+.art-frame.is-veiled img { filter: blur(22px) saturate(0.6); transform: scale(1.08); }
+.art-veil { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.5rem; padding: 1rem; text-align: center; background: rgb(18 14 24 / 55%); color: #f4ecdc; font: 0.86rem var(--sans); }
+.art-veil p { margin: 0; }
+.art-page__layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr); gap: 1.6rem; align-items: start; margin-top: 1rem; }
+.art-page__frame { background: var(--parchment); padding: 0.7rem; box-shadow: 0 20px 40px -24px rgb(0 0 0 / 80%); }
+.art-page__info h1 { font: 500 clamp(1.8rem, 4vw, 2.6rem)/1.1 var(--display); margin: 0 0 0.4rem; }
+.art-page__by { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font: 0.86rem var(--sans); }
+.art-page__rating { display: flex; align-items: center; gap: 0.4rem; font: 0.84rem var(--sans); }
+.art-page__desc { white-space: pre-line; }
+.art-page__alt summary { cursor: pointer; font: 0.84rem var(--sans); }
+.art-page__comments { margin-top: 2rem; max-width: 46rem; }
+.art-form form { max-width: 46rem; }
+.art-form__picture { display: grid; gap: 0.6rem; }
+.art-form__preview { max-width: 100%; max-height: 22rem; width: auto; border-radius: 3px; box-shadow: 0 10px 24px -16px rgb(0 0 0 / 70%); justify-self: start; }
+@media (max-width: 44rem) {
+  .art-page__layout { grid-template-columns: 1fr; }
+  .masonry { columns: 2 9rem; column-gap: 0.7rem; }
+  .gallery__filters .hint { margin-left: 0; }
+}

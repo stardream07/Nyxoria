@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { REACTIONS, ownerOf, useCommunity, type Comment, type CommentTarget, type Post, type ReactionKey, type StoryMark, type ThreadScope } from '../community';
+import { REACTIONS, ownerOf, useCommunity, type Comment, type CommentTarget, type Post, type ReactionKey, type ReportKind, type StoryMark, type ThreadScope } from '../community';
 import { uid, type TextRange } from '../design';
 import { hrefs } from '../router';
 import { Icon } from './Icon';
@@ -76,7 +76,7 @@ export function BookmarkStory({ story }: { story: Story }) {
   );
 }
 
-export function ReportButton({ kind, targetId, reviewerId, storyId, label = 'Report' }: { kind: 'comment' | 'message' | 'user' | 'post'; targetId: string; reviewerId?: string; storyId?: string; label?: string }) {
+export function ReportButton({ kind, targetId, reviewerId, storyId, label = 'Report' }: { kind: ReportKind; targetId: string; reviewerId?: string; storyId?: string; label?: string }) {
   const { report, myReports } = useCommunity();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
@@ -138,19 +138,27 @@ export function Composer({ onPost, label = 'Comment', placeholder, quote, onCanc
 export function CommentTree({
   comments,
   story,
+  ownerId,
+  scopeId,
   onReply,
   highlight,
   maxDepth = 4,
 }: {
   comments: Comment[];
-  story: Story;
+  /** The story the comments belong to; or pass ownerId and scopeId for other things (fan art). */
+  story?: Story;
+  /** Who moderates these comments (defaults to the story's owner). */
+  ownerId?: string;
+  /** Report scope (defaults to the story id). */
+  scopeId?: string;
   onReply: (parentId: string, text: string) => void;
   highlight?: string;
   maxDepth?: number;
 }) {
   const { meId, getUser, displayName, deleteComment, setCommentHidden } = useCommunity();
   const [replying, setReplying] = useState<string | null>(null);
-  const owner = ownerOf(story);
+  const owner = ownerId ?? (story ? ownerOf(story) : undefined);
+  const scope = scopeId ?? story?.id;
   const isOwner = owner === meId;
   const byParent = new Map<string, Comment[]>();
   for (const c of comments) byParent.set(c.parentId ?? '', [...(byParent.get(c.parentId ?? '') ?? []), c]);
@@ -182,7 +190,7 @@ export function CommentTree({
               {depth < maxDepth && <button type="button" className="link-btn" onClick={() => setReplying(replying === c.id ? null : c.id)}>Reply</button>}
               {(c.authorId === meId || isOwner) && <button type="button" className="link-btn" onClick={() => window.confirm('Delete this comment?') && deleteComment(c.id)}>Delete</button>}
               {isOwner && c.authorId !== meId && <button type="button" className="link-btn" onClick={() => setCommentHidden(c.id, !c.hidden)}>{c.hidden ? 'Unhide' : 'Hide'}</button>}
-              {c.authorId !== meId && <ReportButton kind="comment" targetId={c.id} reviewerId={owner} storyId={story.id} />}
+              {c.authorId !== meId && <ReportButton kind="comment" targetId={c.id} reviewerId={owner} storyId={scope} />}
             </p>
           </>
         )}

@@ -41,6 +41,9 @@ const GREETINGS: Record<Route['name'], string[]> = {
   credits: ['Every picture here was made by someone long ago. Their names are kept.'],
   room: ['Not every reader finds this place.', 'Quiet now. This room is easy to lose.'],
   shelf: ['Someone chose every book on this shelf.'],
+  gallery: ['Every frame here was hung by its maker.', 'Veiled pictures open when you ask.'],
+  art: ['Leave a word for the artist, if it moved you.'],
+  artform: ['Describe the picture as you would to a friend in the dark.'],
   notfound: ['That shelf seems to be empty.'],
 };
 
