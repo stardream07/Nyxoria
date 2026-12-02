@@ -112,7 +112,7 @@ function CoverSwatch({ cover: c }: { cover: Partial<CoverDesign> }) {
 const THEME_COLORS = { bg: 'Page', gradientTo: 'Gradient end', text: 'Text', accent: 'Accent', panel: 'Panels' } as const;
 
 /** Edits the colours and effect of a suggested theme before accepting it. */
-function ThemeEditor({ theme, set }: { theme: Partial<ThemeSettings>; set: (t: Partial<ThemeSettings>) => void }) {
+export function ThemeEditor({ theme, set }: { theme: Partial<ThemeSettings>; set: (t: Partial<ThemeSettings>) => void }) {
   const ratio = theme.bg && theme.text ? themeContrast({ ...normalizeTheme({}), ...theme } as ThemeSettings) : null;
   return (
     <div className="tool">

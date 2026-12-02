@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { dataUrlToBlob, putAsset } from '../assets';
 import type { NarrativeLayer } from '../design';
 import { parseChapter } from '../text';
@@ -37,6 +38,19 @@ export async function aiStatus(): Promise<AiStatus> {
   } catch {
     return OFFLINE;
   }
+}
+
+/** Asks the server once whether an AI service is configured. `null` while checking. */
+export function useAiStatus(): AiStatus | null {
+  const [s, setS] = useState<AiStatus | null>(null);
+  useEffect(() => {
+    let alive = true;
+    aiStatus().then((x) => alive && setS(x));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return s;
 }
 
 async function post<T>(path: string, body: unknown): Promise<T> {

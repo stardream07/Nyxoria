@@ -1661,3 +1661,23 @@ html[data-theme="daylight"] .wing-head__art .engraving { opacity: 0.3; }
 .preview-banner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1rem; align-items: center; margin: 0 0 0.6rem; padding: 0.45rem 0.8rem; border: 1px solid var(--accent); border-radius: 4px; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); font: 0.84rem var(--sans); }
 .stage-frame.is-previewing { outline: 2px dashed var(--accent); outline-offset: 3px; }
 .atelier__history button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* =================== Write, step 5: Bring it to life =================== */
+.look-step { display: grid; gap: 1rem; }
+.look-modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 0.6rem; border: 0; padding: 0; margin: 0; }
+.look-modes legend { margin-bottom: 0.5rem; padding: 0; }
+.look-mode { position: relative; display: grid; gap: 0.2rem; align-content: start; padding: 0.8rem 0.9rem 0.8rem 2.4rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-raised); cursor: pointer; }
+.look-mode input { position: absolute; left: 0.85rem; top: 0.95rem; margin: 0; }
+.look-mode.is-on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.look-mode.is-off { cursor: not-allowed; background: transparent; border-style: dashed; }
+.look-mode.is-off .look-mode__title, .look-mode.is-off .look-mode__line { opacity: 0.7; }
+.look-mode__title { font: 600 1.05rem var(--display); }
+.look-mode__line { font: 0.82rem var(--sans); color: var(--text-soft); }
+.look-mode__why { font: italic 0.8rem var(--sans); color: var(--text); }
+.look-mode:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.look-panel { display: grid; gap: 0.7rem; }
+.look-accepted ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; font: 0.86rem var(--sans); }
+.look-accepted li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.look-accepted h3, .look-preview h3 { font: 600 1rem var(--display); margin: 0 0 0.4rem; }
+.look-preview__frame .cv--contained { --stage-h: 26rem; height: 26rem; }
+.preset__hint { display: block; font: italic 0.72rem var(--sans); margin-top: 0.15rem; }

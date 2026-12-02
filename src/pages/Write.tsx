@@ -19,6 +19,7 @@ import {
 } from '../taxonomy';
 import { chapterWords, formatCount, parseChapter } from '../text';
 import type { Category, Rating, Status, Story } from '../types';
+import { DRAFT_KEY, LookStep, emptyLook, normalizeLook, useApplyLook, validateLook, type DraftLook } from './WriteLook';
 
 interface DraftChapter {
   id: string;
@@ -43,6 +44,8 @@ interface Draft {
   summary: string;
   authorNote: string;
   chapters: DraftChapter[];
+  /** Step 5: how the story comes to life (applied on save). */
+  look: DraftLook;
 }
 
 const uid = (p: string) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -63,7 +66,10 @@ const emptyDraft = (): Draft => ({
   summary: '',
   authorNote: '',
   chapters: [emptyChapter()],
+  look: emptyLook(),
 });
+/** Drafts saved by older versions have no `look`; fill it in. */
+const normalizeDraft = (d: Draft): Draft => ({ ...emptyDraft(), ...d, look: normalizeLook(d?.look) });
 
 const fromStory = (s: Story): Draft => ({
   fandoms: s.fandoms,
@@ -81,14 +87,15 @@ const fromStory = (s: Story): Draft => ({
   summary: s.summary ?? '',
   authorNote: s.authorNote ?? '',
   chapters: s.chapters.map((c) => ({ id: c.id, title: c.title ?? '', body: c.body, note: c.note ?? '', publishedAt: c.publishedAt })),
+  look: emptyLook(),
 });
 
-const STEPS = ['Fandoms', 'Rating and tags', 'Details', 'Chapters'];
+const STEPS = ['Fandoms', 'Rating and tags', 'Details', 'Chapters', 'Bring it to life'];
 const TITLE_MAX = 200;
 const SUMMARY_MAX = 1250;
 
 function validate(d: Draft): string[][] {
-  const e: string[][] = [[], [], [], []];
+  const e: string[][] = [[], [], [], [], validateLook(d.look)];
   if (d.fandoms.length === 0) e[0].push('Choose at least one fandom, or "Original Work" if it is not fanfiction.');
   if (!d.rating) e[1].push('Choose a rating.');
   if (d.warnings.length === 0) e[1].push(`Choose content warnings, or "${NO_WARNINGS}", or "${CHOSE_NOT_TO_WARN}".`);
@@ -107,11 +114,41 @@ function slug(title: string) {
   return s || 'story';
 }
 
+/** Turns a draft into a Story. Pure: the caller saves it. `who` is the current profile. */
+export function buildStory(draft: Draft, existing: Story | undefined, id: string, who: { id: string; name: string }, now = Date.now()): Story {
+  const tagSet = [...draft.characters, ...draft.relationships, ...draft.tags];
+  return {
+    id,
+    title: draft.title.trim(),
+    author: draft.author.trim() || who.name.trim() || undefined,
+    authorId: existing?.authorId ?? who.id,
+    ownerId: existing?.ownerId ?? existing?.authorId ?? who.id,
+    summary: draft.summary.trim() || undefined,
+    rating: draft.rating || 'not-rated',
+    fandoms: draft.fandoms,
+    characters: draft.characters,
+    relationships: draft.relationships,
+    categories: draft.categories,
+    tags: draft.tags,
+    warnings: draft.warnings,
+    // Spoiler marks only apply to tags still on the story; warnings can never be hidden.
+    spoilerTags: draft.spoilerTags.filter((t) => tagSet.includes(t)),
+    spoilerSummary: draft.spoilerSummary,
+    status: draft.status,
+    chapters: draft.chapters.map((c) => ({ id: c.id, title: c.title.trim() || undefined, body: c.body, note: c.note.trim() || undefined, publishedAt: c.publishedAt ?? now })),
+    authorNote: draft.authorNote.trim() || undefined,
+    source: 'local',
+    publishedAt: existing?.publishedAt ?? now,
+    updatedAt: now,
+  };
+}
+
 type Setter = (u: Draft | ((d: Draft) => Draft)) => void;
 
 function StoryForm({ draft, setDraft, existing, onSaved }: { draft: Draft; setDraft: Setter; existing?: Story; onSaved: (s: Story) => void }) {
   const { stories, saveStory, fandoms, getFandom, saveFandom, addToFandom } = useApp();
   const social = useCommunity();
+  const applyLook = useApplyLook();
   const [step, setStep] = useState(0);
   const [shown, setShown] = useState<string[]>([]);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -134,37 +171,12 @@ function StoryForm({ draft, setDraft, existing, onSaved }: { draft: Draft; setDr
       requestAnimationFrame(() => setShown(errors[bad]));
       return;
     }
-    const now = Date.now();
     let id = existing?.id;
     if (!id) {
       id = slug(draft.title);
       while (stories.some((s) => s.id === id)) id = `${slug(draft.title)}-${Math.random().toString(36).slice(2, 6)}`;
     }
-    const tagSet = [...draft.characters, ...draft.relationships, ...draft.tags];
-    const story: Story = {
-      id,
-      title: draft.title.trim(),
-      author: draft.author.trim() || social.me.name.trim() || undefined,
-      authorId: existing?.authorId ?? social.meId,
-      ownerId: existing?.ownerId ?? existing?.authorId ?? social.meId,
-      summary: draft.summary.trim() || undefined,
-      rating: draft.rating || 'not-rated',
-      fandoms: draft.fandoms,
-      characters: draft.characters,
-      relationships: draft.relationships,
-      categories: draft.categories,
-      tags: draft.tags,
-      warnings: draft.warnings,
-      // Spoiler marks only apply to tags still on the story; warnings can never be hidden.
-      spoilerTags: draft.spoilerTags.filter((t) => tagSet.includes(t)),
-      spoilerSummary: draft.spoilerSummary,
-      status: draft.status,
-      chapters: draft.chapters.map((c) => ({ id: c.id, title: c.title.trim() || undefined, body: c.body, note: c.note.trim() || undefined, publishedAt: c.publishedAt ?? now })),
-      authorNote: draft.authorNote.trim() || undefined,
-      source: 'local',
-      publishedAt: existing?.publishedAt ?? now,
-      updatedAt: now,
-    };
+    const story = buildStory(draft, existing, id, { id: social.meId, name: social.me.name });
     // New fandoms, characters and relationships join the shared fandom library.
     for (const f of draft.fandoms) if (!getFandom(f)) saveFandom({ name: f, group: 'Added by writers', aliases: [], characters: [], relationships: [], source: 'local' });
     if (draft.fandoms.length === 1) {
@@ -172,6 +184,8 @@ function StoryForm({ draft, setDraft, existing, onSaved }: { draft: Draft; setDr
       draft.relationships.forEach((r) => addToFandom(draft.fandoms[0], 'relationships', r));
     }
     saveStory(story);
+    // Only what the writer chose or accepted in step 5 is applied.
+    applyLook(story.id, draft.look, existing ? existing.id : DRAFT_KEY);
     // Followers of the author, the story and its fandoms hear about new stories and chapters.
     social.onStorySaved(story, existing);
     onSaved(story);
@@ -425,6 +439,15 @@ function StoryForm({ draft, setDraft, existing, onSaved }: { draft: Draft; setDr
             </div>
           )}
 
+          {step === 4 && (
+            <LookStep
+              look={draft.look}
+              setLook={(fn) => setDraft((d) => ({ ...d, look: fn(d.look) }))}
+              story={buildStory(draft, existing, existing?.id ?? DRAFT_KEY, { id: social.meId, name: social.me.name })}
+              storyKey={existing?.id ?? DRAFT_KEY}
+            />
+          )}
+
           <div className="editor__nav">
             {step > 0 ? <button type="button" className="btn btn--ghost" onClick={() => go(step - 1)}>← Back</button> : <span />}
             <button type="submit" className="btn">{last ? (existing ? 'Save changes' : 'Save to the archive') : 'Next →'}</button>
@@ -462,7 +485,9 @@ function StoryForm({ draft, setDraft, existing, onSaved }: { draft: Draft; setDr
 }
 
 function NewStory() {
-  const [draft, setDraft] = usePersisted<Draft>('kindly.draft.v1', emptyDraft());
+  const [raw, setRaw] = usePersisted<Draft>('kindly.draft.v1', emptyDraft());
+  const draft = normalizeDraft(raw);
+  const setDraft: Setter = (u) => setRaw((d) => (typeof u === 'function' ? u(normalizeDraft(d)) : u));
   return (
     <main id="main" className="page write">
       <a href={hrefs.write()}>← Your stories</a>

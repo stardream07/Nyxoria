@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { aiStatus, type AiStatus } from '../ai/director';
+import { useAiStatus } from '../ai/director';
 import { DirectorTool } from '../atelier/DirectorTool';
 import { ChapterTool, CoverTool, LandingTool } from '../atelier/DesignTools';
 import { LayersTool } from '../atelier/LayersTool';
@@ -29,17 +29,6 @@ type View = 'cover' | 'landing' | 'chapter';
 const DEVICES = { desktop: '100%', tablet: '820px', phone: '390px' } as const;
 type Device = keyof typeof DEVICES;
 
-export function useAiStatus() {
-  const [s, setS] = useState<AiStatus | null>(null);
-  useEffect(() => {
-    let alive = true;
-    aiStatus().then((x) => alive && setS(x));
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return s;
-}
 
 function AtelierHome() {
   const { stories, getDesign } = useApp();
