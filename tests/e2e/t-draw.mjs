@@ -78,7 +78,7 @@ try {
   ok('nothing to save yet', await p.getByRole('button', { name: 'Use this drawing' }).isDisabled());
   await scribble(p);
   ok('drawing leaves ink', (await inkPixels(p)) > 50);
-  await p.getByRole('button', { name: 'Undo' }).click();
+  await p.getByRole('button', { name: 'Undo stroke' }).click();
   ok('undo removes the stroke', (await inkPixels(p)) === 0);
   ok('after undo: nothing to save', await p.getByRole('button', { name: 'Use this drawing' }).isDisabled());
   await scribble(p);

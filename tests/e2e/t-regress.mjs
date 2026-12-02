@@ -64,8 +64,8 @@ try {
   await p.waitForSelector('.ai-status--off');
   await p.getByRole('button', { name: 'Suggest a visual identity' }).click();
   await p.waitForSelector('.suggestion .src--rules');
-  await p.locator('.suggestion').getByRole('button', { name: 'Approve' }).click();
-  await p.getByRole('button', { name: /Undo/ }).click();
+  await p.locator('.suggestion').getByRole('button', { name: 'Accept all' }).click();
+  await p.getByRole('group', { name: 'History' }).getByRole('button', { name: 'Undo' }).click();
   const bgUndo = await p.evaluate(() => JSON.parse(localStorage.getItem('kindly.appearance.v1') || '{}')['what-the-dust-remembers']?.theme?.bg ?? null);
   ok('director approve + undo', bgUndo === '#2b2925', String(bgUndo));
   await p.getByRole('button', { name: /Story page/ }).first().click();
