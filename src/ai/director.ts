@@ -2,7 +2,19 @@ import { dataUrlToBlob, putAsset } from '../assets';
 import type { NarrativeLayer } from '../design';
 import { parseChapter } from '../text';
 import type { Story } from '../types';
-import { ALLOWED, cleanCovers, cleanIdentity, cleanMoments, cleanScenes, type CoverConcept, type IdentitySuggestion, type SceneSuggestion } from './shapes';
+import {
+  ALLOWED,
+  EFFECT_ALLOWED,
+  cleanCovers,
+  cleanCustomEffect,
+  cleanIdentity,
+  cleanMoments,
+  cleanScenes,
+  type CoverConcept,
+  type EffectSuggestion,
+  type IdentitySuggestion,
+  type SceneSuggestion,
+} from './shapes';
 
 export interface AiStatus {
   /** The /api/ai endpoint answered (false on static hosting without the server). */
@@ -67,6 +79,13 @@ export async function aiMoments(story: Story, brief: string): Promise<NarrativeL
 export async function aiCovers(story: Story, brief: string): Promise<CoverConcept[]> {
   const { result } = await post<{ result: unknown }>('api/ai/direct', { task: 'covers', brief, allowed: ALLOWED, ...storyPayload(story) });
   return cleanCovers(result, 'ai');
+}
+
+/** Turns a writer's description of a particle effect into settings. The result is only a suggestion until they choose it. */
+export async function aiEffect(description: string): Promise<EffectSuggestion> {
+  const { result } = await post<{ result: unknown }>('api/ai/direct', { task: 'effect', brief: description.slice(0, 600), allowed: EFFECT_ALLOWED });
+  const { fx, summary } = cleanCustomEffect(result);
+  return { source: 'ai', fx, summary: summary || 'An effect based on your description.' };
 }
 
 /** Generates an image with the configured service and stores it locally. Returns an asset reference. */

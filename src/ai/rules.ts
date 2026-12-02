@@ -1,9 +1,10 @@
+import { defaultCustomFx, normalizeCustomFx } from '../customFx';
 import { uid, type AmbienceKey, type MotifKey, type NarrativeLayer } from '../design';
 import { anchorTextOf } from '../narrative';
 import { PRESETS } from '../themes';
-import type { PresetKey, Story } from '../types';
+import type { CustomEffect, PresetKey, Story } from '../types';
 import { storyPayload } from './director';
-import type { CoverConcept, IdentitySuggestion, SceneSuggestion } from './shapes';
+import type { CoverConcept, EffectSuggestion, IdentitySuggestion, SceneSuggestion } from './shapes';
 
 /**
  * Rule-based suggestions for when no AI service is connected. This is keyword matching over the
@@ -157,4 +158,94 @@ export function coverPrompt(story: Story, brief: string, mood?: string): string 
 export function illustrationPrompt(story: Story, passage: string): string {
   const excerpt = passage.replace(/\s+/g, ' ').slice(0, 420);
   return `Wide atmospheric illustration for a scene in "${story.title}" (${story.fandoms.join(' / ') || 'original fiction'}). The scene: ${excerpt} Painterly, cinematic, no text or lettering.`;
+}
+
+/* ---------- "Describe it in words": a word list, not a language model ---------- */
+
+type EffectRule = { re: RegExp; meaning: string; apply: (fx: CustomEffect, flags: Set<string>) => void };
+
+const COLOR_WORDS: [RegExp, string, string][] = [
+  [/^gold(en)?$/, '#e8c25a', 'gold'],
+  [/^amber$/, '#e8a33a', 'amber'],
+  [/^(copper|bronze)$/, '#c07a4a', 'copper'],
+  [/^(red|crimson|scarlet|blood(y)?)$/, '#c4283c', 'red'],
+  [/^(rose|pink|blush)$/, '#e8a3b8', 'rose pink'],
+  [/^(white|pale)$/, '#f6f3ee', 'white'],
+  [/^(cream|ivory)$/, '#f3ead3', 'cream'],
+  [/^(silver|silvery|moon(lit)?)$/, '#d8dde6', 'silver'],
+  [/^(blue|azure|sapphire)$/, '#6a8fd8', 'blue'],
+  [/^(teal|cyan|turquoise)$/, '#4fb3b0', 'teal'],
+  [/^(violet|purple|lavender|lilac|amethyst)$/, '#a58ad8', 'violet'],
+  [/^(green|emerald|jade|moss)$/, '#5fae7a', 'green'],
+  [/^orange$/, '#e88a3a', 'orange'],
+  [/^(black|ink|inky|shadow(y)?)$/, '#2a2230', 'ink black'],
+  [/^(grey|gray|ash(en)?|smoke|smoky)$/, '#9a9590', 'grey'],
+];
+
+const EFFECT_RULES: EffectRule[] = [
+  { re: /^(sparks?|embers?|lights?|specks?|orbs?|fireflies|firefly)$/, meaning: 'shape: dots of light', apply: (f, s) => { f.shape = 'dot'; s.add('shape'); } },
+  { re: /^(dust|motes?|pollen|glitter)$/, meaning: 'shape: tiny dots', apply: (f, s) => { f.shape = 'dot'; f.size = 3; s.add('shape').add('size'); } },
+  { re: /^(petals?|blossoms?|sakura|cherry)$/, meaning: 'shape: petals', apply: (f, s) => { f.shape = 'petal'; s.add('shape'); } },
+  { re: /^(leaf|leaves|autumn|fall's)$/, meaning: 'shape: leaves', apply: (f, s) => { f.shape = 'leaf'; s.add('shape'); } },
+  { re: /^(feathers?|plumes?)$/, meaning: 'shape: feathers', apply: (f, s) => { f.shape = 'feather'; s.add('shape'); } },
+  { re: /^(stars?|starlight|starry)$/, meaning: 'shape: stars', apply: (f, s) => { f.shape = 'star'; s.add('shape'); } },
+  { re: /^(streaks?|meteors?|comets?|rain|raindrops?)$/, meaning: 'shape: streaks', apply: (f, s) => { f.shape = 'streak'; s.add('shape'); } },
+  { re: /^(moths?|butterfl(y|ies))$/, meaning: 'shape: moths', apply: (f, s) => { f.shape = 'moth'; s.add('shape'); } },
+  { re: /^(snow|snowflakes?|flakes?|frost|frosty|winter)$/, meaning: 'shape: snowflakes', apply: (f, s) => { f.shape = 'flake'; s.add('shape'); } },
+  { re: /^(fall|falls|falling|drop|dropping|drifting-down|settling)$/, meaning: 'motion: fall', apply: (f, s) => { f.motion = 'fall'; s.add('motion'); } },
+  { re: /^(drift|drifts|drifting|blow|blowing|blown|sideways|across)$/, meaning: 'motion: drift sideways', apply: (f, s) => { f.motion = 'drift'; s.add('motion'); } },
+  { re: /^(rise|rises|rising|ascend|ascending|upward|upwards|up)$/, meaning: 'motion: rise', apply: (f, s) => { f.motion = 'rise'; s.add('motion'); } },
+  { re: /^(swirl|swirls|swirling|spiral|spiralling|spiraling|whirl|whirling|vortex|eddy)$/, meaning: 'motion: swirl', apply: (f, s) => { f.motion = 'swirl'; s.add('motion'); } },
+  { re: /^(float|floats|floating|wander|wandering|hover|hovering|flutter|fluttering)$/, meaning: 'motion: float and wander', apply: (f, s) => { f.motion = 'float'; s.add('motion'); } },
+  { re: /^(twinkle|twinkling|sparkle|sparkling|shimmer|shimmering|glimmer|glimmering)$/, meaning: 'motion: stay and twinkle', apply: (f, s) => { f.motion = 'twinkle'; s.add('motion'); } },
+  { re: /^(slow|slowly|gentle|gently|lazy|lazily|soft|softly|calm|quiet)$/, meaning: 'slower', apply: (f) => { f.speed = 0.5; } },
+  { re: /^(fast|quick|quickly|rapid|rushing|wild|frantic|storm|stormy)$/, meaning: 'faster', apply: (f) => { f.speed = 2; } },
+  { re: /^(few|sparse|scattered|handful|lone|single)$/, meaning: 'fewer', apply: (f) => { f.density = 0.2; } },
+  { re: /^(many|lots|thick|heavy|dense|blizzard|flurry|swarm|countless)$/, meaning: 'more', apply: (f) => { f.density = 0.9; } },
+  { re: /^(tiny|small|little|fine)$/, meaning: 'smaller', apply: (f, s) => { f.size = 4; s.add('size'); } },
+  { re: /^(big|large|huge|giant)$/, meaning: 'bigger', apply: (f, s) => { f.size = 18; s.add('size'); } },
+  { re: /^(glow|glows|glowing|luminous|bright|shining|radiant|lantern|lanterns|lit)$/, meaning: 'glow', apply: (f) => { f.glow = 0.7; } },
+  { re: /^(spin|spins|spinning|tumble|tumbling|twirl|twirling)$/, meaning: 'spin', apply: (f) => { f.spin = 0.8; } },
+  { re: /^(left|westward|leftward)$/, meaning: 'wind to the left', apply: (f) => { f.wind = -0.6; } },
+  { re: /^(right|eastward|rightward)$/, meaning: 'wind to the right', apply: (f) => { f.wind = 0.6; } },
+  { re: /^(windy|wind|breeze|breezy|gust|gusts|gusting)$/, meaning: 'some wind', apply: (f) => { if (Math.abs(f.wind) < 0.3) f.wind = 0.5; } },
+];
+
+/** Little words that carry no meaning for an effect and shouldn't be reported as "not understood". */
+const FILLER = new Set('a an the and or of with in on at to from like as is are be some very bit little-bit softly that this into over under through around its it their my our like'.split(' '));
+
+/** Turns a description like "slow golden sparks rising with a soft glow" into settings, and reports which words it used. */
+export function rulesEffect(description: string): EffectSuggestion {
+  const fx: CustomEffect = { ...defaultCustomFx(), shape: 'dot', motion: 'fall', spin: 0.2, wind: 0, colors: [] };
+  const set = new Set<string>();
+  const understood: { word: string; meaning: string }[] = [];
+  const unknown: string[] = [];
+  const words = description.toLowerCase().replace(/[^a-z\s'-]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 60);
+  for (const w of words) {
+    const color = COLOR_WORDS.find(([re]) => re.test(w));
+    if (color) {
+      if (fx.colors.length < 3 && !fx.colors.includes(color[1])) fx.colors.push(color[1]);
+      understood.push({ word: w, meaning: `colour: ${color[2]}` });
+      continue;
+    }
+    const rule = EFFECT_RULES.find((r) => r.re.test(w));
+    if (rule) {
+      rule.apply(fx, set);
+      understood.push({ word: w, meaning: rule.meaning });
+      continue;
+    }
+    if (!FILLER.has(w) && w.length > 2 && !unknown.includes(w)) unknown.push(w);
+  }
+  // Sensible colours when none were named.
+  if (!fx.colors.length) fx.colors = fx.shape === 'leaf' ? ['#c0612b', '#d9a441'] : fx.shape === 'flake' ? ['#ffffff'] : fx.shape === 'petal' ? ['#e8a3b8'] : fx.shape === 'moth' ? ['#d8cdb8'] : ['#f6cf7d'];
+  if (!set.has('size')) fx.size = { dot: 4, petal: 9, leaf: 11, feather: 14, star: 6, streak: 12, moth: 10, flake: 7, image: 16 }[fx.shape];
+  if (fx.shape === 'streak' && !set.has('motion')) fx.motion = 'fall';
+  const clean = normalizeCustomFx(fx);
+  return {
+    source: 'rules',
+    fx: clean,
+    understood,
+    unknown: unknown.slice(0, 12),
+    summary: understood.length ? `Understood: ${understood.map((u) => u.word).join(', ')}.` : 'No words matched the list, so this is a plain starting point.',
+  };
 }

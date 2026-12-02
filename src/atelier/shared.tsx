@@ -4,6 +4,7 @@ import { dataUrlToBlob, putAsset } from '../assets';
 import { Illustration, PLATES, type PlateKey } from '../components/Art';
 import { prepareImage } from '../images';
 import { notify } from '../storage';
+import { DrawingPad } from './DrawingPad';
 
 export function Field({ label, overridden, onReset, children }: { label: string; overridden?: boolean; onReset?: () => void; children: ReactNode }) {
   return (
@@ -62,6 +63,7 @@ export function ImagePicker({
   maxEdge?: number;
 }) {
   const [busy, setBusy] = useState<'' | 'upload' | 'gen'>('');
+  const [drawing, setDrawing] = useState(false);
   const [localPrompt, setLocalPrompt] = useState(prompt ?? '');
   const p = prompt ?? localPrompt;
   const setP = onPrompt ?? setLocalPrompt;
@@ -116,6 +118,8 @@ export function ImagePicker({
         ))}
       </div>
       <p className="hint">Built-in plates are drawn vector illustrations that ship with the app.</p>
+      <button type="button" className="btn btn--ghost btn--small" onClick={() => setDrawing(true)} aria-label={`Draw ${label.toLowerCase()}`}>Draw it</button>
+      {drawing && <DrawingPad mode="illustration" title={`Draw: ${label}`} onSave={(ref) => onChange(ref)} onClose={() => setDrawing(false)} />}
       <label className="file-btn">
         <span className="btn btn--ghost btn--small">{busy === 'upload' ? 'Preparing…' : 'Upload image'}</span>
         <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={upload} disabled={!!busy} className="sr-only" />

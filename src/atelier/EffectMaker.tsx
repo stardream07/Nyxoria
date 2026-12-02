@@ -1,4 +1,7 @@
-import { useState, type ChangeEvent, type ReactNode } from 'react';
+import { useState, type ChangeEvent } from 'react';
+import { aiEffect, type AiStatus } from '../ai/director';
+import { rulesEffect } from '../ai/rules';
+import type { EffectSuggestion } from '../ai/shapes';
 import { dataUrlToBlob, putAsset, useAsset } from '../assets';
 import { EffectCanvas, useReducedMotion } from '../components/Effects';
 import { FX_MOTIONS, FX_SHAPES, FX_STARTERS, normalizeCustomFx, type SavedEffect } from '../customFx';
@@ -7,7 +10,8 @@ import { prepareImage } from '../images';
 import { notify } from '../storage';
 import { useApp } from '../store';
 import type { CustomEffect, FxMotion, FxShape } from '../types';
-import { Field } from './shared';
+import { DrawingPad } from './DrawingPad';
+import { Field, SourceBadge } from './shared';
 
 /** Largest edge of an uploaded particle picture. Sprites are drawn small, so this keeps storage light. */
 export const SPRITE_EDGE = 256;
@@ -27,6 +31,67 @@ function SpriteThumb({ value }: { value: string }) {
 }
 
 /**
+ * "Describe it in words". With an AI service the description goes to the model; without one, a word list
+ * reads it and says which words it understood. Either way the result is a suggestion with its own preview,
+ * and nothing changes until the writer chooses "Use this".
+ */
+function Describe({ status, backdrop, onUse }: { status: AiStatus | null; backdrop: string; onUse: (fx: CustomEffect) => void }) {
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [sug, setSug] = useState<EffectSuggestion | null>(null);
+  const [note, setNote] = useState('');
+  const reduced = useReducedMotion();
+  const ai = !!status?.text;
+  const make = async () => {
+    const d = text.trim();
+    if (!d) return;
+    setNote('');
+    if (!ai) return setSug(rulesEffect(d));
+    setBusy(true);
+    try {
+      setSug(await aiEffect(d));
+    } catch (e) {
+      // Fall back to the word list, and say so.
+      setNote(`The AI service didn't answer (${e instanceof Error ? e.message : 'unknown error'}). This suggestion comes from the word list instead.`);
+      setSug(rulesEffect(d));
+    }
+    setBusy(false);
+  };
+  return (
+    <fieldset className="fx-describe">
+      <legend>Describe it in words</legend>
+      <label>
+        What should readers see?
+        <textarea rows={2} maxLength={600} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. slow golden sparks rising from a candle, with a soft glow" />
+      </label>
+      <div className="row">
+        <button type="button" className="btn btn--ghost btn--small" onClick={make} disabled={!text.trim() || busy}>{busy ? 'Thinking…' : 'Suggest an effect'}</button>
+        <span className="hint">{ai ? 'Uses the AI service on this server.' : 'No AI service here, so a word list reads your description.'}</span>
+      </div>
+      {sug && (
+        <section className="suggestion fx-describe__sug" aria-label="Suggested effect">
+          <header><SourceBadge source={sug.source} /> <strong>{sug.summary}</strong></header>
+          {note && <p className="hint" role="status">{note}</p>}
+          {sug.understood && sug.understood.length > 0 && (
+            <ul className="fx-describe__words" aria-label="Words understood">
+              {sug.understood.map((u, i) => <li key={i}><b>{u.word}</b> {u.meaning}</li>)}
+            </ul>
+          )}
+          {sug.unknown && sug.unknown.length > 0 && <p className="hint">Not in the word list: {sug.unknown.join(', ')}.</p>}
+          <div className="fx-maker__preview fx-maker__preview--small" style={{ backgroundColor: backdrop }} role="img" aria-label="Preview of the suggestion">
+            {!reduced && <EffectCanvas effect="custom" color={sug.fx.colors[0]} intensity={1} custom={sug.fx} active />}
+          </div>
+          <div className="row">
+            <button type="button" className="btn btn--small" onClick={() => { onUse(sug.fx); setSug(null); setText(''); }}>Use this</button>
+            <button type="button" className="link-btn" onClick={() => setSug(null)}>Discard</button>
+          </div>
+        </section>
+      )}
+    </fieldset>
+  );
+}
+
+/**
  * The Effect maker: shape, motion, speed, size, amount, colours, glow, spin and wind,
  * with a live preview. Works on a copy; every change is passed up at once so the Atelier preview follows.
  * Writers can save an effect by name and reuse it in other chapters, scenes and mood shifts.
@@ -36,16 +101,17 @@ export function EffectMaker({
   value,
   onChange,
   backdrop,
-  extra,
+  status,
 }: {
   storyKey: string;
   value: CustomEffect | undefined;
   onChange: (fx: CustomEffect) => void;
   /** Page colour behind the preview. */
   backdrop: string;
-  /** Extra ways to make a sprite (the drawing pad, described in words). */
-  extra?: (set: (patch: Partial<CustomEffect>) => void, fx: CustomEffect) => ReactNode;
+  /** Whether an AI service can read descriptions; without one a word list is used and labelled. */
+  status: AiStatus | null;
 }) {
+  const [drawing, setDrawing] = useState(false);
   const fx = normalizeCustomFx(value);
   const { getDesign, updateDesign } = useApp();
   const saved = getDesign(storyKey).effects;
@@ -96,6 +162,8 @@ export function EffectMaker({
         )}
       </div>
 
+      <Describe status={status} backdrop={backdrop} onUse={(next) => onChange({ ...next, image: fx.image, tint: fx.tint, shape: next.shape })} />
+
       <div className="fx-maker__starters" role="group" aria-label="Start from">
         {FX_STARTERS.map((s) => (
           <button key={s.name} type="button" className="fx-chip" onClick={() => onChange({ ...s.fx })}>{s.name}</button>
@@ -123,7 +191,8 @@ export function EffectMaker({
           <span className="btn btn--ghost btn--small">{busy ? 'Preparing…' : fx.image ? 'Replace picture' : 'Upload a picture'}</span>
           <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={upload} disabled={busy} className="sr-only" aria-label="Upload a particle picture" />
         </label>
-        {extra?.(set, fx)}
+        <button type="button" className="btn btn--ghost btn--small" onClick={() => setDrawing(true)}>Draw it</button>
+        {drawing && <DrawingPad mode="sprite" title="Draw a particle" onSave={(ref) => set({ shape: 'image', image: ref })} onClose={() => setDrawing(false)} />}
         {fx.image && (
           <>
             <label className="toggle">

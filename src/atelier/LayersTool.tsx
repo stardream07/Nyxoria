@@ -315,6 +315,7 @@ export function LayersTool({
                   value={e.mood.customFx}
                   backdrop={e.mood.bg ?? '#14111a'}
                   onChange={(fx) => set({ mood: { ...e.mood, customFx: fx, effectColor: fx.colors[0], effectIntensity: 1 } })}
+                  status={status}
                 />
               )}
               <Field label="Lasts">

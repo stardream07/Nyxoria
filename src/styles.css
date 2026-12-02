@@ -1623,3 +1623,25 @@ html[data-theme="daylight"] .wing-head__art .engraving { opacity: 0.3; }
 .fx-saved__name { font-weight: 600; }
 .fx-maker__namerow { display: flex; flex-wrap: wrap; align-items: end; gap: 0.6rem; }
 .fx-maker__namerow label { flex: 1 1 10rem; }
+
+/* =================== Drawing pad and "describe it" =================== */
+.drawpad { width: min(64rem, 96vw); max-height: 94vh; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-raised); color: var(--text); box-shadow: 0 24px 60px rgb(0 0 0 / 45%); }
+.drawpad--sprite { width: min(30rem, 96vw); }
+.drawpad::backdrop { background: rgb(10 8 16 / 70%); }
+.drawpad__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.drawpad__head h2 { margin: 0 0 0.6rem; font: 500 1.4rem var(--display); }
+.drawpad__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-bottom: 0.7rem; }
+.drawpad__field { display: inline-flex; align-items: center; gap: 0.4rem; font: 0.82rem var(--sans); }
+.drawpad__field input[type="color"] { width: 2.6rem; height: 2rem; padding: 0.1rem; flex: none; }
+.drawpad__sheet { border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: repeating-conic-gradient(#0000 0 25%, rgb(128 128 128 / 20%) 0 50%) 0 0 / 16px 16px; }
+.drawpad__sheet.is-paper { background: #f3ead3; }
+.drawpad__sheet canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
+.drawpad--sprite .drawpad__sheet { width: min(100%, 20rem); margin: 0 auto; }
+.drawpad__actions { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.6rem; }
+
+.fx-describe { display: grid; gap: 0.5rem; }
+.fx-describe textarea { width: 100%; }
+.fx-describe__sug { display: grid; gap: 0.5rem; }
+.fx-describe__words { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; font: 0.8rem var(--sans); }
+.fx-describe__words b { font-weight: 600; }
+.fx-maker__preview--small { height: 6rem; }

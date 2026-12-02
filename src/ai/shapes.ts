@@ -1,7 +1,8 @@
 import { AMBIENCES, MOTIFS, uid, type AmbienceKey, type ChapterLayoutDesign, type CoverDesign, type LayerKind, type LayerTrigger, type MotifKey, type MotionDesign, type NarrativeLayer } from '../design';
 import { anchorTextOf } from '../narrative';
+import { FX_MOTIONS, FX_SHAPES, normalizeCustomFx } from '../customFx';
 import { DIVIDERS, EFFECTS, FONTS } from '../themes';
-import type { BackgroundKey, DividerKey, EffectKey, FontKey, ThemeSettings } from '../types';
+import type { BackgroundKey, CustomEffect, DividerKey, EffectKey, FontKey, ThemeSettings } from '../types';
 
 export type Source = 'ai' | 'rules';
 
@@ -68,6 +69,29 @@ export function cleanTheme(v: unknown): Partial<ThemeSettings> {
     effectIntensity: num(o.effectIntensity, 0.2, 1),
     desaturate: num(o.desaturate, 0, 1),
   });
+}
+
+/** Values a model may use when turning a description into a particle effect. Pictures are never generated this way. */
+export const EFFECT_ALLOWED = {
+  shapes: Object.keys(FX_SHAPES).filter((k) => k !== 'image'),
+  motions: Object.keys(FX_MOTIONS),
+};
+
+export interface EffectSuggestion {
+  source: Source;
+  fx: CustomEffect;
+  /** One sentence from the model, or the words the rules understood. */
+  summary: string;
+  understood?: { word: string; meaning: string }[];
+  unknown?: string[];
+}
+
+/** Validates a model's effect settings: known shapes and motions only, every number clamped, at most three colours. */
+export function cleanCustomEffect(v: unknown): { fx: CustomEffect; summary: string } {
+  const o = rec(v);
+  const e = rec(o.effect);
+  const fx = normalizeCustomFx({ ...e, image: null, tint: false, shape: oneOf(e.shape, EFFECT_ALLOWED.shapes) ?? 'dot' });
+  return { fx, summary: text(o.summary, 240) };
 }
 
 export function cleanIdentity(v: unknown, source: Source): IdentitySuggestion {

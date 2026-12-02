@@ -166,6 +166,7 @@ export function ThemeTool({ storyKey, scope, status }: { storyKey: string; scope
             value={editing.customFx}
             backdrop={editing.bg}
             onChange={(fx) => update({ customFx: fx, effectColor: fx.colors[0], effectIntensity: 1 })}
+            status={status}
           />
         )}
       </fieldset>

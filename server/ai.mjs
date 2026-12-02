@@ -23,7 +23,11 @@ const TASKS = {
   scenes: `For each scene listed, return {"scenes": [{"chapterId": string, "scene": number, "note": string, "theme": {"bg","gradientTo","text","accent": hex, "effect": EFFECT, "effectColor": hex, "effectIntensity": 0.2-1, "desaturate": 0-1}}]}. Let the look evolve across the story when the brief asks for it.`,
   moments: `Pick 3 to 8 passages that deserve a visual moment. Return {"moments": [{"chapterId": string, "paragraph": number, "kind": "margin"|"illustration"|"mood"|"quote"|"audio", "trigger": "visible"|"reach"|"click"|"scene", "reason": string, "motif": MOTIF (margin), "caption": short string (margin/illustration), "quote": exact words copied from that paragraph (quote), "prompt": image prompt (illustration, no text in image), "mood": {"bg","gradientTo","text","accent": hex, "effect": EFFECT, "effectColor": hex, "desaturate": 0-1} (mood), "sound": AMBIENCE (audio)}]}. Prefer revelations, turning points, recurring images and quiet endings.`,
   covers: `Return {"concepts": [{"title": short name, "description": string, "prompt": image prompt with no lettering}]} with 3 distinct cover concepts.`,
+  effect: `Turn the author's description of a particle effect into settings. Return {"summary": one short sentence, "effect": {"shape": SHAPE, "motion": MOTION, "speed": 0.2-3, "size": 2-40 (pixels), "density": 0.1-1, "colors": [1 to 3 hex], "glow": 0-1, "spin": 0-1, "wind": -1 (left) to 1 (right)}}. SHAPE and MOTION must come from the allowed "shapes" and "motions" lists.`,
 };
+
+/** Tasks that describe an effect rather than a story, so no story text is sent. */
+const NO_STORY = new Set(['effect']);
 
 function json(res, status, body) {
   res.statusCode = status;
@@ -135,7 +139,12 @@ export function createAiHandler(env = process.env) {
           const task = TASKS[body.task] ? body.task : null;
           if (!task) return json(res, 400, { error: 'Unknown task.' });
           const s = body.story || {};
-          const user = [
+          const user = NO_STORY.has(task) ? [
+            `Task: ${task}`,
+            TASKS[task],
+            `Allowed values: ${JSON.stringify(body.allowed || {})}`,
+            `Author's description: ${clip(body.brief, 600) || '(none given)'}`,
+          ].join('\n') : [
             `Task: ${task}`,
             TASKS[task],
             `Allowed values: ${JSON.stringify(body.allowed || {})}`,
