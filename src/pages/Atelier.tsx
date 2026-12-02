@@ -3,6 +3,7 @@ import { aiStatus, type AiStatus } from '../ai/director';
 import { DirectorTool } from '../atelier/DirectorTool';
 import { ChapterTool, CoverTool, LandingTool } from '../atelier/DesignTools';
 import { LayersTool } from '../atelier/LayersTool';
+import { PreviewProvider, useLookHistory, type LookPreview } from '../atelier/SuggestionReview';
 import { ThemeTool, parseScope } from '../atelier/ThemeTool';
 import { BookCover } from '../components/Art';
 import { ChapterView } from '../components/ChapterView';
@@ -89,6 +90,8 @@ export function Atelier({ storyId }: { storyId?: string }) {
   const [picked, setPicked] = useState<number | undefined>();
   const [pickedRange, setPickedRange] = useState<{ index: number; range: TextRange } | undefined>();
   const [block, setBlock] = useState<string | undefined>();
+  const [preview, setPreview] = useState<LookPreview | null>(null);
+  const history = useLookHistory(story?.id ?? '');
   const previewRef = useRef<HTMLDivElement>(null);
 
   const parsed = useMemo(() => story?.chapters.map((c) => parseChapter(c.body)) ?? [], [story]);
@@ -124,8 +127,11 @@ export function Atelier({ storyId }: { storyId?: string }) {
 
   if (!story) return storyId && !libraryReady ? <LibraryLoading /> : <AtelierHome />;
 
-  const design = getDesign(story.id);
-  const appearance = getAppearance(story.id);
+  const saved = getDesign(story.id);
+  const savedLook = getAppearance(story.id);
+  // While a suggestion is being previewed, the stage shows a copy with it applied. Nothing is saved.
+  const design = preview?.design ?? saved;
+  const appearance = preview?.appearance ?? savedLook;
   const update = (fn: (d: typeof design) => typeof design) => updateDesign(story.id, fn);
   const chapter = story.chapters[chapterIdx] ?? story.chapters[0];
   const pc = parsed[chapterIdx] ?? parsed[0];
@@ -133,16 +139,21 @@ export function Atelier({ storyId }: { storyId?: string }) {
   const paragraphs = pc.blocks.filter((b) => b.kind === 'p').map((b) => b.text);
   const many = story.chapters.length > 1;
   const previewPrefs = { ...prefs, mode, ownColors: false, storyEffects: true, layers: true, interactive: true };
-  const drafts = design.layers.filter((l) => !l.approved).length;
+  const drafts = saved.layers.filter((l) => !l.approved).length;
 
   return (
+    <PreviewProvider value={{ preview, setPreview }}>
     <main id="main" className="atelier">
       <header className="atelier__bar">
         <div>
-          <p className="eyebrow">Story Atelier</p>
+          <p className="eyebrow">Atelier</p>
           <h1>{story.title}</h1>
         </div>
         <div className="row">
+          <div className="segmented atelier__history" role="group" aria-label="History">
+            <button type="button" onClick={history.undo} disabled={!history.canUndo} title="Undo the last change to this story's look">Undo</button>
+            <button type="button" onClick={history.redo} disabled={!history.canRedo} title="Redo">Redo</button>
+          </div>
           <a className="btn btn--ghost btn--small" href={hrefs.studio()}>Other stories</a>
           <a className="btn btn--ghost btn--small" href={hrefs.landing(story.id)}>View story page</a>
           <a className="btn btn--small" href={hrefs.story(story.id, chapterIdx + 1)}>Open in Reading Room</a>
@@ -196,13 +207,13 @@ export function Atelier({ storyId }: { storyId?: string }) {
               <ThemeTool storyKey={story.id} scope={scope} status={status} />
             </>
           )}
-          {tool === 'cover' && <CoverTool story={story} design={design} update={update} status={status} />}
-          {tool === 'landing' && <LandingTool design={design} update={update} selected={block} onSelect={setBlock} status={status} />}
-          {tool === 'chapter' && <ChapterTool design={design} update={update} />}
+          {tool === 'cover' && <CoverTool story={story} design={saved} update={update} status={status} />}
+          {tool === 'landing' && <LandingTool design={saved} update={update} selected={block} onSelect={setBlock} status={status} />}
+          {tool === 'chapter' && <ChapterTool design={saved} update={update} />}
           {tool === 'layers' && (
             <LayersTool
               story={story}
-              design={design}
+              design={saved}
               update={update}
               chapterIdx={chapterIdx}
               paragraphs={paragraphs}
@@ -211,6 +222,7 @@ export function Atelier({ storyId }: { storyId?: string }) {
               pickedRange={pickedRange}
               onPick={setPicked}
               status={status}
+              onChapter={setChapterIdx}
             />
           )}
         </section>
@@ -237,7 +249,13 @@ export function Atelier({ storyId }: { storyId?: string }) {
               </select>
             )}
           </div>
-          <div className={`stage-frame stage-frame--${device}`} style={{ maxWidth: DEVICES[device] }} ref={previewRef}>
+          {preview && (
+            <p className="preview-banner" role="status">
+              <span>Previewing {preview.label}. Nothing is saved until you accept it.</span>
+              <button type="button" className="link-btn" onClick={() => setPreview(null)}>Stop preview</button>
+            </p>
+          )}
+          <div className={`stage-frame stage-frame--${device}${preview ? ' is-previewing' : ''}`} style={{ maxWidth: DEVICES[device] }} ref={previewRef}>
             {view === 'cover' && (
               <div className="stage-cover">
                 <BookCover title={story.title} author={authorName(story)} cover={design.cover} className="book--large" />
@@ -278,5 +296,6 @@ export function Atelier({ storyId }: { storyId?: string }) {
         </section>
       </div>
     </main>
+    </PreviewProvider>
   );
 }

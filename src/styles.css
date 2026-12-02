@@ -1645,3 +1645,19 @@ html[data-theme="daylight"] .wing-head__art .engraving { opacity: 0.3; }
 .fx-describe__words { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; font: 0.8rem var(--sans); }
 .fx-describe__words b { font-weight: 600; }
 .fx-maker__preview--small { height: 6rem; }
+
+/* =================== Reviewing suggestions =================== */
+.review { display: grid; gap: 0.6rem; }
+.review__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 1rem; }
+.review__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.review__item { display: grid; gap: 0.45rem; padding: 0.6rem 0.7rem; border: 1px dashed var(--line); border-radius: 5px; background: var(--surface); }
+.review__item.is-previewing { border-style: solid; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.review__label { margin: 0.2rem 0 0; font-weight: 600; }
+.review__what .swatches { margin-top: 0.3rem; }
+.review__edit { padding: 0.5rem; border-radius: 4px; background: color-mix(in srgb, var(--surface-raised) 80%, transparent); }
+.review__actions, .review__all { flex-wrap: wrap; }
+.review__why { font-size: 0.9rem; }
+.src--edited { font-style: italic; }
+.preview-banner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1rem; align-items: center; margin: 0 0 0.6rem; padding: 0.45rem 0.8rem; border: 1px solid var(--accent); border-radius: 4px; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); font: 0.84rem var(--sans); }
+.stage-frame.is-previewing { outline: 2px dashed var(--accent); outline-offset: 3px; }
+.atelier__history button:disabled { opacity: 0.55; cursor: not-allowed; }

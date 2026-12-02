@@ -174,7 +174,7 @@ export function DrawingPad({ mode, title, onSave, onClose }: { mode: PadMode; ti
             <span>Paper background</span>
           </label>
         )}
-        <button type="button" className="btn btn--ghost btn--small" onClick={undo} disabled={undoCount === 0}>Undo</button>
+        <button type="button" className="btn btn--ghost btn--small" onClick={undo} disabled={undoCount === 0}>Undo stroke</button>
         <button type="button" className="btn btn--ghost btn--small" onClick={clear} disabled={!ink}>Clear</button>
       </div>
       <div className={`drawpad__sheet${paper && mode === 'illustration' ? ' is-paper' : ''}`}>

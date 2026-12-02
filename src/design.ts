@@ -128,6 +128,8 @@ export interface NarrativeLayer {
   /** AI or rule suggestions start unapproved and never render until the author approves them. */
   approved: boolean;
   source: 'author' | 'ai' | 'rules';
+  /** A suggestion the writer changed before accepting ("AI-suggested, edited by you"). */
+  edited?: boolean;
   note?: string;
 }
 

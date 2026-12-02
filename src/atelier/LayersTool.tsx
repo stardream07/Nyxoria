@@ -26,7 +26,8 @@ import { EFFECTS, PRESETS, PRESET_LABELS } from '../themes';
 import type { EffectKey, PresetKey, Story } from '../types';
 import { defaultCustomFx } from '../customFx';
 import { EffectMaker } from './EffectMaker';
-import { Field, ImagePicker, SourceBadge } from './shared';
+import { Field, ImagePicker } from './shared';
+import { OriginBadge, SuggestionReview, type ReviewItem } from './SuggestionReview';
 
 const TRIGGERS: Record<LayerTrigger, string> = {
   visible: 'When the passage scrolls into view',
@@ -88,6 +89,7 @@ export function LayersTool({
   pickedRange,
   onPick,
   status,
+  onChapter,
 }: {
   story: Story;
   design: StoryDesign;
@@ -99,6 +101,8 @@ export function LayersTool({
   pickedRange?: { index: number; range: TextRange };
   onPick: (p: number | undefined) => void;
   status: AiStatus | null;
+  /** Switch the preview to another chapter (to edit a suggestion that lives there). */
+  onChapter?: (index: number) => void;
 }) {
   const chapter = story.chapters[chapterIdx];
   const layers = design.layers.filter((l) => l.chapterId === chapter.id);
@@ -126,13 +130,16 @@ export function LayersTool({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pickedRange]);
 
-  const save = (l: NarrativeLayer) => {
+  const save = (l0: NarrativeLayer) => {
+    // A suggestion the writer changed keeps its origin and says it was edited.
+    const before = design.layers.find((x) => x.id === l0.id);
+    const strip = (x: NarrativeLayer) => JSON.stringify({ ...x, approved: undefined, edited: undefined, text: x.text?.trim() || undefined });
+    const l = l0.source !== 'author' && before && strip(before) !== strip(l0) ? { ...l0, edited: true } : l0;
     update((d) => ({ ...d, layers: d.layers.some((x) => x.id === l.id) ? d.layers.map((x) => (x.id === l.id ? l : x)) : [...d.layers, l] }));
     setEditing(null);
     onPick(undefined);
   };
   const remove = (id: string) => update((d) => ({ ...d, layers: d.layers.filter((x) => x.id !== id) }));
-  const approve = (id: string) => update((d) => ({ ...d, layers: d.layers.map((x) => (x.id === id ? { ...x, approved: true } : x)) }));
 
   const e = editing;
   const set = (p: Partial<NarrativeLayer>) => setEditing((cur) => (cur ? { ...cur, ...p } : cur));
@@ -140,6 +147,20 @@ export function LayersTool({
   const para = e ? paragraphs[e.anchor] ?? '' : '';
   const quoteOk = !e || e.kind !== 'quote' || (!!e.text?.trim() && para.includes(e.text.trim()));
   const drafts = layers.filter((l) => !l.approved);
+  // Suggestions are reviewed story-wide; the ones in other chapters say which chapter they belong to.
+  const allDrafts = design.layers.filter((l) => !l.approved);
+  const chapterOf = (id: string) => {
+    const i = story.chapters.findIndex((c) => c.id === id);
+    return story.chapters[i]?.title ?? `Chapter ${i + 1}`;
+  };
+  const reviewItems = (): ReviewItem<NarrativeLayer>[] => allDrafts.map((l) => ({
+    id: l.id,
+    source: l.source,
+    edited: l.edited,
+    label: `${LAYER_LABELS[l.kind].label}: ${l.chapterId === chapter.id ? where(l) : `${chapterOf(l.chapterId)}, paragraph ${l.anchor + 1}`}`,
+    value: l,
+    detail: l.note ? <p className="hint">Why it was suggested: {l.note}</p> : undefined,
+  }));
   const kinds = ALLOWED[target];
   const setTarget = (t: LayerTarget) => {
     if (!e) return;
@@ -420,18 +441,26 @@ export function LayersTool({
         <p className="hint">Nothing selected.</p>
       )}
 
-      {drafts.length > 0 && (
-        <fieldset>
-          <legend>Suggestions waiting for you ({drafts.length})</legend>
-          <ul className="layer-list">
-            {drafts.map((l) => <LayerRow key={l.id} l={l} where={where(l)} onEdit={() => setEditing(l)} onApprove={() => approve(l.id)} onRemove={() => remove(l.id)} />)}
-          </ul>
-          <div className="row">
-            <button type="button" className="btn btn--ghost btn--small" onClick={() => update((d) => ({ ...d, layers: d.layers.map((x) => (x.chapterId === chapter.id ? { ...x, approved: true } : x)) }))}>Approve all</button>
-            <button type="button" className="btn btn--ghost btn--small" onClick={() => update((d) => ({ ...d, layers: d.layers.filter((x) => x.chapterId !== chapter.id || x.approved) }))}>Reject all</button>
-          </div>
-        </fieldset>
-      )}
+      <SuggestionReview
+        title={`Suggested moments (${allDrafts.length})`}
+        items={reviewItems()}
+        onAccept={(list) => {
+          const ids = new Set(list.map((i) => i.id));
+          update((d) => ({ ...d, layers: d.layers.map((x) => (ids.has(x.id) ? { ...x, approved: true } : x)) }));
+        }}
+        onReject={(ids) => update((d) => ({ ...d, layers: d.layers.filter((x) => !ids.includes(x.id) || x.approved) }))}
+        onEdit={(it) => {
+          const i = story.chapters.findIndex((c) => c.id === it.value.chapterId);
+          if (i >= 0 && i !== chapterIdx) onChapter?.(i);
+          setEditing(it.value);
+        }}
+        previewOf={(list) => {
+          const ids = new Set(list.map((i) => i.id));
+          // Show only the previewed suggestions as if accepted; other drafts stay as dashed markers.
+          return { design: { ...design, layers: design.layers.map((x) => (ids.has(x.id) ? { ...x, approved: true } : x)) } };
+        }}
+      />
+      {drafts.length === 0 && allDrafts.length > 0 && <p className="hint">The suggestions above are in other chapters.</p>}
 
       <fieldset>
         <legend>Layers in this chapter ({layers.length - drafts.length})</legend>
@@ -449,7 +478,7 @@ function LayerRow({ l, where, onEdit, onApprove, onRemove }: { l: NarrativeLayer
   return (
     <li className={`layer-row${l.approved ? '' : ' is-draft'}`}>
       <div>
-        <strong>{LAYER_LABELS[l.kind].label}</strong> <SourceBadge source={l.source} />
+        <strong>{LAYER_LABELS[l.kind].label}</strong> <OriginBadge source={l.source} edited={l.edited} />
         <p className="hint">{where} · {(l.target === 'opening' || l.target === 'transition') ? 'plays automatically' : TRIGGERS[l.trigger].toLowerCase()}</p>
         {l.note && <p className="hint">{l.note}</p>}
       </div>
