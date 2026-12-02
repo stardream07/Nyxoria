@@ -1562,3 +1562,45 @@ html[data-theme="daylight"] .wing-head__art .engraving { opacity: 0.3; }
   -webkit-mask-composite: source-in; mask-composite: intersect;
   height: 125%; top: -4%;
 }
+
+/* =================== Hidden rooms and curated shelves =================== */
+/* The lantern that gutters: same lamp as its neighbours, but its flame keeps catching. */
+.lantern-door { position: absolute; left: 29%; top: -0.3rem; z-index: 2; display: grid; place-items: center; padding: 0.3rem 0.45rem 0.4rem; border-radius: 8px; color: inherit; }
+.lantern-door__lamp { transform-origin: 50% 0; transition: transform 0.4s ease, filter 0.4s ease; }
+.lantern-door .lantern.is-lit .lantern__flame { animation: flame 2.6s ease-in-out infinite, gutter 4.3s linear infinite; }
+.lantern-door .lantern.is-lit .lantern__glow { animation: gutter-glow 4.3s linear infinite; }
+.lantern-door:hover .lantern-door__lamp, .lantern-door:focus-visible .lantern-door__lamp { transform: rotate(-4deg); filter: drop-shadow(0 0 10px rgb(246 196 110 / 55%)); }
+.lantern-door:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lantern-door.is-found .lantern.is-lit .lantern__flame { animation: flame 2.6s ease-in-out infinite; }
+.lantern-door.is-found .lantern.is-lit .lantern__glow { animation: lantern-glow 3.4s ease-in-out infinite; }
+@keyframes gutter { 0%, 100% { opacity: 1; } 31% { opacity: 1; } 32% { opacity: 0.25; } 34% { opacity: 0.9; } 36% { opacity: 0.35; } 39% { opacity: 1; } 71% { opacity: 1; } 72% { opacity: 0.4; } 74% { opacity: 1; } }
+@keyframes gutter-glow { 0%, 31%, 39%, 71%, 74%, 100% { opacity: 1; } 32%, 36% { opacity: 0.2; } 72% { opacity: 0.4; } }
+
+.room-head .eyebrow { color: var(--accent); }
+.wing-section > .hint + .book-row { margin-top: 1.6rem; }
+.stair-hint { display: flex; align-items: center; gap: 0.45rem; margin-top: 1.6rem; font: italic 1rem var(--display); color: var(--text-soft); }
+.stair-hint a { color: inherit; }
+.stair-hint a:hover { color: var(--accent); }
+
+.room-locked { position: relative; z-index: 1; isolation: isolate; min-height: 70vh; display: grid; place-items: center; padding: 4rem 1.2rem; overflow: hidden; }
+.room-locked__art { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.room-locked__art .engraving { width: 100%; height: 100%; object-fit: contain; object-position: 50% 30%; -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 30%, transparent 72%); mask-image: radial-gradient(ellipse at 50% 45%, #000 30%, transparent 72%); }
+:root:not([data-theme="daylight"]) .room-locked__art .engraving { opacity: 0.32; }
+.room-locked__door { max-width: 30rem; text-align: center; padding: 2.4rem 2rem 1.6rem; border-radius: 50% 50% 6px 6px / 7rem 7rem 6px 6px; display: grid; justify-items: center; gap: 0.2rem; }
+.room-locked__door h1 { font: 500 clamp(1.7rem, 4vw, 2.3rem)/1.1 var(--display); margin: 0 0 0.6rem; }
+.room-locked__riddle { font: italic 1.12rem/1.6 var(--display); color: var(--text); margin: 0 0 0.8rem; }
+
+.discoveries__list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.discovery { display: flex; gap: 0.8rem; align-items: flex-start; }
+.discovery > svg { flex: none; margin-top: 0.2rem; color: var(--accent); }
+.discovery__name { font: 600 1.15rem var(--display); margin: 0 0 0.2rem; display: inline-block; }
+.discovery--hidden { border-style: dashed; background: transparent; box-shadow: none; }
+.discovery--hidden .discovery__name { color: var(--text-soft); }
+.toast__link { color: var(--accent); font-weight: 600; }
+.bookcase__head h3 a { color: inherit; text-decoration: none; }
+.bookcase__head h3 a:hover, .bookcase__head h3 a:focus-visible { text-decoration: underline; }
+.shelf-page__keeper { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+
+@media (max-width: 44rem) {
+  .lantern-door { left: auto; right: 0.6rem; top: -0.2rem; }
+}

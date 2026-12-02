@@ -25,7 +25,15 @@ export function Toasts() {
     <div className="toasts" role="region" aria-label="Notices" aria-live="polite">
       {items.map((i) => (
         <div key={i.id} className={`toast toast--${i.kind}`} role={i.kind === 'error' ? 'alert' : 'status'}>
-          <span>{i.message}</span>
+          <span>
+            {i.message}
+            {i.link && (
+              <>
+                {' '}
+                <a className="toast__link" href={i.link.href} onClick={() => dismiss(i.id)}>{i.link.label}</a>
+              </>
+            )}
+          </span>
           <button type="button" onClick={() => dismiss(i.id)} aria-label="Dismiss notice">
             ×
           </button>

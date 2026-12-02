@@ -115,7 +115,7 @@ export function Doorways({ current }: { current: string }) {
   return (
     <nav className="doorways" aria-label="Other wings">
       <h2 className="doorways__title">Further in</h2>
-      <ul className="doorways__main">
+      {(prev || next) && <ul className="doorways__main">
         {prev && (
           <li>
             <a className="doorway" href={prev.href}>
@@ -134,7 +134,7 @@ export function Doorways({ current }: { current: string }) {
             </a>
           </li>
         )}
-      </ul>
+      </ul>}
       <ul className="doorways__more">
         <li><a href={hrefs.home()}>Back to the Threshold</a></li>
         {others.map((w) => (
@@ -209,6 +209,7 @@ function NewWing() {
 function RareWing() {
   const { stories } = useApp();
   const rare = stories.filter((s) => s.publicDomain).sort((a, b) => a.publicDomain!.year - b.publicDomain!.year);
+  const stairOpen = !!useCommunity().library.discoveries['gothic-stair'];
   return (
     <section className="wing-section" aria-labelledby="rare-books">
       <h2 id="rare-books">On the oldest shelves</h2>
@@ -216,6 +217,10 @@ function RareWing() {
       <p className="hint">
         Complete texts from <a href="https://standardebooks.org/" target="_blank" rel="noreferrer">Standard Ebooks</a> editions, in the public domain.
         Write your own story in any of their worlds. <a href={hrefs.credits()}>Sources</a>
+      </p>
+      <p className="stair-hint">
+        <Icon name="door" size={16} />
+        <a href={hrefs.room('gothic-stair')}>{stairOpen ? 'Down the Gothic Stair' : 'A narrow door behind the oldest shelves'}</a>
       </p>
     </section>
   );
@@ -237,7 +242,7 @@ function CollectionsWing() {
             return (
               <li key={col.id} className="bookcase">
                 <div className="bookcase__head">
-                  <h3>{col.name}</h3>
+                  <h3><a href={hrefs.shelf(col.id)}>{col.name}</a></h3>
                   <p className="hint">kept by <UserChip id={col.ownerId} /> · {books.length} {books.length === 1 ? 'volume' : 'volumes'}</p>
                   {col.description && <p className="bookcase__desc">{col.description}</p>}
                 </div>

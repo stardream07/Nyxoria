@@ -5,6 +5,7 @@ import { ReportButton, when } from '../components/CommunityPanel';
 import { Avatar, BlockButton, FollowButton, UserChip } from '../components/Social';
 import { authorName } from '../components/StoryMeta';
 import { uid } from '../design';
+import { DiscoveriesList } from './Rooms';
 import { hrefs } from '../router';
 import { useApp } from '../store';
 import type { Story } from '../types';
@@ -41,7 +42,7 @@ function Shelf({ items, empty }: { items: { story: Story; meta?: React.ReactNode
   );
 }
 
-const LIB_TABS = { reading: 'Currently reading', bookmarks: 'Bookmarks', completed: 'Completed', history: 'History', collections: 'Collections' } as const;
+const LIB_TABS = { reading: 'Currently reading', bookmarks: 'Bookmarks', completed: 'Completed', history: 'History', collections: 'Collections', discoveries: 'Discoveries' } as const;
 type LibTab = keyof typeof LIB_TABS;
 
 export function LibraryPage({ tab: raw }: { tab?: string }) {
@@ -186,6 +187,8 @@ export function LibraryPage({ tab: raw }: { tab?: string }) {
           ))}
         </section>
       )}
+
+      {tab === 'discoveries' && <DiscoveriesList />}
     </main>
   );
 }

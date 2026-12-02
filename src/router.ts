@@ -18,6 +18,10 @@ export type Route =
   | { name: 'inbox'; id?: string }
   | { name: 'notifications'; tab?: string }
   | { name: 'credits' }
+  /** A hidden room: shows only its riddle until found. */
+  | { name: 'room'; id: string }
+  /** One reader's public collection, shelved as its own small wing. */
+  | { name: 'shelf'; id: string }
   | { name: 'notfound' };
 
 export function parseHash(hash: string): Route {
@@ -76,6 +80,10 @@ export function parseHash(hash: string): Route {
       return { name: 'archive', query };
     case 'wing':
       return parts[1] ? { name: 'wing', id: parts[1] } : { name: 'threshold' };
+    case 'room':
+      return parts[1] ? { name: 'room', id: parts[1] } : { name: 'notfound' };
+    case 'shelf':
+      return parts[1] ? { name: 'shelf', id: parts[1] } : { name: 'wing', id: 'collections' };
     default:
       return { name: 'notfound' };
   }
@@ -102,6 +110,8 @@ export const hrefs = {
   inbox: (id?: string) => (id ? `#/inbox/${encodeURIComponent(id)}` : '#/inbox'),
   notifications: () => '#/notifications',
   credits: () => '#/credits',
+  room: (id: string) => `#/room/${encodeURIComponent(id)}`,
+  shelf: (id: string) => `#/shelf/${encodeURIComponent(id)}`,
   /** Opens the archive search with the field focused. */
   search: () => '#/stacks?find=1',
 };

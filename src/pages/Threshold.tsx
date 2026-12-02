@@ -9,6 +9,8 @@ import { authorName } from '../components/StoryMeta';
 import { hrefs } from '../router';
 import { useApp } from '../store';
 import type { Story } from '../types';
+import { ROOMS } from '../content/rooms';
+import { LanternDoor } from './Rooms';
 import { WINGS, useCorridor } from './Wings';
 
 /** What the "From the Library" card shows: author announcements and new chapters, newest first. */
@@ -101,6 +103,8 @@ function YourJourney() {
     { label: 'Notifications', href: hrefs.notifications(), icon: 'bell', n: c.unreadNotifications, label2: 'unread' },
     { label: 'My Profile', href: hrefs.author('me'), icon: 'user' },
   ];
+  const found = ROOMS.filter((r) => c.library.discoveries[r.id]).length;
+  if (found) items.push({ label: `Hidden rooms found: ${found} of ${ROOMS.length}`, href: hrefs.library('discoveries'), icon: 'door' });
   return (
     <section className="journey panel" aria-labelledby="journey-title">
       <h2 id="journey-title">Your Journey</h2>
@@ -207,6 +211,7 @@ export function Threshold() {
             <a className="btn btn--ghost" href={hrefs.write('new')}>Write a story</a>
           </div>
         </div>
+        <LanternDoor />
       </section>
 
       <nav className="threshold__wings" aria-label="Wings of the labyrinth">

@@ -10,6 +10,7 @@ import { Atelier } from './pages/Atelier';
 import { CreditsPage } from './pages/Credits';
 import { Threshold } from './pages/Threshold';
 import { WingPage } from './pages/Wings';
+import { DiscoveryWatcher, RoomPage, ShelfPage } from './pages/Rooms';
 import { AuthorPage, CommunityPage } from './pages/Community';
 import { FandomLibrary, FandomPage } from './pages/Fandoms';
 import { Reader, StoryHome } from './pages/Reader';
@@ -34,6 +35,8 @@ const SECTION: Record<string, string> = {
   inbox: 'commons',
   notifications: 'commons',
   credits: 'hall',
+  room: 'hall',
+  shelf: 'hall',
   notfound: 'hall',
 };
 
@@ -139,6 +142,12 @@ function Shell() {
     case 'credits':
       page = <CreditsPage />;
       break;
+    case 'room':
+      page = <RoomPage key={`${route.id}|${meId}`} id={route.id} />;
+      break;
+    case 'shelf':
+      page = <ShelfPage key={`${route.id}|${meId}`} id={route.id} />;
+      break;
     default:
       page = (
         <main id="main" className="page">
@@ -181,6 +190,7 @@ function Shell() {
       </footer>
       {prefs.librarian && !focus && !entering && <Librarian route={route} />}
       <Toasts />
+      <DiscoveryWatcher />
       {entering && <Entrance onDone={entered} />}
     </div>
   );

@@ -39,6 +39,8 @@ const GREETINGS: Record<Route['name'], string[]> = {
   inbox: ['Letters are private. You choose who may write to you.'],
   notifications: ['Replies, followers and new chapters, all in one place.'],
   credits: ['Every picture here was made by someone long ago. Their names are kept.'],
+  room: ['Not every reader finds this place.', 'Quiet now. This room is easy to lose.'],
+  shelf: ['Someone chose every book on this shelf.'],
   notfound: ['That shelf seems to be empty.'],
 };
 

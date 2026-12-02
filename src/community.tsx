@@ -160,6 +160,8 @@ export interface Library {
   reads: Record<string, number>;
   /** Last time each story was opened: drives "new" badges. */
   seen: Record<string, number>;
+  /** Hidden rooms this profile has found (room id → when). */
+  discoveries: Record<string, number>;
 }
 export type ActivityKind = 'comment' | 'rec' | 'follow' | 'collection' | 'publish' | 'chapter' | 'announce' | 'thread' | 'reaction';
 export interface Activity {
@@ -196,7 +198,7 @@ export interface DB {
 
 export const ME_ID = 'me';
 const now = () => Date.now();
-export const emptyLibrary = (): Library => ({ progress: {}, history: [], marks: {}, placeMarks: {}, reactions: {}, reads: {}, seen: {} });
+export const emptyLibrary = (): Library => ({ progress: {}, history: [], marks: {}, placeMarks: {}, reactions: {}, reads: {}, seen: {}, discoveries: {} });
 export const emptyFollows = (): Follows => ({ authors: [], fandoms: [], stories: [] });
 export const newUser = (id: string, name: string, extra: Partial<User> = {}): User => ({
   id, name, pronouns: '', bio: '', avatar: null, banner: null, accent: '#8a6b2f', joined: now(), messages: 'everyone', showActivity: true, fandoms: [], ...extra,
@@ -321,6 +323,8 @@ export interface SocialState {
   addPlaceMark: (storyId: string, m: Omit<PlaceMark, 'id' | 'at'>) => void;
   removePlaceMark: (storyId: string, id: string) => void;
   toggleReaction: (storyId: string, r: ReactionKey) => void;
+  /** Records a hidden room as found. Returns true only the first time. */
+  discover: (roomId: string) => boolean;
 
   collections: Collection[];
   saveCollection: (c: Omit<Collection, 'ownerId'> & { ownerId?: string }) => void;
@@ -598,6 +602,11 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
         l.reactions[sid] = cur.includes(r) ? cur.filter((x) => x !== r) : [...cur, r];
         if (!cur.includes(r)) log(d, { kind: 'reaction', storyId: sid, text: r });
       }),
+    discover: (roomId) => {
+      if (library.discoveries[roomId]) return false;
+      mutate((d) => { d.library[d.current].discoveries[roomId] ??= now(); });
+      return true;
+    },
 
     collections: db.collections,
     saveCollection: (c) =>

@@ -4,12 +4,14 @@ export type NoticeKind = 'error' | 'info';
 export interface Notice {
   message: string;
   kind: NoticeKind;
+  /** An optional link shown after the message. */
+  link?: { href: string; label: string };
 }
 
 const NOTICE_EVENT = 'kindly:notice';
 
-export function notify(message: string, kind: NoticeKind = 'info'): void {
-  window.dispatchEvent(new CustomEvent<Notice>(NOTICE_EVENT, { detail: { message, kind } }));
+export function notify(message: string, kind: NoticeKind = 'info', link?: Notice['link']): void {
+  window.dispatchEvent(new CustomEvent<Notice>(NOTICE_EVENT, { detail: { message, kind, link } }));
 }
 export const NOTICE_EVENT_NAME = NOTICE_EVENT;
 
