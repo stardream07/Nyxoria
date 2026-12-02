@@ -89,7 +89,7 @@ try {
   // Going back through the lantern again doesn't announce a second time.
   await go(p, '#/');
   ok('found lantern is labelled with its room', await p.getByRole('link', { name: "A lantern flickers: the Lamplighter's Room" }).isVisible());
-  ok('journey lists discoveries', (await p.locator('.journey').innerText()).includes('Hidden rooms found: 1 of 2'));
+  ok('journey lists discoveries', (await p.locator('.journey').innerText()).includes('Hidden rooms found: 1 of 3'));
   const toastsBefore = await p.locator('.toast').count();
   await p.locator('.lantern-door').click();
   await p.waitForFunction(() => location.hash === '#/room/lantern');
@@ -99,9 +99,9 @@ try {
   // My Library → Discoveries.
   await go(p, '#/library/discoveries');
   ok('discoveries tab exists', (await p.locator('.tabs a[aria-current="page"]').textContent()) === 'Discoveries');
-  ok('discoveries count', (await p.locator('.discoveries .hint').first().textContent()).startsWith('1 of 2 hidden rooms found'));
+  ok('discoveries count', (await p.locator('.discoveries .hint').first().textContent()).startsWith('1 of 3 hidden rooms found'));
   ok('found room links in', (await p.locator('.discovery a[href="#/room/lantern"]').count()) === 1);
-  ok('hidden room shows only its riddle', (await p.locator('.discovery--hidden').innerText()).includes('rare books') && !(await p.locator('.discoveries').innerText()).includes('Gothic Stair'));
+  ok('hidden room shows only its riddle', (await p.locator('.discovery--hidden').count()) === 2 && (await p.locator('.discovery--hidden', { hasText: 'rare books' }).count()) === 1 && !(await p.locator('.discoveries').innerText()).includes('Gothic Stair') && !(await p.locator('.discoveries').innerText()).includes('Alcove'));
 
   // The Gothic Stair: finish three public-domain books.
   await go(p, '#/room/gothic-stair');
