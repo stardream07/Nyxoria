@@ -2,6 +2,7 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { DrawingPad } from '../atelier/DrawingPad';
 import { dataUrlToBlob, putAsset, useAsset } from '../assets';
 import { artCommentKey, useCommunity, type Artwork } from '../community';
+import { isPlate, PLATE_CHANGES } from '../content/gallery';
 import { Composer, CommentTree, ReportButton, when } from '../components/CommunityPanel';
 import { Icon } from '../components/Icon';
 import { Engraving, Lantern, MarginNote } from '../components/Nyx';
@@ -41,10 +42,11 @@ function ArtImage({ art, className, big }: { art: Artwork; className?: string; b
   const url = useAsset(art.image);
   const veil = useVeil()(art);
   const [shown, setShown] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const covered = !!veil && !shown;
   return (
-    <div className={`art-frame${covered ? ' is-veiled' : ''}${className ? ` ${className}` : ''}`}>
-      {url ? <img src={url} alt={covered ? '' : art.alt} loading={big ? undefined : 'lazy'} decoding="async" aria-hidden={covered || undefined} /> : <div className="art-frame__missing">Picture not on this device</div>}
+    <div className={`art-frame${covered ? ' is-veiled' : ''}${loaded ? ' is-loaded' : ''}${className ? ` ${className}` : ''}`}>
+      {url ? <img src={url} alt={covered ? '' : art.alt} loading={big ? undefined : 'lazy'} decoding="async" aria-hidden={covered || undefined} onLoad={() => setLoaded(true)} /> : <div className="art-frame__missing">Picture not on this device</div>}
       {covered && (
         <div className="art-veil">
           <p>{veil}</p>
@@ -66,7 +68,9 @@ export function GalleryPage({ query }: { query: string }) {
   const fandom = params.get('fandom') ?? '';
   const sort = params.get('sort') === 'loved' ? 'loved' : 'new';
   const [q, setQ] = useState(params.get('q') ?? '');
+  const from = params.get('from') === 'readers' || params.get('from') === 'plates' ? params.get('from') : '';
   const fandoms = uniqueSorted(c.art.flatMap((a) => a.fandoms));
+  const artist = (a: Artwork) => (isPlate(a) ? a.credit.artist : c.displayName(a.ownerId));
   const set = (k: string, v: string) => {
     const p = new URLSearchParams(query);
     if (v) p.set(k, v);
@@ -75,8 +79,9 @@ export function GalleryPage({ query }: { query: string }) {
   };
   const needle = q.trim().toLowerCase();
   const list = c.art
+    .filter((a) => !from || (from === 'plates') === isPlate(a))
     .filter((a) => !fandom || a.fandoms.some((f) => sameTag(f, fandom)))
-    .filter((a) => !needle || [a.title, a.description, ...a.tags, ...a.characters, ...a.fandoms, c.displayName(a.ownerId)].some((s) => s.toLowerCase().includes(needle)))
+    .filter((a) => !needle || [a.title, a.description, ...a.tags, ...a.characters, ...a.fandoms, artist(a)].some((s) => s.toLowerCase().includes(needle)))
     .sort((a, b) => (sort === 'loved' ? c.artLikes(b.id) - c.artLikes(a.id) : 0) || b.at - a.at);
 
   return (
@@ -89,7 +94,7 @@ export function GalleryPage({ query }: { query: string }) {
         <div className="wing-head__text">
           <p className="eyebrow">A wing of Nyxoria</p>
           <h1>The Gallery</h1>
-          <p className="lede">Fan art hung by the people who made it. Every picture has a description for readers who can't see it.</p>
+          <p className="lede">Fan art hung by the people who made it, beside the original illustrations of the rare books. Every picture has a description for readers who can't see it.</p>
           <a className="btn btn--parchment" href={hrefs.galleryNew()}><Icon name="plus" size={16} /> Add your artwork</a>
         </div>
       </header>
@@ -106,6 +111,11 @@ export function GalleryPage({ query }: { query: string }) {
               {fandoms.map((f) => <option key={f} value={f}>{f}</option>)}
             </select>
           </label>
+          <div className="segmented" role="group" aria-label="Made by">
+            <button type="button" aria-pressed={!from} onClick={() => set('from', '')}>Everything</button>
+            <button type="button" aria-pressed={from === 'readers'} onClick={() => set('from', 'readers')}>Readers’ art</button>
+            <button type="button" aria-pressed={from === 'plates'} onClick={() => set('from', 'plates')}>Old plates</button>
+          </div>
           <div className="segmented" role="group" aria-label="Order">
             <button type="button" aria-pressed={sort === 'new'} onClick={() => set('sort', '')}>Newest</button>
             <button type="button" aria-pressed={sort === 'loved'} onClick={() => set('sort', 'loved')}>Most loved</button>
@@ -122,11 +132,11 @@ export function GalleryPage({ query }: { query: string }) {
           <ul className="masonry">
             {list.map((a) => (
               <li key={a.id} className="masonry__item">
-                <a className="art-card" href={hrefs.art(a.id)} aria-label={`${a.title} by ${c.displayName(a.ownerId)}`}>
+                <a className={`art-card${isPlate(a) ? ' art-card--plate' : ''}`} href={hrefs.art(a.id)} aria-label={`${a.title} by ${artist(a)}`}>
                   <ArtImage art={a} />
                   <span className="art-card__caption">
                     <span className="art-card__title">{a.title}</span>
-                    <span className="art-card__by">{c.displayName(a.ownerId)}{a.fandoms[0] ? ` · ${a.fandoms[0]}` : ''}</span>
+                    <span className="art-card__by">{artist(a)}{isPlate(a) ? `, ${a.credit.year}` : a.fandoms[0] ? ` · ${a.fandoms[0]}` : ''}</span>
                     <span className="art-card__likes" aria-label={`${c.artLikes(a.id)} loves`}><Icon name="heart" size={14} /> {c.artLikes(a.id)}</span>
                   </span>
                 </a>
@@ -156,12 +166,15 @@ export function ArtPage({ id }: { id: string }) {
     );
   }
   const mine = a.ownerId === c.meId;
+  const plate = isPlate(a) ? a : null;
   const loved = !!c.library.artLikes[a.id];
   const key = artCommentKey(a.id);
   const comments = c.comments.filter((x) => x.storyId === key);
   const inspired = a.storyId ? getStory(a.storyId) : undefined;
+  // Plates have no keeper on this archive, so nobody moderates their comments but the commenters themselves.
+  const owner = plate ? undefined : a.ownerId;
   const post = (text: string, parentId?: string) =>
-    c.addComment({ storyId: key, chapterId: 'art', target: { kind: 'art', artId: a.id }, parentId, text, ownerId: a.ownerId, storyTitle: a.title, link: hrefs.art(a.id) });
+    c.addComment({ storyId: key, chapterId: 'art', target: { kind: 'art', artId: a.id }, parentId, text, ownerId: owner, storyTitle: a.title, link: hrefs.art(a.id) });
   return (
     <main id="main" className="page art-page">
       <a href={hrefs.gallery()}>← The Gallery</a>
@@ -169,7 +182,11 @@ export function ArtPage({ id }: { id: string }) {
         <ArtImage art={a} big className="art-page__frame" />
         <section className="art-page__info" aria-labelledby="art-title">
           <h1 id="art-title">{a.title}</h1>
-          <p className="art-page__by">by <UserChip id={a.ownerId} /> · <time dateTime={new Date(a.at).toISOString()}>{when(a.at)}</time></p>
+          {plate ? (
+            <p className="art-page__by">by {plate.credit.artist}, {plate.credit.year} <span className="pill">Public-domain plate</span></p>
+          ) : (
+            <p className="art-page__by">by <UserChip id={a.ownerId} /> · <time dateTime={new Date(a.at).toISOString()}>{when(a.at)}</time></p>
+          )}
           <p className="art-page__rating"><RatingBadge rating={a.rating} /> {RATINGS.find((r) => r.key === a.rating)?.label}</p>
           {a.warnings.length > 0 && <ul className="tags tags--warn">{a.warnings.map((w) => <li key={w}>⚠ {w}</li>)}</ul>}
           {a.description && <p className="art-page__desc">{a.description}</p>}
@@ -184,7 +201,21 @@ export function ArtPage({ id }: { id: string }) {
               {a.tags.map((v) => <span key={`t:${v}`} className="tag-btn">{v}</span>)}
             </p>
           )}
-          {inspired && <p>Inspired by <a href={hrefs.landing(inspired.id)}>{inspired.title}</a></p>}
+          {inspired && <p>{plate ? 'Illustrates' : 'Inspired by'} <a href={hrefs.landing(inspired.id)}>{inspired.title}</a></p>}
+          {plate && (
+            <dl className="art-credit">
+              <dt>First published in</dt>
+              <dd>{plate.credit.origin}</dd>
+              <dt>Scan</dt>
+              <dd>{plate.credit.holder}</dd>
+              <dt>Licence</dt>
+              <dd>
+                {plate.credit.license}, read from its <a href={plate.credit.page} target="_blank" rel="noreferrer">Wikimedia Commons page</a>
+              </dd>
+              <dt>Changed here</dt>
+              <dd>{plate.credit.changes ?? PLATE_CHANGES}</dd>
+            </dl>
+          )}
           <div className="row">
             <button type="button" className={`btn btn--small${loved ? '' : ' btn--ghost'}`} aria-pressed={loved} onClick={() => c.toggleArtLike(a.id)} disabled={mine} title={mine ? "You can't love your own piece" : undefined}>
               <Icon name="heart" size={15} /> {loved ? 'Loved' : 'Love this'} <span className="hint">({c.artLikes(a.id)})</span>
@@ -213,7 +244,7 @@ export function ArtPage({ id }: { id: string }) {
       </div>
       <section className="art-page__comments" aria-labelledby="art-comments">
         <h2 id="art-comments">Comments ({comments.filter((x) => !x.deleted).length})</h2>
-        <CommentTree comments={comments} ownerId={a.ownerId} scopeId={key} onReply={(pid, t) => post(t, pid)} />
+        <CommentTree comments={comments} ownerId={owner} scopeId={key} onReply={(pid, t) => post(t, pid)} />
         <Composer onPost={(t) => post(t)} label="Comment on this piece" />
       </section>
     </main>

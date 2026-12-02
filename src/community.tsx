@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { bundledAuthors } from './content';
+import { ARCHIVE_PLATES } from './content/gallery';
 import { seedSocial } from './content/seed';
 import { uid, type TextRange } from './design';
 import { readJSON, usePersisted } from './storage';
@@ -433,6 +434,8 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
   const unreadIn = (c: Conversation) => c.messages.filter((m) => m.from !== meId && m.at > (c.lastRead[meId] ?? 0)).length;
   const myNotifications = db.notifications.filter((n) => n.userId === meId);
   const allLibs = Object.values(db.library);
+  // A plate reported and removed by the archive's review stays hidden for everyone on this device.
+  const removedPlates = new Set(db.reports.filter((r) => r.kind === 'art' && r.status === 'removed' && r.targetId.startsWith('pd-')).map((r) => r.targetId));
 
   const value: SocialState = {
     db,
@@ -655,8 +658,10 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
       return true;
     },
 
-    art: db.art.filter((a) => !a.hidden && !blocked(db, meId, a.ownerId)).sort((a, b) => b.at - a.at),
-    getArt: (id) => db.art.find((a) => a.id === id && (!a.hidden || a.ownerId === meId) && !blocked(db, meId, a.ownerId)),
+    // Public-domain plates are merged in at read time; they are never stored in a profile.
+    art: [...db.art.filter((a) => !a.hidden && !blocked(db, meId, a.ownerId)), ...ARCHIVE_PLATES.filter((a) => !removedPlates.has(a.id))].sort((a, b) => b.at - a.at),
+    getArt: (id) =>
+      db.art.find((a) => a.id === id && (!a.hidden || a.ownerId === meId) && !blocked(db, meId, a.ownerId)) ?? (removedPlates.has(id) ? undefined : ARCHIVE_PLATES.find((a) => a.id === id)),
     addArt: (a) => {
       const id = uid('art');
       mutate((d) => {
@@ -682,7 +687,7 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
       }),
     toggleArtLike: (id) =>
       mutate((d) => {
-        const a = d.art.find((x) => x.id === id);
+        const a = d.art.find((x) => x.id === id) ?? ARCHIVE_PLATES.find((x) => x.id === id);
         const l = d.library[d.current];
         if (!a) return;
         if (l.artLikes[id]) delete l.artLikes[id];

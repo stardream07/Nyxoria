@@ -1,4 +1,5 @@
 import { FONT_CREDITS, FONT_LICENSE, IMAGE_CREDITS } from '../content/credits';
+import { ARCHIVE_PLATES, PLATE_CHANGES } from '../content/gallery';
 import { MarginNote, PaperCard } from '../components/Nyx';
 import { hrefs } from '../router';
 import { useApp } from '../store';
@@ -39,6 +40,22 @@ export function CreditsPage() {
           ))}
         </ul>
         <p className="hint">The book covers, scene plates, icons, lanterns and paper textures are drawn in code for Nyxoria.</p>
+      </section>
+
+      <section aria-labelledby="credits-gallery">
+        <h2 id="credits-gallery">Plates in the Gallery</h2>
+        <p>
+          The original illustrations of the rare books hang in <a href={hrefs.gallery('from=plates')}>the Gallery</a>. Every artist died more than 70 years ago and every plate
+          was published before 1929. Each line says what we changed in the scan.
+        </p>
+        <ul className="credit-list">
+          {ARCHIVE_PLATES.map((p) => (
+            <li key={p.id} id={`credit-${p.id}`}>
+              <a href={hrefs.art(p.id)}><cite>{p.title}</cite></a>, {p.credit.artist}, {p.credit.year} <span className="hint">· {p.credit.origin}. Scan: {p.credit.holder}. Changed here: {p.credit.changes ?? PLATE_CHANGES} </span>
+              <strong>{p.credit.license}</strong> · <a href={p.credit.page} target="_blank" rel="noreferrer">source file</a>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="credits-fonts">
