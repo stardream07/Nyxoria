@@ -131,6 +131,7 @@ try {
   await p.getByLabel('Title (required)').fill('Second Star');
   await p.getByRole('button', { name: 'Next →' }).click();
   await p.locator('.chapter-edit__body').fill('Wendy left the window open.\n\nThe night came in.');
+  await p.getByRole('button', { name: 'Next →' }).click();
   await p.getByRole('button', { name: 'Save to the archive' }).click();
   await p.waitForSelector('.room .cv-title');
   ok('story published', (await p.locator('.room .cv-title').innerText()) === 'Second Star');
