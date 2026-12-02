@@ -24,6 +24,8 @@ import {
 import { anchorTextOf, resolveAnchor } from '../narrative';
 import { EFFECTS, PRESETS, PRESET_LABELS } from '../themes';
 import type { EffectKey, PresetKey, Story } from '../types';
+import { defaultCustomFx } from '../customFx';
+import { EffectMaker } from './EffectMaker';
 import { Field, ImagePicker, SourceBadge } from './shared';
 
 const TRIGGERS: Record<LayerTrigger, string> = {
@@ -296,10 +298,49 @@ export function LayersTool({
                 ))}
               </div>
               <Field label="Particles">
-                <select aria-label="Mood effect" value={e.mood?.effect ?? 'none'} onChange={(ev) => set({ mood: { ...e.mood, effect: ev.target.value as EffectKey } })}>
+                <select
+                  aria-label="Mood effect"
+                  value={e.mood?.effect ?? 'none'}
+                  onChange={(ev) => {
+                    const effect = ev.target.value as EffectKey;
+                    set({ mood: { ...e.mood, effect, ...(effect === 'custom' ? { customFx: e.mood?.customFx ?? defaultCustomFx(), effectIntensity: 1 } : {}) } });
+                  }}
+                >
                   {(Object.keys(EFFECTS) as EffectKey[]).map((k) => <option key={k} value={k}>{EFFECTS[k]}</option>)}
                 </select>
               </Field>
+              {e.mood?.effect === 'custom' && (
+                <EffectMaker
+                  storyKey={story.id}
+                  value={e.mood.customFx}
+                  backdrop={e.mood.bg ?? '#14111a'}
+                  onChange={(fx) => set({ mood: { ...e.mood, customFx: fx, effectColor: fx.colors[0], effectIntensity: 1 } })}
+                />
+              )}
+              <Field label="Lasts">
+                <select
+                  aria-label="Mood lasts"
+                  value={e.endAnchorText !== undefined || e.endAnchor !== undefined ? 'until' : 'scene'}
+                  onChange={(ev) =>
+                    ev.target.value === 'scene'
+                      ? set({ endAnchor: undefined, endAnchorText: undefined })
+                      : set({ endAnchor: e.anchor, endAnchorText: anchorTextOf(paragraphs[e.anchor] ?? '') })
+                  }
+                >
+                  <option value="scene">To the end of the scene</option>
+                  <option value="until">Until a paragraph I choose</option>
+                </select>
+              </Field>
+              {(e.endAnchorText !== undefined || e.endAnchor !== undefined) && (
+                <>
+                  <p className="hint" role="status">
+                    Runs from paragraph {e.anchor + 1} to paragraph {Math.max(e.anchor, e.endAnchor ?? e.anchor) + 1}, then the earlier look returns.
+                  </p>
+                  <button type="button" className={`btn btn--ghost btn--small${endPick ? ' is-on' : ''}`} aria-pressed={endPick} onClick={() => setEndPick(!endPick)}>
+                    {endPick ? 'Now click the last paragraph' : 'Choose the last paragraph'}
+                  </button>
+                </>
+              )}
               <Field label={`Desaturate ${Math.round((e.mood?.desaturate ?? 0) * 100)}%`}>
                 <input type="range" aria-label="Mood desaturation" min={0} max={1} step={0.05} value={e.mood?.desaturate ?? 0} onChange={(ev) => set({ mood: { ...e.mood, desaturate: Number(ev.target.value) } })} />
               </Field>

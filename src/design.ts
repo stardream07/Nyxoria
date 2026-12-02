@@ -1,3 +1,4 @@
+import { normalizeCustomFx, normalizeSavedEffects, type SavedEffect } from './customFx';
 import type { FontKey, ThemeSettings } from './types';
 
 /**
@@ -156,6 +157,8 @@ export interface StoryDesign {
   motif: MotifKey;
   ambience: { sound: AmbienceKey; volume: number };
   layers: NarrativeLayer[];
+  /** Effects the writer made and saved by name for this story. */
+  effects: SavedEffect[];
 }
 
 export const MOTIFS: Record<MotifKey, string> = {
@@ -223,6 +226,7 @@ export const defaultDesign = (): StoryDesign => ({
   motif: 'none',
   ambience: { sound: 'none', volume: 0.35 },
   layers: [],
+  effects: [],
 });
 
 const rec = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
@@ -240,6 +244,11 @@ export function normalizeDesign(v: unknown): StoryDesign {
     motion: { ...d.motion, ...rec(o.motion) },
     motif: (o.motif as MotifKey) ?? d.motif,
     ambience: { ...d.ambience, ...rec(o.ambience) },
-    layers: Array.isArray(o.layers) ? (o.layers as NarrativeLayer[]).filter((l) => l && l.id && l.chapterId) : [],
+    layers: Array.isArray(o.layers)
+      ? (o.layers as NarrativeLayer[])
+          .filter((l) => l && l.id && l.chapterId)
+          .map((l) => (l.mood?.customFx !== undefined ? { ...l, mood: { ...l.mood, customFx: normalizeCustomFx(l.mood.customFx) } } : l))
+      : [],
+    effects: normalizeSavedEffects(o.effects),
   };
 }

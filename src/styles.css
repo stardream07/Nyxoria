@@ -1604,3 +1604,22 @@ html[data-theme="daylight"] .wing-head__art .engraving { opacity: 0.3; }
 @media (max-width: 44rem) {
   .lantern-door { left: auto; right: 0.6rem; top: -0.2rem; }
 }
+
+/* =================== Effect maker =================== */
+.fx-maker { display: grid; gap: 0.7rem; padding: 0.8rem; border: 1px dashed var(--line); border-radius: 6px; background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.fx-maker__preview { position: relative; height: 10rem; border-radius: 4px; overflow: hidden; border: 1px solid var(--line); }
+.fx-maker__preview .fx { opacity: 1; }
+.fx-maker__still { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 1rem; text-align: center; font: 0.82rem var(--sans); color: #f1ead9; background: rgb(0 0 0 / 35%); }
+.fx-maker__starters { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.fx-chip { font: 0.78rem var(--sans); padding: 0.25rem 0.75rem; border: 1px solid var(--chip-border); border-radius: 999px; background: var(--chip-bg); color: var(--text); cursor: pointer; }
+.fx-chip:hover { border-color: var(--accent); }
+.fx-maker__sprite-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.fx-maker__sprite { width: 3rem; height: 3rem; object-fit: contain; border: 1px solid var(--line); border-radius: 4px; background: repeating-conic-gradient(#0000 0 25%, rgb(128 128 128 / 18%) 0 50%) 0 0 / 12px 12px; }
+.fx-maker__ranges { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: 0.2rem 0.9rem; }
+.fx-maker__ranges input[type="range"] { width: 100%; }
+.fx-maker__color { display: grid; gap: 0.15rem; justify-items: start; }
+.fx-saved { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.fx-saved li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.fx-saved__name { font-weight: 600; }
+.fx-maker__namerow { display: flex; flex-wrap: wrap; align-items: end; gap: 0.6rem; }
+.fx-maker__namerow label { flex: 1 1 10rem; }

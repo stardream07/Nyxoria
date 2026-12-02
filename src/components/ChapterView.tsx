@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { useAsset } from '../assets';
+import { fxHash } from '../customFx';
 import type { AmbienceKey, NarrativeLayer, StoryDesign, TextRange } from '../design';
 import { buildSegments, paragraphIds, placeLayers, splitMarks, type Mark, type PlacedLayer, type Segment } from '../narrative';
 import type { Block } from '../text';
@@ -18,7 +19,7 @@ export function Divider({ theme }: { theme: ThemeSettings }) {
 
 const bgKey = (t: ThemeSettings) =>
   t.background === 'image' && t.bgImage ? `img|${t.bgDim}|${t.bg}|${t.bgImage}` : t.background === 'gradient' ? `grad|${t.bg}|${t.gradientTo}` : `solid|${t.bg}`;
-const fxKey = (t: ThemeSettings) => `${t.effect}|${t.effectColor}|${t.effectIntensity}`;
+const fxKey = (t: ThemeSettings) => `${t.effect}|${t.effectColor}|${t.effectIntensity}${t.effect === 'custom' ? `|${fxHash(t.customFx)}` : ''}`;
 
 function Layer({ t, active }: { t: ThemeSettings; active: boolean }) {
   const img = useAsset(t.background === 'image' && t.bgImage && !isPlate(t.bgImage) ? t.bgImage : undefined);
@@ -461,7 +462,7 @@ export function ChapterView(props: Props) {
             <Illustration src={p.image} alt="" />
           </div>
         ))}
-        {showFx && [...fx].map(([k, t]) => <EffectCanvas key={k} effect={t.effect} color={t.effectColor} intensity={t.effectIntensity} active={k === fxKey(cur)} />)}
+        {showFx && [...fx].map(([k, t]) => <EffectCanvas key={k} effect={t.effect} color={t.effectColor} intensity={t.effectIntensity} custom={t.customFx} active={k === fxKey(cur)} />)}
         {immersive && [...lights].map(([k, l]) => <div key={k} className={`cv-light cv-light--${l.kind}${k === lightKey ? ' is-active' : ''}`} style={{ '--li': l.intensity } as CSSProperties} />)}
         {immersive && [...overlays].map(([k, o]) => <div key={k} className={`cv-ov cv-ov--${o.kind}${k === overlayKey ? ' is-active' : ''}`} style={{ '--oi': o.intensity, '--oc': o.color ?? '#000000' } as CSSProperties} />)}
         {immersive && <div className="cv-vignette" />}

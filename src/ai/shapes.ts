@@ -37,7 +37,8 @@ export interface CoverConcept {
 export const ALLOWED = {
   fonts: Object.keys(FONTS),
   dividers: [...Object.keys(DIVIDERS), 'custom'],
-  effects: Object.keys(EFFECTS),
+  // Writer-made effects are never proposed by the AI; it picks only from the built-in ones.
+  effects: Object.keys(EFFECTS).filter((k) => k !== 'custom'),
   motifs: Object.keys(MOTIFS),
   ambiences: Object.keys(AMBIENCES),
 };

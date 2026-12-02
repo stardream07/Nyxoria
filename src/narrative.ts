@@ -104,7 +104,9 @@ export function placeLayers(blocks: Block[], layers: NarrativeLayer[]): PlacedLa
       if (!r) continue;
       range = r;
     }
-    const endPara = l.kind === 'flashback' ? Math.max(para, l.endAnchorText ? resolveAnchor(paras, { anchor: l.endAnchor ?? para, anchorText: l.endAnchorText }) : (l.endAnchor ?? para)) : undefined;
+    // Flashbacks always have an end; a mood shift may have one ("until paragraph …"), otherwise it lasts to the end of its scene.
+    const ends = l.kind === 'flashback' || (l.kind === 'mood' && (l.endAnchorText !== undefined || l.endAnchor !== undefined));
+    const endPara = ends ? Math.max(para, l.endAnchorText ? resolveAnchor(paras, { anchor: l.endAnchor ?? para, anchorText: l.endAnchorText }) : (l.endAnchor ?? para)) : undefined;
     out.push({ ...l, range, para, block: pb[para], endPara });
   }
   return out;
@@ -193,10 +195,16 @@ export function buildSegments(
       if (l.kind === 'overlay' && l.overlay) s.overlay = { kind: l.overlay, intensity: l.intensity ?? 0.5, color: l.color };
       if (l.kind === 'parallax' && l.image) s.parallax = { image: l.image, intensity: l.intensity ?? 0.5 };
     };
+    // A mood with an end restores the earlier look after its last paragraph.
+    const endBlock = l.kind === 'mood' && l.endPara !== undefined ? pb[l.endPara] : undefined;
+    if (endBlock !== undefined) {
+      const after = blocks.findIndex((b, i) => i > endBlock && b.kind === 'p');
+      if (after >= 0 && !segs.some((s) => s.start === after)) segs.push({ ...at(after)!, start: after, key: `${at(after)!.key}-after-${l.id}` });
+    }
     const s = ensure(start, prev, l.id);
     apply(s);
-    // Atmosphere carries forward within its scene; later segments in the scene inherit it.
-    for (const x of segs) if (x.start > start && blocks[x.start]?.scene === scene) apply(x);
+    // Atmosphere carries forward within its scene (or up to its end); later segments in that span inherit it.
+    for (const x of segs) if (x.start > start && blocks[x.start]?.scene === scene && (endBlock === undefined || x.start <= endBlock)) apply(x);
   }
   return segs.sort((a, b) => a.start - b.start).map((s) => ({ ...s, sound: s.sound ?? baseSound }));
 }

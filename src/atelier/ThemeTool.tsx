@@ -1,5 +1,7 @@
 import type { AiStatus } from '../ai/director';
+import { defaultCustomFx } from '../customFx';
 import { baseAppearance, sceneKey, useApp } from '../store';
+import { EffectMaker } from './EffectMaker';
 import { DIVIDERS, EFFECTS, FONTS, PRESETS, PRESET_LABELS, pickScene, themeContrast } from '../themes';
 import type { BackgroundKey, DividerKey, EffectKey, FontKey, PresetKey, StoryAppearance, ThemeSettings } from '../types';
 import { Field, ImagePicker } from './shared';
@@ -139,17 +141,32 @@ export function ThemeTool({ storyKey, scope, status }: { storyKey: string; scope
       <fieldset>
         <legend>Atmosphere</legend>
         <Field label="Animated effect" overridden={isOver('effect')} onReset={() => reset('effect')}>
-          <select aria-label="Animated effect" value={editing.effect} onChange={(e) => update({ effect: e.target.value as EffectKey })}>
+          <select
+            aria-label="Animated effect"
+            value={editing.effect}
+            onChange={(e) => {
+              const effect = e.target.value as EffectKey;
+              update(effect === 'custom' ? { effect, customFx: editing.customFx ?? defaultCustomFx() } : { effect });
+            }}
+          >
             {(Object.keys(EFFECTS) as EffectKey[]).map((k) => <option key={k} value={k}>{EFFECTS[k]}</option>)}
           </select>
         </Field>
-        {editing.effect !== 'none' && (
+        {editing.effect !== 'none' && editing.effect !== 'custom' && (
           <>
             <Field label={`Amount ${Math.round(editing.effectIntensity * 100)}%`} overridden={isOver('effectIntensity')} onReset={() => reset('effectIntensity')}>
               <input type="range" aria-label="Effect amount" min={0.2} max={1} step={0.1} value={editing.effectIntensity} onChange={(e) => update({ effectIntensity: Number(e.target.value) })} />
             </Field>
             {color('effectColor', 'Effect color')}
           </>
+        )}
+        {editing.effect === 'custom' && (
+          <EffectMaker
+            storyKey={storyKey}
+            value={editing.customFx}
+            backdrop={editing.bg}
+            onChange={(fx) => update({ customFx: fx, effectColor: fx.colors[0], effectIntensity: 1 })}
+          />
         )}
       </fieldset>
 

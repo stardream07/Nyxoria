@@ -112,7 +112,36 @@ export type EffectKey =
   | 'fireflies'
   | 'motes'
   | 'fog'
-  | 'ash';
+  | 'ash'
+  /** Built by the writer in the Effect maker; its settings live in `customFx`. */
+  | 'custom';
+
+export type FxShape = 'dot' | 'petal' | 'leaf' | 'feather' | 'star' | 'streak' | 'moth' | 'flake' | 'image';
+export type FxMotion = 'fall' | 'drift' | 'rise' | 'swirl' | 'float' | 'twinkle';
+
+/** A particle effect made by the writer: shape, motion and look. */
+export interface CustomEffect {
+  shape: FxShape;
+  motion: FxMotion;
+  /** 0.2 to 3 */
+  speed: number;
+  /** Particle size in CSS pixels, 2 to 40. */
+  size: number;
+  /** 0.1 to 1: how many particles (capped at 400 on screen). */
+  density: number;
+  /** One to three hex colours; each particle takes one. */
+  colors: string[];
+  /** 0 to 1 soft halo. */
+  glow: number;
+  /** 0 to 1 rotation speed. */
+  spin: number;
+  /** -1 (left) to 1 (right). */
+  wind: number;
+  /** Sprite for the `image` shape: an uploaded or drawn asset reference. */
+  image?: string | null;
+  /** Colour the sprite with the effect colours instead of drawing it as is. */
+  tint: boolean;
+}
 
 /** Presentation values a preset controls. Uploaded images are never touched by presets. */
 export interface PresetValues {
@@ -143,6 +172,8 @@ export interface ThemeSettings extends PresetValues {
   artwork?: string | null;
   /** Paragraphs fade in as they scroll into view. */
   reveal: boolean;
+  /** Settings for `effect: 'custom'`. */
+  customFx?: CustomEffect;
 }
 
 /**

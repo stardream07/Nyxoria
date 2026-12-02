@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { normalizeCustomFx } from './customFx';
 import type {
   CleanTone,
   DividerKey,
@@ -48,6 +49,7 @@ export const EFFECTS: Record<EffectKey, string> = {
   motes: 'Dust in the light',
   fog: 'Rolling fog',
   ash: 'Falling ash and dust',
+  custom: 'My own effect',
 };
 
 export const PRESET_LABELS: Record<PresetKey, string> = {
@@ -139,10 +141,12 @@ export const PRESETS: Record<PresetKey, PresetValues> = {
 export const defaultTheme = (): ThemeSettings => ({ preset: 'plain', ...PRESETS.plain, reveal: false });
 
 /** Merge stored data over defaults so older saved settings keep working. */
-export const normalizeTheme = (t: Partial<ThemeSettings> | undefined): ThemeSettings => ({
-  ...defaultTheme(),
-  ...(t ?? {}),
-});
+export const normalizeTheme = (t: Partial<ThemeSettings> | undefined): ThemeSettings => {
+  const out: ThemeSettings = { ...defaultTheme(), ...(t ?? {}) };
+  if (out.customFx !== undefined || out.effect === 'custom') out.customFx = normalizeCustomFx(out.customFx);
+  if (!(out.effect in EFFECTS)) out.effect = 'none';
+  return out;
+};
 
 /** If a partial names a known preset, fill in that preset's values under the explicit ones. */
 export function expandPreset(t: Partial<ThemeSettings>): Partial<ThemeSettings> {
@@ -168,11 +172,13 @@ export const SCENE_FIELDS = [
   'effectColor',
   'effectIntensity',
   'desaturate',
+  'customFx',
 ] as const satisfies readonly (keyof ThemeSettings)[];
 
 export function pickScene(t: Partial<ThemeSettings>): Partial<ThemeSettings> {
   const out: Record<string, unknown> = {};
   for (const k of SCENE_FIELDS) if (k in t) out[k] = t[k];
+  if (out.customFx !== undefined) out.customFx = normalizeCustomFx(out.customFx);
   return out as Partial<ThemeSettings>;
 }
 
