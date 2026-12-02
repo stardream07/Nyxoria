@@ -307,7 +307,7 @@ try {
   await go('#/stacks', '.volume');
   ok('mobile drawer button', await p.locator('.drawer-btn').isVisible());
   await p.locator('.drawer-btn').click();
-  ok('drawer has main links', (await p.locator('.drawer > nav a').count()) === 5 && (await p.locator('.drawer .user-menu__links a').count()) === 5);
+  ok('drawer has main links', (await p.locator('.drawer > nav a').count()) === (await p.locator('.site-nav a').count()) && (await p.locator('.drawer > nav a').count()) >= 6 && (await p.locator('.drawer .user-menu__links a').count()) === 5);
   R.push('DEBUG drawer=' + (await p.locator('.drawer').count()) + ' expanded=' + (await p.locator('.drawer-btn').getAttribute('aria-expanded')) + ' hash=' + (await p.evaluate(() => location.hash)) + ' links=' + JSON.stringify(await p.locator('.drawer .user-menu__links a').allInnerTexts()));
   R.push('DEBUG2 ' + await p.evaluate(async () => { const a = [...document.querySelectorAll('.drawer .user-menu__links a')].find((x) => x.textContent.includes('Inbox')); const r1 = a.getBoundingClientRect(); await new Promise((r) => setTimeout(r, 500)); return 'connected=' + a.isConnected + ' rect=' + JSON.stringify(r1) + ' vh=' + innerHeight + ' scroll=' + scrollY; }));
   await p.locator('.drawer').getByRole('menuitem', { name: /^Inbox/ }).click({ timeout: 5000 });
