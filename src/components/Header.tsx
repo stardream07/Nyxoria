@@ -10,6 +10,7 @@ const PRIMARY = [
   { label: 'Archive', href: hrefs.archive(), on: ['archive', 'wing'] },
   { label: 'Fandoms', href: hrefs.fandoms(), on: ['fandoms', 'fandom'] },
   { label: 'Gallery', href: hrefs.gallery(), on: ['gallery', 'art', 'artform'] },
+  { label: 'Babel Cabinet', href: hrefs.babel(), on: ['babel', 'lex', 'lexnew'] },
   { label: 'Write', href: hrefs.write(), on: ['write'] },
   { label: 'Atelier', href: hrefs.studio(), on: ['studio'] },
   { label: 'Community', href: hrefs.community(), on: ['community'] },

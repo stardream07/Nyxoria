@@ -36,6 +36,14 @@ export const ROOMS: Room[] = [
     art: 'staircase',
     note: 'do not count the steps',
   },
+  {
+    id: 'alcove',
+    name: "The Translators' Alcove",
+    line: 'For the people who carry words from one language to another',
+    riddle: 'In the Babel Cabinet, some words lean towards words in other languages. Follow one of those threads across.',
+    art: 'bodleian',
+    note: 'no word crosses alone',
+  },
 ];
 
 export const roomById = (id: string) => ROOMS.find((r) => r.id === id);

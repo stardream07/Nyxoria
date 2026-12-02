@@ -12,6 +12,7 @@ import { Threshold } from './pages/Threshold';
 import { WingPage } from './pages/Wings';
 import { DiscoveryWatcher, RoomPage, ShelfPage } from './pages/Rooms';
 import { ArtForm, ArtPage, GalleryPage } from './pages/Gallery';
+import { BabelPage, LexForm, LexPage } from './pages/Babel';
 import { AuthorPage, CommunityPage } from './pages/Community';
 import { FandomLibrary, FandomPage } from './pages/Fandoms';
 import { Reader, StoryHome } from './pages/Reader';
@@ -41,6 +42,9 @@ const SECTION: Record<string, string> = {
   gallery: 'hall',
   art: 'hall',
   artform: 'commons',
+  babel: 'hall',
+  lex: 'hall',
+  lexnew: 'commons',
   notfound: 'hall',
 };
 
@@ -160,6 +164,15 @@ function Shell() {
       break;
     case 'artform':
       page = <ArtForm key={`${route.id ?? 'new'}|${meId}`} id={route.id} />;
+      break;
+    case 'babel':
+      page = <BabelPage key={route.query} query={route.query} />;
+      break;
+    case 'lex':
+      page = <LexPage key={`${route.id}|${meId}`} id={route.id} />;
+      break;
+    case 'lexnew':
+      page = <LexForm key={`${route.query}|${meId}`} query={route.query} />;
       break;
     default:
       page = (

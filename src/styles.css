@@ -1728,3 +1728,68 @@ html[data-theme="daylight"] .wing-head__art .engraving { opacity: 0.3; }
 .art-credit { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 0.8rem; margin: 0.8rem 0; font: 0.84rem var(--sans); }
 .art-credit dt { color: var(--text-soft); }
 .art-credit dd { margin: 0; }
+
+/* The Babel Cabinet: catalogue cards in drawers, one shared summary, voices, connections */
+.lex-term:lang(zh) { font-family: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif; }
+.lex-term:lang(ko) { font-family: "AppleMyungjo", "Batang", "Noto Serif KR", serif; }
+.lex-term:lang(ja) { font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif; }
+.lex-cards { list-style: none; margin: 0; padding: 0; columns: 4 14rem; column-gap: 1.2rem; }
+.lex-cards > li { break-inside: avoid; margin: 0 0 1.3rem; }
+/* A library catalogue card: a ruled heading line and the punched hole for the drawer rod. */
+.lex-card { display: grid; gap: 0.3rem; text-decoration: none; padding: 1rem 1.1rem 1.7rem; transition: translate 0.25s ease; }
+.lex-card:hover, .lex-card:focus-visible { translate: 0 -3px; }
+.lex-card::after { content: ""; position: absolute; bottom: 0.5rem; left: 50%; width: 0.6rem; height: 0.6rem; margin-left: -0.3rem; border-radius: 50%; background: var(--bg); box-shadow: inset 0 1px 2px rgb(0 0 0 / 40%); }
+.lex-card__drawer, .lex__drawer { justify-self: start; font: 600 0.66rem var(--sans); letter-spacing: 0.14em; text-transform: uppercase; padding: 0.12rem 0.5rem; border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 2px; color: var(--text-soft); }
+.lex-card__term { font: 500 2.1rem/1.15 var(--display); padding: 0.3rem 0 0.35rem; border-bottom: 1px solid color-mix(in srgb, var(--wine) 60%, transparent); }
+.lex-card__roman { font: italic 1rem var(--serif); color: var(--text-soft); }
+.lex-card__gloss { font: 0.98rem/1.45 var(--serif); color: var(--paper-ink); }
+.lex-card__meta { font: 0.74rem var(--sans); color: var(--text-soft); margin-top: 0.2rem; }
+
+.lex__head { margin: 1.2rem 0 1.6rem; }
+.lex__drawer { display: inline-block; margin: 0; }
+.lex__term { font: 500 clamp(3rem, 8vw, 4.6rem)/1.05 var(--display); margin: 0.4rem 0 0.2rem; }
+.lex__roman { font: italic 1.3rem var(--serif); color: var(--text-soft); margin: 0 0 0.7rem; }
+.lex__layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); gap: 1.6rem; align-items: start; }
+.lex__main { display: grid; gap: 1.8rem; min-width: 0; }
+.lex-summary { max-width: 46rem; }
+.lex-summary h2, .lex-links h2 { margin-top: 0; }
+.lex-summary p { line-height: 1.65; }
+.lex-summary__gloss { font: 500 1.25rem/1.4 var(--display); }
+.lex-summary__by { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+.lex-history { margin: 1rem 0 0; padding: 0.9rem 0 0 1.3rem; display: grid; gap: 0.9rem; border-top: 1px solid var(--line); }
+.lex-history p { margin: 0 0 0.2rem; }
+.lex-history details summary { cursor: pointer; font: 0.84rem var(--sans); }
+.lex-history__text { padding: 0.4rem 0.9rem; border-left: 2px solid var(--line); margin: 0.4rem 0; }
+.lex-voices__list { list-style: none; padding: 0; margin: 1rem 0 1.4rem; display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+.lex-voice { display: grid; align-content: start; gap: 0.45rem; height: 100%; }
+.lex-voice__who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; margin: 0; }
+.lex-voice__from { font: italic 0.86rem var(--serif); color: var(--text-soft); }
+.lex-voice__text { margin: 0; line-height: 1.6; }
+.lex-voice__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; margin: 0.3rem 0 0; }
+.lex-voice--reported { list-style: none; }
+.lex-voices__add { max-width: 46rem; }
+.lex-voices__add h3 { margin-top: 0; }
+.lex-links { position: sticky; top: 5rem; }
+.lex-links__list { list-style: none; padding: 0; margin: 0.8rem 0 1rem; display: grid; gap: 0.9rem; }
+.lex-link { padding-bottom: 0.9rem; border-bottom: 1px dashed var(--line); }
+.lex-link__rel { font: 600 0.68rem var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 0 0 0.25rem; }
+.lex-link__to { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.55rem; text-decoration: none; }
+.lex-link__to .lex-term { font-size: 1.55rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.lex-link__roman { font: italic 0.95rem var(--serif); color: var(--text-soft); }
+.lex-link__lang { font: 0.72rem var(--sans); color: var(--text-soft); }
+.lex-link__note { margin: 0.3rem 0; font-size: 0.95rem; line-height: 1.5; }
+.lex-rel-options { display: grid; gap: 0.45rem; }
+.lex-form form { max-width: 46rem; }
+.alcove-list { padding-left: 1.2rem; display: grid; gap: 0.45rem; }
+.alcove-threads { list-style: none; padding: 0; display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); }
+.alcove-threads p { margin: 0 0 0.3rem; }
+.alcove-pair { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; }
+.alcove-pair__and { color: var(--text-soft); font-family: var(--display); }
+.alcove-word { white-space: nowrap; }
+.alcove-list .lex-term, .alcove-threads .lex-term { font-size: 1.2rem; }
+@media (max-width: 52rem) {
+  .lex__layout { grid-template-columns: 1fr; }
+  .lex-links { position: static; }
+  .lex-cards { columns: 2 9rem; column-gap: 0.8rem; }
+  .lex-card__term { font-size: 1.7rem; }
+}

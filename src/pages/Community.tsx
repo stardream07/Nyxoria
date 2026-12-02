@@ -41,6 +41,7 @@ const ACTIVITY_TEXT: Record<string, string> = {
   thread: 'started a discussion',
   reaction: 'reacted to',
   art: 'shared fan art',
+  lexicon: 'wrote in the Babel Cabinet about',
 };
 
 export function CommunityPage({ tab: raw, query }: { tab?: string; query: string }) {
@@ -167,6 +168,8 @@ export function CommunityPage({ tab: raw, query }: { tab?: string; query: string
                     <UserChip id={a.userId} /> {ACTIVITY_TEXT[a.kind] ?? a.kind}{' '}
                     {a.kind === 'art' && a.targetId ? (
                       c.getArt(a.targetId) ? <a href={hrefs.art(a.targetId)}>{a.text}</a> : <span className="muted">(removed)</span>
+                    ) : a.kind === 'lexicon' && a.targetId ? (
+                      c.getLex(a.targetId) ? <a href={hrefs.lex(a.targetId)}>{a.text}</a> : <span className="muted">(removed)</span>
                     ) : a.kind === 'follow' && a.targetId ? <UserChip id={a.targetId} /> : s ? <a href={hrefs.landing(s.id)}>{s.title}</a> : a.fandom ? <a href={hrefs.fandom(a.fandom)}>{a.fandom}</a> : null}
                     {a.text && a.kind !== 'reaction' && a.kind !== 'art' && <span className="muted"> “{a.text}”</span>}
                     <span className="hint"> · {when(a.at)}</span>

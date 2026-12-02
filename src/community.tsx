@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { bundledAuthors } from './content';
 import { ARCHIVE_PLATES } from './content/gallery';
+import { LEX_LIMITS, RELATION_KEYS, seedLexicon, type LexEntry, type LexLang, type LexLink, type LexRelation } from './content/lexicon';
 import { seedSocial } from './content/seed';
 import { uid, type TextRange } from './design';
 import { readJSON, usePersisted } from './storage';
@@ -61,7 +62,7 @@ export interface Conversation {
   messages: Message[];
   lastRead: Record<string, number>;
 }
-export type NotificationKind = 'chapter' | 'story' | 'reply' | 'para-reply' | 'comment' | 'follower' | 'announcement' | 'message' | 'story-update' | 'report' | 'art';
+export type NotificationKind = 'chapter' | 'story' | 'reply' | 'para-reply' | 'comment' | 'follower' | 'announcement' | 'message' | 'story-update' | 'report' | 'art' | 'lexicon';
 export interface Notification {
   id: string;
   userId: string;
@@ -98,7 +99,8 @@ export interface Comment {
   hidden?: boolean;
   deleted?: boolean;
 }
-export type ReportKind = 'comment' | 'message' | 'user' | 'post' | 'art';
+/** oice and lexicon are reports on the Babel Cabinet (a voice, or a whole entry). */
+export type ReportKind = 'comment' | 'message' | 'user' | 'post' | 'art' | 'voice' | 'lexicon';
 /** A piece of fan art. Pictures live in IndexedDB; `image` is the asset reference. */
 export interface Artwork {
   id: string;
@@ -193,7 +195,7 @@ export interface Library {
   /** Fan art this profile liked (art id → when). */
   artLikes: Record<string, number>;
 }
-export type ActivityKind = 'comment' | 'rec' | 'follow' | 'collection' | 'publish' | 'chapter' | 'announce' | 'thread' | 'reaction' | 'art';
+export type ActivityKind = 'comment' | 'rec' | 'follow' | 'collection' | 'publish' | 'chapter' | 'announce' | 'thread' | 'reaction' | 'art' | 'lexicon';
 export interface Activity {
   id: string;
   userId: string;
@@ -226,6 +228,9 @@ export interface DB {
   storySettings: Record<string, StorySettings>;
   /** Fan art shared in the Gallery. */
   art: Artwork[];
+  /** The Babel Cabinet: entries and the connections between them. */
+  lexicon: LexEntry[];
+  lexLinks: LexLink[];
 }
 
 export const ME_ID = 'me';
@@ -240,8 +245,11 @@ export const newUser = (id: string, name: string, extra: Partial<User> = {}): Us
 function initialDB(): DB {
   const db: DB = {
     v: 3, current: ME_ID, users: {}, follows: {}, blocks: {}, conversations: [], notifications: [], announcements: [], comments: [],
-    reports: [], threads: [], collections: [], library: {}, activity: [], storySettings: {}, art: [],
+    reports: [], threads: [], collections: [], library: {}, activity: [], storySettings: {}, art: [], lexicon: [], lexLinks: [],
   };
+  const lex = seedLexicon();
+  db.lexicon = lex.entries;
+  db.lexLinks = lex.links;
   db.users[ME_ID] = newUser(ME_ID, '', { accent: '#5f4b8b' });
   for (const a of bundledAuthors) {
     db.users[a.id] = newUser(a.id, a.name, { pronouns: a.pronouns ?? '', bio: a.bio ?? '', demo: true, joined: a.joined ? Date.parse(a.joined) : now() });
@@ -279,6 +287,10 @@ function initialDB(): DB {
   return db;
 }
 
+/** Same spelling in the same language counts as the same entry (case-insensitive, Unicode-normalised). */
+const sameTerm = (a: string, b: string) => a.trim().normalize('NFC').toLowerCase() === b.trim().normalize('NFC').toLowerCase();
+export const findLex = (db: Pick<DB, 'lexicon'>, term: string, language: LexLang) => db.lexicon.find((e) => !e.hidden && e.language === language && sameTerm(e.term, term));
+
 function normalize(db: DB): DB {
   for (const id of Object.keys(db.users)) {
     db.users[id] = { ...newUser(id, db.users[id].name), ...db.users[id] };
@@ -287,6 +299,13 @@ function normalize(db: DB): DB {
   }
   if (!db.users[db.current]) db.current = ME_ID;
   if (!Array.isArray(db.art)) db.art = [];
+  // The demo lexicon is seeded once (new and older databases alike); after that it is ordinary community data.
+  if (!Array.isArray(db.lexicon)) {
+    const seed = seedLexicon();
+    db.lexicon = seed.entries;
+    db.lexLinks = seed.links;
+  }
+  if (!Array.isArray(db.lexLinks)) db.lexLinks = [];
   return db;
 }
 
@@ -370,6 +389,27 @@ export interface SocialState {
   toggleArtLike: (id: string) => void;
   artLikes: (id: string) => number;
 
+  /** Babel Cabinet entries (hidden ones and voices from blocked profiles are left out). */
+  lexicon: LexEntry[];
+  /** Connections between visible entries. */
+  lexLinks: LexLink[];
+  getLex: (id: string) => LexEntry | undefined;
+  /** Adds an entry with its first shared summary (and optionally the writer's own voice). Returns its id, or null if invalid. */
+  addLex: (e: { term: string; romanization: string; language: LexLang; scenes: string[]; gloss: string; summary: string; voice?: { text: string; from: string } }) => string | null;
+  /** Anyone may revise the shared summary; every revision is kept. */
+  reviseLex: (id: string, r: { gloss: string; summary: string; note: string }) => void;
+  /** Brings back an earlier revision as a new revision, so nothing in the history is lost. */
+  restoreLex: (id: string, revisionId: string) => void;
+  addVoice: (id: string, v: { text: string; from: string }) => void;
+  /** Only a voice's writer may change or remove it. */
+  updateVoice: (id: string, voiceId: string, v: { text: string; from: string }) => void;
+  deleteVoice: (id: string, voiceId: string) => void;
+  toggleHelpful: (id: string, voiceId: string) => void;
+  /** Connects two entries. The note is required. Returns the link id, or null if invalid or already there. */
+  addLexLink: (l: { from: string; to: string; relation: LexRelation; note: string }) => string | null;
+  /** Only the person who made a connection may remove it. */
+  removeLexLink: (id: string) => void;
+
   collections: Collection[];
   saveCollection: (c: Omit<Collection, 'ownerId'> & { ownerId?: string }) => void;
   deleteCollection: (id: string) => void;
@@ -436,6 +476,13 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
   const allLibs = Object.values(db.library);
   // A plate reported and removed by the archive's review stays hidden for everyone on this device.
   const removedPlates = new Set(db.reports.filter((r) => r.kind === 'art' && r.status === 'removed' && r.targetId.startsWith('pd-')).map((r) => r.targetId));
+  const lexicon = db.lexicon.filter((e) => !e.hidden).map((e) => ({ ...e, voices: e.voices.filter((v) => !blocked(db, meId, v.authorId)) }));
+  const lexIds = new Set(lexicon.map((e) => e.id));
+  const lexHref = (id: string) => `#/babel/${encodeURIComponent(id)}`;
+  /** Tells everyone who has written the shared summary (and the entry's starter) about a change to it. */
+  const tellContributors = (d: DB, e: LexEntry, text: string) => {
+    for (const u of new Set([e.createdBy, ...e.revisions.map((r) => r.authorId)])) push(d, u, { kind: 'lexicon', actorId: d.current, text, href: lexHref(e.id) });
+  };
 
   const value: SocialState = {
     db,
@@ -697,6 +744,104 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
         }
       }),
     artLikes: (id) => allLibs.filter((l) => l.artLikes?.[id]).length,
+
+    lexicon: lexicon,
+    lexLinks: db.lexLinks.filter((l) => lexIds.has(l.from) && lexIds.has(l.to) && !blocked(db, meId, l.authorId)),
+    getLex: (id) => lexicon.find((e) => e.id === id),
+    addLex: (e) => {
+      const term = e.term.trim().slice(0, LEX_LIMITS.term);
+      const gloss = e.gloss.trim().slice(0, LEX_LIMITS.gloss);
+      const summary = e.summary.trim().slice(0, LEX_LIMITS.summary);
+      if (!term || !gloss || summary.length < LEX_LIMITS.summaryMin) return null;
+      if (findLex(db, term, e.language)) return null;
+      const id = uid('lx');
+      mutate((d) => {
+        const at = now();
+        const voice = e.voice?.text.trim().slice(0, LEX_LIMITS.voice);
+        d.lexicon.push({
+          id,
+          term,
+          romanization: e.romanization.trim().slice(0, LEX_LIMITS.romanization),
+          language: e.language,
+          scenes: [...new Set(e.scenes.map((s) => s.trim()).filter(Boolean))].slice(0, 8),
+          createdBy: d.current,
+          at,
+          revisions: [{ id: uid('lxr'), authorId: d.current, at, gloss, summary, note: 'First version.' }],
+          voices: voice ? [{ id: uid('lxv'), authorId: d.current, at, from: (e.voice?.from ?? '').trim().slice(0, LEX_LIMITS.from), text: voice, helpful: [] }] : [],
+        });
+        log(d, { kind: 'lexicon', targetId: id, text: term });
+      });
+      return id;
+    },
+    reviseLex: (id, r) =>
+      mutate((d) => {
+        const e = d.lexicon.find((x) => x.id === id && !x.hidden);
+        const gloss = r.gloss.trim().slice(0, LEX_LIMITS.gloss);
+        const summary = r.summary.trim().slice(0, LEX_LIMITS.summary);
+        const note = r.note.trim().slice(0, LEX_LIMITS.note);
+        if (!e || !gloss || summary.length < LEX_LIMITS.summaryMin || !note) return;
+        const cur = e.revisions[e.revisions.length - 1];
+        if (cur.gloss === gloss && cur.summary === summary) return;
+        e.revisions.push({ id: uid('lxr'), authorId: d.current, at: now(), gloss, summary, note });
+        tellContributors(d, e, `${userName(d, d.current)} revised the shared summary of “${e.term}”: ${note.slice(0, 80)}`);
+        log(d, { kind: 'lexicon', targetId: id, text: e.term });
+      }),
+    restoreLex: (id, revisionId) =>
+      mutate((d) => {
+        const e = d.lexicon.find((x) => x.id === id && !x.hidden);
+        const i = e ? e.revisions.findIndex((r) => r.id === revisionId) : -1;
+        if (!e || i < 0 || i === e.revisions.length - 1) return;
+        const old = e.revisions[i];
+        e.revisions.push({ id: uid('lxr'), authorId: d.current, at: now(), gloss: old.gloss, summary: old.summary, note: `Restored revision ${i + 1}.`, restoredFrom: old.id });
+        tellContributors(d, e, `${userName(d, d.current)} restored an earlier summary of “${e.term}”.`);
+      }),
+    addVoice: (id, v) =>
+      mutate((d) => {
+        const e = d.lexicon.find((x) => x.id === id && !x.hidden);
+        const text = v.text.trim().slice(0, LEX_LIMITS.voice);
+        if (!e || !text) return;
+        e.voices.push({ id: uid('lxv'), authorId: d.current, at: now(), from: v.from.trim().slice(0, LEX_LIMITS.from), text, helpful: [] });
+        push(d, e.createdBy, { kind: 'lexicon', actorId: d.current, text: `${userName(d, d.current)} added a voice to “${e.term}”: ${text.slice(0, 80)}`, href: lexHref(id) });
+        log(d, { kind: 'lexicon', targetId: id, text: e.term });
+      }),
+    updateVoice: (id, voiceId, v) =>
+      mutate((d) => {
+        const voice = d.lexicon.find((x) => x.id === id)?.voices.find((x) => x.id === voiceId);
+        const text = v.text.trim().slice(0, LEX_LIMITS.voice);
+        if (!voice || voice.authorId !== d.current || !text) return;
+        Object.assign(voice, { text, from: v.from.trim().slice(0, LEX_LIMITS.from), updatedAt: now() });
+      }),
+    deleteVoice: (id, voiceId) =>
+      mutate((d) => {
+        const e = d.lexicon.find((x) => x.id === id);
+        if (e) e.voices = e.voices.filter((v) => !(v.id === voiceId && v.authorId === d.current));
+      }),
+    toggleHelpful: (id, voiceId) =>
+      mutate((d) => {
+        const e = d.lexicon.find((x) => x.id === id);
+        const v = e?.voices.find((x) => x.id === voiceId);
+        if (!e || !v || v.authorId === d.current) return;
+        if (v.helpful.includes(d.current)) v.helpful = v.helpful.filter((x) => x !== d.current);
+        else {
+          v.helpful = [...v.helpful, d.current];
+          push(d, v.authorId, { kind: 'lexicon', actorId: d.current, text: `${userName(d, d.current)} found your voice on “${e.term}” helpful.`, href: lexHref(id) });
+        }
+      }),
+    addLexLink: (l) => {
+      const note = l.note.trim().slice(0, LEX_LIMITS.linkNote);
+      const a = lexicon.find((e) => e.id === l.from);
+      const b = lexicon.find((e) => e.id === l.to);
+      if (!a || !b || a.id === b.id || !RELATION_KEYS.includes(l.relation) || note.length < LEX_LIMITS.linkNoteMin) return null;
+      const pair = (x: LexLink) => (x.from === a.id && x.to === b.id) || (x.from === b.id && x.to === a.id);
+      if (db.lexLinks.some((x) => pair(x) && x.relation === l.relation)) return null;
+      const id = uid('lxl');
+      mutate((d) => {
+        d.lexLinks.push({ id, from: a.id, to: b.id, relation: l.relation, note, authorId: d.current, at: now() });
+        for (const e of [a, b]) push(d, e.createdBy, { kind: 'lexicon', actorId: d.current, text: `${userName(d, d.current)} connected “${a.term}” and “${b.term}”.`, href: lexHref(e.id) });
+      });
+      return id;
+    },
+    removeLexLink: (id) => mutate((d) => { d.lexLinks = d.lexLinks.filter((l) => !(l.id === id && l.authorId === d.current)); }),
 
     collections: db.collections,
     saveCollection: (c) =>

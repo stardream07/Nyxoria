@@ -5,6 +5,7 @@ import { Icon } from '../components/Icon';
 import { Engraving, Lantern, MarginNote, type EngravingId } from '../components/Nyx';
 import { UserChip } from '../components/Social';
 import { authorName } from '../components/StoryMeta';
+import { LEX_RELATIONS, currentRevision, langOf } from '../content/lexicon';
 import { GOTHIC_TAGS, ROOMS, STAIR_BOOKS, roomById, type Room } from '../content/rooms';
 import { hrefs } from '../router';
 import { notify } from '../storage';
@@ -26,7 +27,7 @@ export function useFinishedRare(): Story[] {
 // Guards against announcing the same find twice (React may run an effect twice in development).
 const announced = new Set<string>();
 /** `link` is false when the reader is already on their way in. */
-function announce(meId: string, room: Room, link = true) {
+export function announce(meId: string, room: Room, link = true) {
   const key = `${meId}:${room.id}`;
   if (announced.has(key)) return;
   announced.add(key);
@@ -131,6 +132,68 @@ function GothicStair() {
   );
 }
 
+/** Inside the Translators' Alcove: words that need voices, and the threads between languages. */
+function TranslatorsAlcove() {
+  const c = useCommunity();
+  const byId = (id: string) => c.lexicon.find((e) => e.id === id)!;
+  const quiet = [...c.lexicon].sort((a, b) => a.voices.length - b.voices.length || currentRevision(b).at - currentRevision(a).at).slice(0, 6);
+  const across = c.lexLinks.filter((l) => byId(l.from).language !== byId(l.to).language);
+  const recent = [...c.lexicon].sort((a, b) => currentRevision(b).at - currentRevision(a).at).slice(0, 5);
+  const word = (id: string) => {
+    const e = byId(id);
+    return (
+      <span className="alcove-word">
+        <a href={hrefs.lex(e.id)} className="lex-term" lang={langOf(e.language).tag || undefined}>{e.term}</a>
+        {e.romanization && <span className="hint"> {e.romanization}</span>}
+      </span>
+    );
+  };
+  return (
+    <>
+      <section className="wing-section" aria-labelledby="alcove-quiet">
+        <h2 id="alcove-quiet">Words waiting for more voices</h2>
+        <p className="hint">The entries with the fewest voices. If you read in one of these languages, your view helps the next reader.</p>
+        <ul className="alcove-list">
+          {quiet.map((e) => (
+            <li key={e.id}>
+              {word(e.id)} <span className="muted">· {langOf(e.language).label} · {e.voices.length} {e.voices.length === 1 ? 'voice' : 'voices'}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="wing-section" aria-labelledby="alcove-threads">
+        <h2 id="alcove-threads">Threads between languages</h2>
+        {across.length === 0 ? (
+          <p className="muted">No connections cross a language yet.</p>
+        ) : (
+          <ul className="alcove-threads">
+            {across.map((l) => (
+              <li key={l.id} className="panel">
+                <p className="lex-link__rel">{LEX_RELATIONS[l.relation].label}</p>
+                <p className="alcove-pair">{word(l.from)} <span aria-hidden="true" className="alcove-pair__and">&amp;</span> {word(l.to)}</p>
+                <p className="hint">{l.note}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className="wing-section" aria-labelledby="alcove-recent">
+        <h2 id="alcove-recent">Recently revised</h2>
+        <ul className="alcove-list">
+          {recent.map((e) => {
+            const r = currentRevision(e);
+            return (
+              <li key={e.id}>
+                {word(e.id)} <span className="muted">· {r.note} ({c.displayName(r.authorId)}, {when(r.at)})</span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </>
+  );
+}
+
 function LockedRoom({ room }: { room: Room }) {
   const finished = useFinishedRare().length;
   return (
@@ -178,6 +241,7 @@ export function RoomPage({ id }: { id: string }) {
       <div className="page wing__body">
         {room.id === 'lantern' && <LamplighterRoom />}
         {room.id === 'gothic-stair' && <GothicStair />}
+        {room.id === 'alcove' && <TranslatorsAlcove />}
         <MarginNote tilt={-2} className="wing__note">{room.note}</MarginNote>
         <Doorways current="" />
       </div>

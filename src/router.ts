@@ -26,6 +26,10 @@ export type Route =
   | { name: 'gallery'; query: string }
   | { name: 'art'; id: string }
   | { name: 'artform'; id?: string }
+  /** The Babel Cabinet lexicon, one entry, and the form to add an entry. */
+  | { name: 'babel'; query: string }
+  | { name: 'lex'; id: string }
+  | { name: 'lexnew'; query: string }
   | { name: 'notfound' };
 
 export function parseHash(hash: string): Route {
@@ -91,6 +95,9 @@ export function parseHash(hash: string): Route {
     case 'art':
       if (!parts[1]) return { name: 'gallery', query };
       return parts[2] === 'edit' ? { name: 'artform', id: parts[1] } : { name: 'art', id: parts[1] };
+    case 'babel':
+      if (parts[1] === 'new') return { name: 'lexnew', query };
+      return parts[1] ? { name: 'lex', id: parts[1] } : { name: 'babel', query };
     case 'shelf':
       return parts[1] ? { name: 'shelf', id: parts[1] } : { name: 'wing', id: 'collections' };
     default:
@@ -125,6 +132,10 @@ export const hrefs = {
   art: (id: string) => `#/art/${encodeURIComponent(id)}`,
   artEdit: (id: string) => `#/art/${encodeURIComponent(id)}/edit`,
   shelf: (id: string) => `#/shelf/${encodeURIComponent(id)}`,
+  babel: (query = '') => (query ? `#/babel?${query}` : '#/babel'),
+  lex: (id: string) => `#/babel/${encodeURIComponent(id)}`,
+  /** 	erm prefills the form (used when a reader looks up a word that isn't in the cabinet yet). */
+  lexNew: (term = '') => (term ? `#/babel/new?${new URLSearchParams({ term })}` : '#/babel/new'),
   /** Opens the archive search with the field focused. */
   search: () => '#/stacks?find=1',
 };
