@@ -1,24 +1,85 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, use, useCallback, useEffect, useState, type ComponentType } from 'react';
 import { CommunityProvider, useCommunity } from './community';
-import { FollowingPage, InboxPage, LibraryPage, NotificationsPage } from './pages/SocialPages';
 import { Entrance, REPLAY_EVENT, entranceDue, markEntrance } from './components/Entrance';
 import { Header } from './components/Header';
 import { Atmosphere, Librarian } from './components/Librarian';
 import { Toasts } from './components/Toasts';
 import { Archive } from './pages/Archive';
-import { Atelier } from './pages/Atelier';
-import { CreditsPage } from './pages/Credits';
 import { Threshold } from './pages/Threshold';
 import { WingPage } from './pages/Wings';
 import { DiscoveryWatcher, RoomPage, ShelfPage } from './pages/Rooms';
-import { ArtForm, ArtPage, GalleryPage } from './pages/Gallery';
-import { BabelPage, LexForm, LexPage } from './pages/Babel';
-import { AuthorPage, CommunityPage } from './pages/Community';
-import { FandomLibrary, FandomPage } from './pages/Fandoms';
-import { Reader, StoryHome } from './pages/Reader';
-import { Write } from './pages/Write';
 import { hrefs, useRoute } from './router';
 import { AppProvider, useApp } from './store';
+
+/**
+ * Pages outside the Threshold, wings and stacks load as separate chunks, so the first visit downloads less.
+ * They are fetched in the background once the first page is up, so moving around stays instant.
+ */
+const PAGES = {
+  social: () => import('./pages/SocialPages'),
+  atelier: () => import('./pages/Atelier'),
+  credits: () => import('./pages/Credits'),
+  gallery: () => import('./pages/Gallery'),
+  babel: () => import('./pages/Babel'),
+  community: () => import('./pages/Community'),
+  fandoms: () => import('./pages/Fandoms'),
+  reader: () => import('./pages/Reader'),
+  write: () => import('./pages/Write'),
+};
+/**
+ * One promise per page chunk. Once it resolves it is marked fulfilled, which React's use() reads synchronously,
+ * so a page whose chunk has arrived renders at once instead of flashing the fallback.
+ */
+type Tracked = Promise<unknown> & { status?: 'fulfilled'; value?: unknown };
+const pending = new Map<() => Promise<unknown>, Tracked>();
+function fetchPage(load: () => Promise<unknown>): Tracked {
+  let p = pending.get(load);
+  if (!p) {
+    const tracked: Tracked = load().then((m) => {
+      tracked.status = 'fulfilled';
+      tracked.value = m;
+      return m;
+    });
+    tracked.catch(() => pending.delete(load));
+    pending.set(load, (p = tracked));
+  }
+  return p;
+}
+function lazyPage<M, K extends keyof M>(load: () => Promise<M>, name: K) {
+  function LazyPage(props: Record<string, unknown>) {
+    const mod = use(fetchPage(load) as Promise<unknown>) as M;
+    const Page = mod[name] as unknown as ComponentType<Record<string, unknown>>;
+    return <Page {...props} />;
+  }
+  return LazyPage as ComponentType<any>;
+}
+const FollowingPage = lazyPage(PAGES.social, 'FollowingPage');
+const InboxPage = lazyPage(PAGES.social, 'InboxPage');
+const LibraryPage = lazyPage(PAGES.social, 'LibraryPage');
+const NotificationsPage = lazyPage(PAGES.social, 'NotificationsPage');
+const Atelier = lazyPage(PAGES.atelier, 'Atelier');
+const CreditsPage = lazyPage(PAGES.credits, 'CreditsPage');
+const ArtForm = lazyPage(PAGES.gallery, 'ArtForm');
+const ArtPage = lazyPage(PAGES.gallery, 'ArtPage');
+const GalleryPage = lazyPage(PAGES.gallery, 'GalleryPage');
+const BabelPage = lazyPage(PAGES.babel, 'BabelPage');
+const LexForm = lazyPage(PAGES.babel, 'LexForm');
+const LexPage = lazyPage(PAGES.babel, 'LexPage');
+const AuthorPage = lazyPage(PAGES.community, 'AuthorPage');
+const CommunityPage = lazyPage(PAGES.community, 'CommunityPage');
+const FandomLibrary = lazyPage(PAGES.fandoms, 'FandomLibrary');
+const FandomPage = lazyPage(PAGES.fandoms, 'FandomPage');
+const Reader = lazyPage(PAGES.reader, 'Reader');
+const StoryHome = lazyPage(PAGES.reader, 'StoryHome');
+const Write = lazyPage(PAGES.write, 'Write');
+
+function Opening() {
+  return (
+    <main id="main" className="page page--opening" aria-busy="true">
+      <p className="muted">Opening the door…</p>
+    </main>
+  );
+}
 
 /** Each section of the site has its own visual personality. */
 const SECTION: Record<string, string> = {
@@ -82,6 +143,13 @@ function Shell() {
       main?.setAttribute('tabindex', '-1');
       main?.focus({ preventScroll: true });
     });
+  }, []);
+
+  // Fetch the other pages once the first one is showing.
+  useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    const idle = (cb: () => void) => (w.requestIdleCallback ? w.requestIdleCallback(cb, { timeout: 600 } as never) : window.setTimeout(cb, 200));
+    idle(() => Object.values(PAGES).forEach((load) => fetchPage(load).catch(() => {})));
   }, []);
 
   // Lighting for Nyxoria's own pages (index.html sets it before first paint; this keeps it in sync).
@@ -203,7 +271,7 @@ function Shell() {
       <Header route={route} />
       {prefs.atmosphere && !focus && route.name !== 'story' && route.name !== 'studio' && <Atmosphere />}
       <div className="view" key={route.name === 'story' ? `story-${route.id}` : route.name}>
-        {page}
+        <Suspense fallback={<Opening />}>{page}</Suspense>
       </div>
       <footer className="site-footer">
         <p>

@@ -190,7 +190,7 @@ export function Header({ route }: { route: Route }) {
           {menu === 'comfort' && <ComfortMenu />}
         </div>
         <div className="menu user-menu">
-          <button type="button" className="user-menu__btn" aria-expanded={menu === 'user'} aria-haspopup="menu" onClick={() => setMenu(menu === 'user' ? 'none' : 'user')}>
+          <button type="button" className="user-menu__btn" aria-label={c.me.name.trim() ? `${c.me.name.trim()}: your profile and settings` : 'Your profile and settings'} aria-expanded={menu === 'user'} aria-haspopup="menu" onClick={() => setMenu(menu === 'user' ? 'none' : 'user')}>
             <Avatar user={c.me} size={32} />
             <span className="user-menu__name">{c.displayName()}</span>
           </button>

@@ -114,10 +114,10 @@ function TriChips({ facet, counts, f, cycle, spoilers }: { facet: Facet; counts:
               type="button"
               className={`tri tri--${state}`}
               onClick={() => cycle(facet, o)}
-              aria-label={`${hidden ? 'Spoiler tag' : o}: ${state === 'inc' ? 'included' : state === 'exc' ? 'excluded' : 'not filtered'}. Click to ${state === 'off' ? 'include' : state === 'inc' ? 'exclude' : 'clear'}.`}
-            >
+           >
               <span className="tri__mark" aria-hidden="true">{state === 'inc' ? '+' : state === 'exc' ? '−' : ''}</span>
               {hidden ? <span className="tri__spoiler">spoiler</span> : o} <span className="chip__count">{counts.get(o)}</span>
+              <span className="sr-only">{`, ${state === 'inc' ? 'included' : state === 'exc' ? 'excluded' : 'not filtered'}. Click to ${state === 'off' ? 'include' : state === 'inc' ? 'exclude' : 'clear'}.`}</span>
             </button>
           );
         })}
@@ -141,7 +141,7 @@ function Volume({ story, onPick }: { story: Story; onPick: (k: Facet, v: string)
   const shown = more ? tags : tags.slice(0, 7);
   return (
     <li className="volume">
-      <a className="volume__book" href={hrefs.landing(story.id)} aria-label={`${story.title}: open story page`}>
+      <a className="volume__book" href={hrefs.landing(story.id)}>
         <BookCover title={story.title} author={authorName(story)} cover={getDesign(story.id).cover} />
       </a>
       <div className="volume__info">

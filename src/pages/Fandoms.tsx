@@ -147,10 +147,10 @@ export function FandomLibrary() {
                 const w = why(f);
                 return (
                   <li key={f.name} style={{ '--h': `${70 + ((i * 37) % 30)}%`, '--hue': `${(i * 47) % 360}` } as React.CSSProperties}>
-                    <a className={`spine${n ? ' has-stories' : ''}${f.source === 'local' ? ' spine--local' : ''}`} href={hrefs.fandom(f.name)} aria-label={`${f.name}${w ? ` (${w})` : ''}, ${n} ${n === 1 ? 'story' : 'stories'}`}>
+                    <a className={`spine${n ? ' has-stories' : ''}${f.source === 'local' ? ' spine--local' : ''}`} href={hrefs.fandom(f.name)}>
                       <span className="spine__name">{f.name}</span>
                       {w && <span className="spine__why">{w}</span>}
-                      <span className="spine__count">{n}</span>
+                      <span className="spine__count">{n}<span className="sr-only"> {n === 1 ? 'story' : 'stories'}</span></span>
                     </a>
                   </li>
                 );
@@ -281,7 +281,7 @@ export function FandomPage({ name }: { name: string }) {
           <ul className="book-row">
             {inside.map((s) => (
               <li key={s.id}>
-                <a href={hrefs.landing(s.id)} aria-label={s.title}>
+                <a href={hrefs.landing(s.id)}>
                   <BookCover title={s.title} author={authorName(s)} cover={getDesign(s.id).cover} />
                 </a>
                 <p className="book-row__title"><a href={hrefs.landing(s.id)}>{s.title}</a></p>

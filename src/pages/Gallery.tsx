@@ -133,12 +133,12 @@ export function GalleryPage({ query }: { query: string }) {
           <ul className="masonry">
             {list.map((a) => (
               <li key={a.id} className="masonry__item">
-                <a className={`art-card${isPlate(a) ? ' art-card--plate' : ''}`} href={hrefs.art(a.id)} aria-label={`${a.title} by ${artist(a)}`}>
+                <a className={`art-card${isPlate(a) ? ' art-card--plate' : ''}`} href={hrefs.art(a.id)}>
                   <ArtImage art={a} />
                   <span className="art-card__caption">
                     <span className="art-card__title">{a.title}</span>
                     <span className="art-card__by">{artist(a)}{isPlate(a) ? `, ${a.credit.year}` : a.fandoms[0] ? ` · ${a.fandoms[0]}` : ''}</span>
-                    <span className="art-card__likes" aria-label={`${c.artLikes(a.id)} loves`}><Icon name="heart" size={14} /> {c.artLikes(a.id)}</span>
+                    <span className="art-card__likes"><Icon name="heart" size={14} /> {c.artLikes(a.id)}<span className="sr-only"> loves</span></span>
                   </span>
                 </a>
               </li>

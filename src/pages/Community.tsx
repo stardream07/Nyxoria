@@ -23,7 +23,7 @@ function Books({ stories }: { stories: Story[] }) {
     <ul className="book-row">
       {stories.map((s) => (
         <li key={s.id}>
-          <a href={hrefs.landing(s.id)} aria-label={s.title}><BookCover title={s.title} author={authorName(s)} cover={getDesign(s.id).cover} /></a>
+          <a href={hrefs.landing(s.id)}><BookCover title={s.title} author={authorName(s)} cover={getDesign(s.id).cover} /></a>
           <p className="book-row__title"><a href={hrefs.landing(s.id)}>{s.title}</a></p>
           <p className="muted">{s.fandoms.join(', ')}</p>
         </li>
@@ -340,7 +340,7 @@ export function AuthorPage({ id: rawId }: { id: string }) {
                 <ul className="book-row">
                   {works.map((s) => (
                     <li key={s.id}>
-                      <a href={hrefs.landing(s.id)} aria-label={s.title}><BookCover title={s.title} author={authorName(s)} cover={getDesign(s.id).cover} /></a>
+                      <a href={hrefs.landing(s.id)}><BookCover title={s.title} author={authorName(s)} cover={getDesign(s.id).cover} /></a>
                       <p className="book-row__title"><a href={hrefs.landing(s.id)}>{s.title}</a></p>
                       <p className="muted">{s.fandoms.join(', ')}</p>
                     </li>

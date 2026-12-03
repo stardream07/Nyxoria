@@ -76,7 +76,7 @@ export function BookShelf({ stories, meta, empty = 'This shelf is empty for now.
     <ul className="book-row shelf-wood">
       {stories.map((s) => (
         <li key={s.id}>
-          <a href={hrefs.landing(s.id)} aria-label={`${s.title} by ${authorName(s)}`}>
+          <a href={hrefs.landing(s.id)}>
             <BookCover title={s.title} author={authorName(s)} cover={getDesign(s.id).cover} />
           </a>
           <p className="book-row__title"><a href={hrefs.landing(s.id)}>{s.title}</a></p>
@@ -249,7 +249,7 @@ function CollectionsWing() {
                 <ul className="bookcase__books">
                   {books.map((s) => (
                     <li key={s.id}>
-                      <a href={hrefs.landing(s.id)} aria-label={s.title}>
+                      <a href={hrefs.landing(s.id)}>
                         <BookCover title={s.title} author={authorName(s)} cover={getDesign(s.id).cover} tilt={false} />
                       </a>
                     </li>
@@ -296,7 +296,7 @@ function AuthorsWing() {
               <ul className="study__works">
                 {works.slice(0, 3).map((s) => (
                   <li key={s.id}>
-                    <a href={hrefs.landing(s.id)} aria-label={s.title}>
+                    <a href={hrefs.landing(s.id)}>
                       <BookCover title={s.title} author={authorName(s)} cover={getDesign(s.id).cover} tilt={false} className="book--small" />
                     </a>
                   </li>
