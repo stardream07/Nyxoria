@@ -1,4 +1,5 @@
-import type { Rating } from './types';
+import { SEED_TAG_GROUPS } from './content/fandomSeed';
+import type { Fandom, Rating } from './types';
 
 export const RATINGS: { key: Rating; label: string; short: string; description: string }[] = [
   { key: 'general', label: 'General Audiences', short: 'G', description: 'Suitable for everyone.' },
@@ -50,7 +51,7 @@ export const FANDOM_GROUPS: { group: string; options: string[] }[] = [
     ],
   },
   {
-    group: 'Anime and manga',
+    group: 'Anime & Manga',
     options: [
       'Jujutsu Kaisen',
       'Naruto',
@@ -65,7 +66,7 @@ export const FANDOM_GROUPS: { group: string; options: string[] }[] = [
     ],
   },
   {
-    group: 'Books',
+    group: 'Books & Literature',
     options: [
       'Harry Potter',
       'Percy Jackson and the Olympians',
@@ -76,11 +77,11 @@ export const FANDOM_GROUPS: { group: string; options: string[] }[] = [
     ],
   },
   {
-    group: 'Games',
+    group: 'Video Games',
     options: ['Genshin Impact', 'Honkai: Star Rail', 'The Legend of Zelda', 'Final Fantasy VII', "Baldur's Gate 3", 'Undertale'],
   },
   {
-    group: 'Film and TV',
+    group: 'TV & Web Series',
     options: ['Marvel Cinematic Universe', 'Sherlock', 'Supernatural', 'Doctor Who', 'Star Wars', 'Good Omens', 'Arcane'],
   },
   {
@@ -120,7 +121,7 @@ export const STATUS_LABELS = { complete: 'Complete', 'in-progress': 'In progress
 /** "A/B" is romantic, "A & B" is platonic. */
 export const relationshipKind = (r: string) => (r.includes('/') ? 'romantic' : 'platonic');
 
-export const TAG_GROUPS: { group: string; options: string[] }[] = [
+const BASE_TAG_GROUPS: { group: string; options: string[] }[] = [
   {
     group: 'Genre',
     options: ['Angst', 'Fluff', 'Hurt/Comfort', 'Humor', 'Drama', 'Romance', 'Horror', 'Mystery', 'Adventure', 'Tragedy', 'Slice of Life', 'Action'],
@@ -150,6 +151,19 @@ export const TAG_GROUPS: { group: string; options: string[] }[] = [
   },
   { group: 'Mood', options: ['Bittersweet', 'Cozy', 'Dark', 'Melancholic', 'Hopeful', 'Eerie', 'Wholesome'] },
 ];
+
+/** Nyxoria's own genre, trope and mood tags, plus the well-known AO3-style tags in content/fandomSeed.ts. Each tag appears once. */
+export const TAG_GROUPS: { group: string; options: string[] }[] = (() => {
+  const out = BASE_TAG_GROUPS.map((g) => ({ ...g, options: [...g.options] }));
+  const seen = (t: string) => out.some((g) => g.options.some((o) => sameTag(o, t)));
+  for (const g of SEED_TAG_GROUPS) {
+    const fresh = g.options.filter((o) => !seen(o));
+    const cur = out.find((x) => x.group === g.group);
+    if (cur) cur.options.push(...fresh);
+    else if (fresh.length) out.push({ group: g.group, options: fresh });
+  }
+  return out;
+})();
 
 /** Character suggestions per fandom. Writers can always type their own. */
 export const CHARACTER_SUGGESTIONS: Record<string, string[]> = {
@@ -223,8 +237,18 @@ export const FANDOM_DESCRIPTIONS: Record<string, string> = {
   [ORIGINAL_WORK]: 'Stories with their own worlds and characters.',
 };
 
-export const cleanTag = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, 60);
-export const sameTag = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: 'base' }) === 0;
+/** Up to 100 characters: ship tags with full names run long ("Dimitri Alexandre Blaiddyd/Female Byleth"). */
+export const cleanTag = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, 100);
+export function sameTag(a: string, b: string) {
+  return a.localeCompare(b, undefined, { sensitivity: 'base' }) === 0;
+}
+
+/** Fan nicknames for a relationship in a fandom ("Drarry"), matched case-insensitively. */
+export function shipNamesOf(f: Pick<Fandom, 'shipNames'> | undefined, rel: string): string[] {
+  if (!f?.shipNames) return [];
+  const key = Object.keys(f.shipNames).find((k) => sameTag(k, rel));
+  return key ? f.shipNames[key] : [];
+}
 export const uniqueSorted = (items: string[]) => {
   const out: string[] = [];
   for (const i of items) if (!out.some((o) => sameTag(o, i))) out.push(i);

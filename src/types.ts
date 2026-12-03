@@ -74,6 +74,8 @@ export interface Fandom {
   aliases: string[];
   characters: string[];
   relationships: string[];
+  /** Fan nicknames for relationships, keyed by the relationship tag: { "Draco Malfoy/Harry Potter": ["Drarry"] }. */
+  shipNames?: Record<string, string[]>;
   source: 'bundled' | 'local';
 }
 

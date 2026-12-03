@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { RatingBadge } from '../components/StoryMeta';
 import { TagPicker, type PickerGroup } from '../components/TagPicker';
+import { fandomPickerGroups, shipPickerGroups } from '../fandomPickers';
 import { hrefs } from '../router';
 import { useCommunity } from '../community';
 import { useApp } from '../store';
@@ -194,14 +195,14 @@ function StoryForm({ draft, setDraft, existing, onSaved }: { draft: Draft; setDr
   // Suggestions: the fandom library first, then anything already used in the archive.
   const used = (pick: (s: Story) => string[], known: string[]) =>
     uniqueSorted(stories.flatMap(pick)).filter((v) => !known.some((k) => sameTag(k, v)));
-  const fandomGroups: PickerGroup[] = [...new Set(fandoms.map((f) => f.group))].map((g) => ({ group: g, options: fandoms.filter((f) => f.group === g).map((f) => f.name) }));
+  const fandomGroups: PickerGroup[] = fandomPickerGroups(fandoms);
 
   const chosen = draft.fandoms.map((f) => getFandom(f)).filter((f): f is NonNullable<typeof f> => !!f);
   const charGroups: PickerGroup[] = chosen.filter((f) => f.characters.length).map((f) => ({ group: f.name, options: f.characters }));
   const knownChars = charGroups.flatMap((g) => g.options);
   const extraChars = used((s) => (s.fandoms.some((f) => draft.fandoms.includes(f)) ? s.characters : []), knownChars);
   if (extraChars.length) charGroups.push({ group: 'Used in these fandoms', options: extraChars });
-  const relGroups: PickerGroup[] = chosen.filter((f) => f.relationships.length).map((f) => ({ group: f.name, options: f.relationships }));
+  const relGroups: PickerGroup[] = shipPickerGroups(chosen);
   const extraRels = used((s) => (s.fandoms.some((f) => draft.fandoms.includes(f)) ? s.relationships : []), relGroups.flatMap((g) => g.options));
   if (extraRels.length) relGroups.push({ group: 'Used in these fandoms', options: extraRels });
   // Pairings built from the chosen characters.
@@ -316,7 +317,7 @@ function StoryForm({ draft, setDraft, existing, onSaved }: { draft: Draft; setDr
               />
               <TagPicker
                 label="Relationships"
-                hint='Use "A/B" for romantic and "A & B" for platonic relationships.'
+                hint='Use "A/B" for romantic and "A & B" for platonic relationships. You can search by ship name, like Drarry or Destiel.'
                 value={draft.relationships}
                 onChange={(v) => patch({ relationships: v })}
                 groups={relGroups}

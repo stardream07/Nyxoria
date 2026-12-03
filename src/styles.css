@@ -1793,3 +1793,21 @@ html[data-theme="daylight"] .wing-head__art .engraving { opacity: 0.3; }
   .lex-cards { columns: 2 9rem; column-gap: 0.8rem; }
   .lex-card__term { font-size: 1.7rem; }
 }
+
+/* Fandoms, ships and ship names */
+.chip__note { font: italic 0.72rem var(--serif); color: var(--text-soft); margin-left: 0.3rem; }
+.tag__nick { font-style: italic; opacity: 0.85; }
+.library__shelves { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0 0 1.6rem; font: 0.82rem var(--sans); }
+.library__n { font: 0.72rem var(--sans); letter-spacing: 0; color: var(--text-soft); margin-left: 0.3rem; }
+.spine__why { font: italic 0.7rem/1.2 var(--serif); opacity: 0.85; writing-mode: inherit; }
+.spine--local { outline: 1px dashed color-mix(in srgb, currentColor 45%, transparent); outline-offset: -4px; }
+.library__wing > .btn { margin-top: 0.8rem; }
+.add-fandom__ships { display: grid; gap: 0.6rem; }
+.add-fandom__ship { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 0.6rem; align-items: end; }
+.fandom-list__add { display: flex; gap: 0.5rem; margin-top: 0.8rem; }
+.fandom-list__add input { min-width: 0; flex: 1; }
+.fandom-list__add--ship input:nth-child(2) { flex: 0.7; }
+@media (max-width: 34rem) {
+  .add-fandom__ship { grid-template-columns: 1fr; }
+  .fandom-list__add { flex-wrap: wrap; }
+}

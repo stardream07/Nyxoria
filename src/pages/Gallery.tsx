@@ -3,6 +3,7 @@ import { DrawingPad } from '../atelier/DrawingPad';
 import { dataUrlToBlob, putAsset, useAsset } from '../assets';
 import { artCommentKey, useCommunity, type Artwork } from '../community';
 import { isPlate, PLATE_CHANGES } from '../content/gallery';
+import { fandomPickerGroups } from '../fandomPickers';
 import { Composer, CommentTree, ReportButton, when } from '../components/CommunityPanel';
 import { Icon } from '../components/Icon';
 import { Engraving, Lantern, MarginNote } from '../components/Nyx';
@@ -405,7 +406,7 @@ export function ArtForm({ id }: { id?: string }) {
           <input type="checkbox" checked={f.spoiler} onChange={(e) => patch({ spoiler: e.target.checked })} />
           <span>It shows a spoiler (keep it veiled until readers choose to look)</span>
         </label>
-        <TagPicker label="Fandoms" value={f.fandoms} onChange={(v) => patch({ fandoms: v })} groups={[...new Set(library.map((x) => x.group))].map((g) => ({ group: g, options: library.filter((x) => x.group === g).map((x) => x.name) }))} max={10} placeholder="Search fandoms" />
+        <TagPicker label="Fandoms" value={f.fandoms} onChange={(v) => patch({ fandoms: v })} groups={fandomPickerGroups(library)} max={10} placeholder="Search fandoms" />
         <TagPicker label="Characters" value={f.characters} onChange={(v) => patch({ characters: v })} groups={library.filter((x) => f.fandoms.includes(x.name) && x.characters.length).map((x) => ({ group: x.name, options: x.characters }))} max={20} placeholder="Search or add characters" />
         <TagPicker label="Tags" value={f.tags} onChange={(v) => patch({ tags: v })} groups={TAG_GROUPS} max={20} placeholder="Search or add tags" />
         <label>

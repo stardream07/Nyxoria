@@ -3,6 +3,7 @@ import { useCommunity } from '../community';
 import { BookCover } from '../components/Art';
 import { Engraving } from '../components/Nyx';
 import { RatingBadge, Spoiler, Summary, authorName, isSpoiler } from '../components/StoryMeta';
+import { nicknamesFor } from '../fandomPickers';
 import { hrefs } from '../router';
 import { useApp } from '../store';
 import { CATEGORIES, RATINGS, STATUS_LABELS, ratingInfo, uniqueSorted } from '../taxonomy';
@@ -199,7 +200,7 @@ function Volume({ story, onPick }: { story: Story; onPick: (k: Facet, v: string)
 }
 
 export function Archive({ query }: { query: string }) {
-  const { stories } = useApp();
+  const { stories, fandoms } = useApp();
   const community = useCommunity();
   const [f, setF] = useState<Filters>(() => parseFilters(query));
   const [open, setOpen] = useState(false);
@@ -272,12 +273,14 @@ export function Archive({ query }: { query: string }) {
       const w = wc.get(s.id) ?? 0;
       if (w < min || w > max) return false;
       if (!words.length) return true;
+      // Ship names count as the relationship ("Johnlock" finds John Watson/Sherlock Holmes).
+      const nicks = s.relationships.flatMap((r) => nicknamesFor(fandoms, r));
       const by: Record<Field, string[]> = {
-        all: [s.title, authorName(s), s.summary ?? '', ...s.fandoms, ...s.characters, ...s.relationships, ...s.tags],
+        all: [s.title, authorName(s), s.summary ?? '', ...s.fandoms, ...s.characters, ...s.relationships, ...nicks, ...s.tags],
         title: [s.title],
         author: [authorName(s)],
         fandom: s.fandoms,
-        char: [...s.characters, ...s.relationships],
+        char: [...s.characters, ...s.relationships, ...nicks],
         tag: s.tags,
       };
       const hay = by[f.field].join(' ').toLowerCase();
@@ -293,7 +296,7 @@ export function Archive({ query }: { query: string }) {
       title: (a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }),
     };
     return [...list].sort(sorters[f.sort]);
-  }, [stories, f, community]);
+  }, [stories, f, community, fandoms]);
 
   const active: { label: string; remove: () => void }[] = [
     ...(f.q.trim() ? [{ label: `${FIELDS[f.field]}: “${f.q.trim()}”`, remove: () => setF((c) => ({ ...c, q: '' })) }] : []),

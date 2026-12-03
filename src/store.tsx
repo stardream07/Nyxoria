@@ -67,6 +67,8 @@ export interface AppState {
   getFandom: (name: string) => Fandom | undefined;
   saveFandom: (f: Fandom) => void;
   addToFandom: (name: string, kind: 'characters' | 'relationships', value: string) => void;
+  /** Adds a fan nickname ("Drarry") to a relationship in a fandom, adding the relationship too if it is new. */
+  addShipName: (fandom: string, relationship: string, name: string) => void;
   getAppearance: (storyId: string) => StoryAppearance;
   setAppearance: Setter<Record<string, StoryAppearance>>;
   resetAppearance: (storyId: string) => void;
@@ -87,6 +89,17 @@ export function baseDesign(all: Record<string, StoryDesign>, id: string): StoryD
   const local = all[id];
   if (local) return normalizeDesign(local);
   return shippedDesign[id] ?? defaultDesign();
+}
+
+/** Union of two nickname maps, keyed by relationship (case-insensitive). */
+function mergeShipNames(a: Fandom['shipNames'], b: Fandom['shipNames']): Fandom['shipNames'] {
+  if (!b) return a;
+  const out: Record<string, string[]> = { ...(a ?? {}) };
+  for (const [rel, names] of Object.entries(b)) {
+    const k = Object.keys(out).find((x) => sameTag(x, rel)) ?? rel;
+    out[k] = uniqueSorted([...(out[k] ?? []), ...names]);
+  }
+  return out;
 }
 
 const without = <T,>(rec: Record<string, T>, id: string) => {
@@ -140,6 +153,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
               aliases: uniqueSorted([...cur.aliases, ...f.aliases]),
               characters: uniqueSorted([...cur.characters, ...f.characters]),
               relationships: uniqueSorted([...cur.relationships, ...f.relationships]),
+              shipNames: mergeShipNames(cur.shipNames, f.shipNames),
             }
           : f,
       );
@@ -179,6 +193,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const cur: Fandom = all[key] ?? { name, group: 'Added by writers', aliases: [], characters: [], relationships: [], source: 'local' };
         if (cur[kind].some((v) => sameTag(v, value))) return all;
         return { ...all, [key]: { ...cur, [kind]: [...cur[kind], value] } };
+      }),
+    addShipName: (fandom, rel, nick) =>
+      setLocalFandoms((all) => {
+        const key = fandom.toLowerCase();
+        const cur: Fandom = all[key] ?? { name: fandom, group: 'Added by writers', aliases: [], characters: [], relationships: [], source: 'local' };
+        const relationships = cur.relationships.some((v) => sameTag(v, rel)) ? cur.relationships : [...cur.relationships, rel];
+        const names = cur.shipNames ?? {};
+        const k = Object.keys(names).find((x) => sameTag(x, rel)) ?? rel;
+        if ((names[k] ?? []).some((n) => sameTag(n, nick))) return all;
+        return { ...all, [key]: { ...cur, relationships, shipNames: { ...names, [k]: [...(names[k] ?? []), nick] } } };
       }),
     getAppearance: (id) => baseAppearance(appearance, id),
     setAppearance,

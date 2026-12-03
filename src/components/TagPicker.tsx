@@ -4,6 +4,10 @@ import { cleanTag, sameTag } from '../taxonomy';
 export interface PickerGroup {
   group: string;
   options: string[];
+  /** Extra searchable words shown beside an option, e.g. a ship's nickname ("Drarry"). */
+  notes?: Record<string, string>;
+  /** Searchable but not shown, e.g. a fandom's other names. */
+  keywords?: Record<string, string[]>;
 }
 
 interface Props {
@@ -41,14 +45,17 @@ export function TagPicker({ label, hint, value, onChange, groups, max = 30, allo
 
   const all = groups.flatMap((g) => g.options);
   const lower = query.toLowerCase();
-  const filtered = groups
-    .map((g) => ({ ...g, options: g.options.filter((o) => !lower || o.toLowerCase().includes(lower)) }))
-    .filter((g) => g.options.length > 0);
-  const exists = all.some((o) => sameTag(o, query)) || has(query);
+  const noteOf = (g: PickerGroup, o: string) => g.notes?.[o] ?? '';
+  const wordsOf = (g: PickerGroup, o: string) => [...noteOf(g, o).split(/,\s*/), ...(g.keywords?.[o] ?? [])].filter(Boolean);
+  const hit = (g: PickerGroup, o: string) => !lower || o.toLowerCase().includes(lower) || wordsOf(g, o).some((w) => w.toLowerCase().includes(lower));
+  const filtered = groups.map((g) => ({ ...g, options: g.options.filter((o) => hit(g, o)) })).filter((g) => g.options.length > 0);
+  // Typing a nickname or other name exactly ("drarry") picks the option it names.
+  const byNote = groups.flatMap((g) => g.options.filter((o) => wordsOf(g, o).some((n) => sameTag(n, query))));
+  const exists = all.some((o) => sameTag(o, query)) || byNote.length > 0 || has(query);
 
   const add = () => {
     if (!query) return;
-    const match = all.find((o) => sameTag(o, query)) ?? filtered[0]?.options.find((o) => o.toLowerCase().startsWith(lower));
+    const match = all.find((o) => sameTag(o, query)) ?? byNote[0] ?? filtered[0]?.options.find((o) => o.toLowerCase().startsWith(lower));
     if (match) toggle(match);
     else if (allowCustom) toggle(query);
     else return;
@@ -100,7 +107,10 @@ export function TagPicker({ label, hint, value, onChange, groups, max = 30, allo
               {g.options.map((o) => (
                 <label key={o} className={`chip${tone ? ` chip--${tone}` : ''}`}>
                   <input type="checkbox" checked={has(o)} onChange={() => toggle(o)} />
-                  <span>{o}</span>
+                  <span>
+                    {o}
+                    {noteOf(g, o) && <small className="chip__note">{noteOf(g, o)}</small>}
+                  </span>
                 </label>
               ))}
             </div>

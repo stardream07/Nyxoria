@@ -9,7 +9,9 @@ import { prepareImage } from '../images';
 import { hrefs } from '../router';
 import { useApp } from '../store';
 import { notify } from '../storage';
-import { sameTag, uniqueSorted } from '../taxonomy';
+import { TagPicker } from '../components/TagPicker';
+import { fandomPickerGroups, nicknamesFor, shipPickerGroups } from '../fandomPickers';
+import { relationshipKind, sameTag, uniqueSorted } from '../taxonomy';
 import type { Story } from '../types';
 
 const TABS = { discover: 'Discussions', fandoms: 'Fandom boards', popular: 'Popular and recommended', activity: 'Reader activity', updates: 'Author updates' } as const;
@@ -234,7 +236,7 @@ const POLICY: Record<MessagePolicy, string> = {
 };
 
 export function AuthorPage({ id: rawId }: { id: string }) {
-  const { stories, getDesign } = useApp();
+  const { stories, getDesign, fandoms, getFandom } = useApp();
   const c = useCommunity();
   const id = rawId === 'me' ? c.meId : rawId;
   const u = c.getUser(id);
@@ -250,6 +252,8 @@ export function AuthorPage({ id: rawId }: { id: string }) {
   const followers = c.followersOf(id);
   const following = c.followsOf(id);
   const fandomList = uniqueSorted([...u.fandoms, ...works.flatMap((s) => s.fandoms)]);
+  const myFandoms = fandomList.map((f) => getFandom(f)).filter((f): f is NonNullable<typeof f> => !!f);
+  const nickOf = (ship: string) => nicknamesFor(myFandoms.length ? myFandoms : fandoms, ship)[0];
   const collections = c.collections.filter((x) => x.ownerId === id && (x.isPublic || isMe));
   const announcements = c.announcements.filter((a) => a.authorId === id);
   const activity = c.db.activity.filter((a) => a.userId === id && (u.showActivity || isMe)).slice(0, 12);
@@ -300,10 +304,24 @@ export function AuthorPage({ id: rawId }: { id: string }) {
             <label>Profile color<input type="color" value={u.accent} onChange={(e) => c.updateMe({ accent: e.target.value })} /></label>
             <div className="row"><span>Avatar</span><ImageField label="Upload avatar" value={u.avatar} maxEdge={400} onChange={(r) => c.updateMe({ avatar: r })} /></div>
             <div className="row"><span>Banner artwork</span><ImageField label="Upload banner" value={u.banner} maxEdge={1800} onChange={(r) => c.updateMe({ banner: r })} /></div>
-            <label>
-              Fandoms you write or read (comma separated)
-              <input type="text" defaultValue={u.fandoms.join(', ')} onBlur={(e) => c.updateMe({ fandoms: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} />
-            </label>
+            <TagPicker
+              label="Your fandoms"
+              hint="The fandoms you read or write. Pick from the library, or type one and press Enter."
+              value={u.fandoms}
+              onChange={(v) => c.updateMe({ fandoms: v })}
+              groups={fandomPickerGroups(fandoms)}
+              max={30}
+              placeholder="Search fandoms"
+            />
+            <TagPicker
+              label="Favourite ships"
+              hint={'Ships from your fandoms are suggested; search by ship name (Drarry) or type your own as "A/B" or "A & B".'}
+              value={u.ships}
+              onChange={(v) => c.updateMe({ ships: v })}
+              groups={shipPickerGroups(myFandoms)}
+              max={20}
+              placeholder="Search or add ships"
+            />
             <label>
               Who can message you
               <select value={u.messages} onChange={(e) => c.updateMe({ messages: e.target.value as MessagePolicy })}>
@@ -382,6 +400,21 @@ export function AuthorPage({ id: rawId }: { id: string }) {
               <h2>Fandoms</h2>
               {fandomList.length === 0 ? <p className="muted">None listed.</p> : <ul className="tags">{fandomList.map((f) => <li key={f} className="tag--fandom"><a href={hrefs.fandom(f)}>{f}</a></li>)}</ul>}
             </section>
+            {u.ships.length > 0 && (
+              <section className="panel" aria-labelledby="fav-ships">
+                <h2 id="fav-ships">Favourite ships</h2>
+                <ul className="tags">
+                  {u.ships.map((s) => {
+                    const nick = nickOf(s);
+                    return (
+                      <li key={s} className={`tag--${relationshipKind(s)}`}>
+                        <a href={hrefs.filter('rel', s)}>{s}{nick && <span className="tag__nick"> · {nick}</span>}</a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
             <section className="panel" id="followers">
               <h2>Followers</h2>
               {followers.length === 0 ? <p className="muted">None yet.</p> : <div className="chips">{followers.map((f) => <UserChip key={f} id={f} />)}</div>}

@@ -3,7 +3,8 @@ import rawAppearance from './appearance.json';
 import rawDesign from './design.json';
 import rawAuthors from './authors.json';
 import { normalizeDesign, type StoryDesign } from '../design';
-import { CHARACTER_SUGGESTIONS, FANDOM_DESCRIPTIONS, FANDOM_GROUPS, RELATIONSHIP_SUGGESTIONS, CATEGORIES } from '../taxonomy';
+import { CHARACTER_SUGGESTIONS, FANDOM_DESCRIPTIONS, FANDOM_GROUPS, RELATIONSHIP_SUGGESTIONS, CATEGORIES, sameTag } from '../taxonomy';
+import { GROUP_ORDER, SEED_FANDOMS, parseShip, shipCharacters } from './fandomSeed';
 import { defaultTheme, expandPreset, normalizeTheme, pickScene } from '../themes';
 import type { Category, Chapter, Fandom, PublicDomainInfo, Rating, Story, StoryAppearance, ThemeSettings } from '../types';
 
@@ -151,15 +152,44 @@ export const bundledAuthors: AuthorProfile[] = (Array.isArray(rawAuthors) ? (raw
   })
   .filter((a): a is AuthorProfile => a !== null);
 
-/** Bundled fandom registry built from the catalog. Writers can add more on their device. */
-export const bundledFandoms: Fandom[] = FANDOM_GROUPS.flatMap((g) =>
-  g.options.map((name) => ({
-    name,
-    group: g.group,
-    description: FANDOM_DESCRIPTIONS[name],
-    aliases: name === "Trash of the Count's Family" ? ["Lout of Count's Family", 'TCF'] : name === 'Sherlock Holmes' ? ['ACD Holmes'] : [],
-    characters: CHARACTER_SUGGESTIONS[name] ?? [],
-    relationships: RELATIONSHIP_SUGGESTIONS[name] ?? [],
-    source: 'bundled' as const,
-  })),
-);
+/**
+ * Bundled fandom registry: the catalog in taxonomy.ts, extended with the well-known fandoms and ships in
+ * fandomSeed.ts. A seed entry that matches a catalog fandom (by name or alias) adds its aliases, ships and
+ * characters to it; the others become new fandoms. Writers can add more on their device.
+ */
+function buildBundledFandoms(): Fandom[] {
+  const out: Fandom[] = FANDOM_GROUPS.flatMap((g) =>
+    g.options.map((name) => ({
+      name,
+      group: g.group,
+      description: FANDOM_DESCRIPTIONS[name],
+      aliases: name === "Trash of the Count's Family" ? ["Lout of Count's Family", 'TCF'] : name === 'Sherlock Holmes' ? ['ACD Holmes'] : [],
+      characters: CHARACTER_SUGGESTIONS[name] ?? [],
+      relationships: RELATIONSHIP_SUGGESTIONS[name] ?? [],
+      source: 'bundled' as const,
+    })),
+  );
+  const find = (names: string[]) => out.find((f) => names.some((n) => sameTag(f.name, n) || f.aliases.some((a) => sameTag(a, n))));
+  const add = (list: string[], v: string) => {
+    if (!list.some((x) => sameTag(x, v))) list.push(v);
+  };
+  for (const s of SEED_FANDOMS) {
+    let f = find([s.name, ...(s.aliases ?? [])]);
+    if (!f) {
+      f = { name: s.name, group: s.group, aliases: [], characters: [], relationships: [], source: 'bundled' };
+      out.push(f);
+    }
+    f.group = s.group;
+    for (const a of s.aliases ?? []) if (!sameTag(a, f.name)) add(f.aliases, a);
+    for (const raw of s.ships ?? []) {
+      const { ship, names } = parseShip(raw);
+      add(f.relationships, ship);
+      for (const c of shipCharacters(ship)) add(f.characters, c);
+      if (names.length) f.shipNames = { ...f.shipNames, [ship]: names };
+    }
+  }
+  // Shelves in a fixed order; within a shelf, catalog order then seed order.
+  const rank = (g: string) => (GROUP_ORDER.includes(g) ? GROUP_ORDER.indexOf(g) : GROUP_ORDER.length);
+  return out.map((f, i) => ({ f, i })).sort((a, b) => rank(a.f.group) - rank(b.f.group) || a.i - b.i).map(({ f }) => f);
+}
+export const bundledFandoms: Fandom[] = buildBundledFandoms();

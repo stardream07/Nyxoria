@@ -43,6 +43,8 @@ export interface User {
   showActivity: boolean;
   /** Fandoms the user lists on their profile (works add theirs automatically). */
   fandoms: string[];
+  /** Favourite ships ("A/B" or "A & B") the user lists on their profile. */
+  ships: string[];
 }
 export interface Follows {
   authors: string[];
@@ -238,7 +240,7 @@ const now = () => Date.now();
 export const emptyLibrary = (): Library => ({ progress: {}, history: [], marks: {}, placeMarks: {}, reactions: {}, reads: {}, seen: {}, discoveries: {}, artLikes: {} });
 export const emptyFollows = (): Follows => ({ authors: [], fandoms: [], stories: [] });
 export const newUser = (id: string, name: string, extra: Partial<User> = {}): User => ({
-  id, name, pronouns: '', bio: '', avatar: null, banner: null, accent: '#8a6b2f', joined: now(), messages: 'everyone', showActivity: true, fandoms: [], ...extra,
+  id, name, pronouns: '', bio: '', avatar: null, banner: null, accent: '#8a6b2f', joined: now(), messages: 'everyone', showActivity: true, fandoms: [], ships: [], ...extra,
 });
 
 /** Builds the first v3 database: demo profiles and demo activity, plus anything saved by older versions. */
