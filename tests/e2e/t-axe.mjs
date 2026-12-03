@@ -26,13 +26,15 @@ const PAGES = [
   '#/library',
   '#/notifications',
   '#/credits',
+  '#/signin',
+  '#/signup',
 ];
 
 try {
   for (const theme of ['twilight', 'daylight']) {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
     await ctx.addInitScript((t) => {
-      localStorage.setItem('kindly.entrance.v1', '1');
+      (localStorage.setItem('kindly.entrance.v1', '1'), localStorage.getItem('kindly.session.v1') || localStorage.setItem('kindly.session.v1', '{"userId":"me"}'));
       localStorage.setItem('kindly.prefs.v2', JSON.stringify({ siteTheme: t, librarian: false }));
     }, theme);
     const p = await ctx.newPage();

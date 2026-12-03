@@ -12,7 +12,7 @@ const errors = [];
 const SID = 'small-garden-after-rain';
 const open = async () => {
   const ctx = await b.newContext({ viewport: { width: 1360, height: 900 } });
-  await ctx.addInitScript(() => localStorage.setItem('kindly.entrance.v1', '1'));
+  await ctx.addInitScript(() => (localStorage.setItem('kindly.entrance.v1', '1'), localStorage.getItem('kindly.session.v1') || localStorage.setItem('kindly.session.v1', '{"userId":"me"}')));
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push('PAGE ' + String(e)));
   p.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_|favicon|status of 5\d\d/.test(m.text())) errors.push(m.text()); });

@@ -10,7 +10,7 @@ const errors = [];
 const pic = fileURLToPath(new URL('../../src/assets/nyx/moth-spread.webp', import.meta.url));
 const open = async (opts = {}) => {
   const ctx = await b.newContext({ viewport: { width: 1360, height: 900 }, ...opts });
-  await ctx.addInitScript(() => localStorage.setItem('kindly.entrance.v1', '1'));
+  await ctx.addInitScript(() => (localStorage.setItem('kindly.entrance.v1', '1'), localStorage.getItem('kindly.session.v1') || localStorage.setItem('kindly.session.v1', '{"userId":"me"}')));
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push('PAGE ' + String(e)));
   p.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_|favicon/.test(m.text())) errors.push(m.text()); });
@@ -28,6 +28,7 @@ const as = async (p, who) => {
     const d = JSON.parse(localStorage.getItem('kindly.social.v3'));
     d.current = w;
     localStorage.setItem('kindly.social.v3', JSON.stringify(d));
+    localStorage.setItem('kindly.session.v1', JSON.stringify({ userId: w }));
   }, who);
   await p.reload();
   await p.waitForSelector('main h1');

@@ -5,7 +5,7 @@ const R = [];
 const ok = (n, c, x = '') => R.push(`${c ? 'PASS' : 'FAIL'} ${n} ${x}`);
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1360, height: 900 } });
-await p.addInitScript(() => localStorage.setItem('kindly.entrance.v1', '1'));
+await p.addInitScript(() => (localStorage.setItem('kindly.entrance.v1', '1'), localStorage.getItem('kindly.session.v1') || localStorage.setItem('kindly.session.v1', '{"userId":"me"}')));
 const errors = [];
 p.on('pageerror', (e) => errors.push('PAGE ' + String(e)));
 p.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_|favicon/.test(m.text())) errors.push(m.text()); });

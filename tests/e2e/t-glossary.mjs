@@ -11,7 +11,7 @@ const errors = [];
 const open = async (prefs) => {
   const ctx = await b.newContext({ viewport: { width: 1360, height: 900 } });
   await ctx.addInitScript((p) => {
-    localStorage.setItem('kindly.entrance.v1', '1');
+    (localStorage.setItem('kindly.entrance.v1', '1'), localStorage.getItem('kindly.session.v1') || localStorage.setItem('kindly.session.v1', '{"userId":"me"}'));
     if (p && !localStorage.getItem('kindly.prefs.v2')) localStorage.setItem('kindly.prefs.v2', JSON.stringify(p));
   }, prefs ?? null);
   const p = await ctx.newPage();

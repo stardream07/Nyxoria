@@ -9,7 +9,7 @@ const b = await chromium.launch();
 const errors = [];
 const open = async () => {
   const ctx = await b.newContext({ viewport: { width: 1360, height: 900 } });
-  await ctx.addInitScript(() => localStorage.setItem('kindly.entrance.v1', '1'));
+  await ctx.addInitScript(() => (localStorage.setItem('kindly.entrance.v1', '1'), localStorage.getItem('kindly.session.v1') || localStorage.setItem('kindly.session.v1', '{"userId":"me"}')));
   // Counts React commits (through the DevTools hook) so a render loop shows up as a number.
   await ctx.addInitScript(() => {
     window.__commits = 0;

@@ -4,7 +4,7 @@ const R = [];
 const ok = (n, c, x = '') => R.push(`${c ? 'PASS' : 'FAIL'} ${n} ${x}`);
 const b = await chromium.launch();
 const rctx = await b.newContext({ viewport: { width: 1360, height: 860 } });
-await rctx.addInitScript(() => localStorage.setItem('kindly.entrance.v1', '1'));
+await rctx.addInitScript(() => (localStorage.setItem('kindly.entrance.v1', '1'), localStorage.getItem('kindly.session.v1') || localStorage.setItem('kindly.session.v1', '{"userId":"me"}')));
 const p = await rctx.newPage();
 var errors = [];
 p.on('pageerror', (e) => errors.push('PAGE ' + String(e)));

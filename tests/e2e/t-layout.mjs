@@ -7,7 +7,7 @@ const b = await chromium.launch();
 const errors = [];
 const page = async (width, height = 860) => {
   const ctx = await b.newContext({ viewport: { width, height } });
-  await ctx.addInitScript(() => localStorage.setItem('kindly.entrance.v1', '1'));
+  await ctx.addInitScript(() => (localStorage.setItem('kindly.entrance.v1', '1'), localStorage.getItem('kindly.session.v1') || localStorage.setItem('kindly.session.v1', '{"userId":"me"}')));
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push('PAGE ' + String(e)));
   p.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_|favicon/.test(m.text())) errors.push(m.text()); });
@@ -70,7 +70,7 @@ try {
 
   // Librarian: speaks once per section per visit, never over controls.
   const ctx2 = await b.newContext({ viewport: { width: 1280, height: 860 } });
-  await ctx2.addInitScript(() => localStorage.setItem('kindly.entrance.v1', '1'));
+  await ctx2.addInitScript(() => (localStorage.setItem('kindly.entrance.v1', '1'), localStorage.getItem('kindly.session.v1') || localStorage.setItem('kindly.session.v1', '{"userId":"me"}')));
   const q = await ctx2.newPage();
   await go(q, '#/stacks', 'main h1');
   ok('librarian greets on first arrival', await q.locator('.librarian__bubble').isVisible());

@@ -7,7 +7,7 @@ const b = await chromium.launch();
 const errors = [];
 const open = async (opts = {}) => {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, ...opts });
-  await ctx.addInitScript(() => localStorage.setItem('kindly.entrance.v1', '1'));
+  await ctx.addInitScript(() => (localStorage.setItem('kindly.entrance.v1', '1'), localStorage.getItem('kindly.session.v1') || localStorage.setItem('kindly.session.v1', '{"userId":"me"}')));
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push('PAGE ' + String(e)));
   p.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_|favicon/.test(m.text())) errors.push(m.text()); });
@@ -26,6 +26,8 @@ const editDB = async (p, fn, arg) => {
     const db = JSON.parse(localStorage.getItem('kindly.social.v3'));
     new Function('db', 'a', src)(db, a);
     localStorage.setItem('kindly.social.v3', JSON.stringify(db));
+    // Who is signed in follows the session, so keep it in step with db.current.
+    localStorage.setItem('kindly.session.v1', JSON.stringify({ userId: db.current }));
   }, [fn, arg]);
   await p.reload();
   await p.waitForSelector('main h1');

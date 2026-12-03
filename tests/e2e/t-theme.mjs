@@ -12,7 +12,7 @@ const watch = (pg) => {
 const fresh = async (opts = {}) => {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, ...opts });
   // Tests that are not about the entrance skip it.
-  await ctx.addInitScript(() => { if (!sessionStorage.getItem('t-entrance')) localStorage.setItem('kindly.entrance.v1', '1'); });
+  await ctx.addInitScript(() => { if (!sessionStorage.getItem('t-entrance')) (localStorage.setItem('kindly.entrance.v1', '1'), localStorage.getItem('kindly.session.v1') || localStorage.setItem('kindly.session.v1', '{"userId":"me"}')); });
   const p = await ctx.newPage();
   watch(p);
   return { ctx, p };
@@ -60,7 +60,7 @@ try {
 
   // Contrast in both lighting modes on Nyxoria's own pages.
   const { contrastFailures } = await import('./contrast.mjs');
-  const PAGES = ['#/', '#/fandoms', '#/community', '#/author/wren', '#/library', '#/notifications', '#/write/new', '#/atelier', '#/credits', '#/room/gothic-stair', '#/shelf/col-demo-1', '#/library/discoveries', '#/gallery', '#/art/pd-crane-prince', '#/babel', '#/babel/lx-gege', '#/babel/new'];
+  const PAGES = ['#/', '#/fandoms', '#/community', '#/author/wren', '#/library', '#/notifications', '#/write/new', '#/atelier', '#/credits', '#/room/gothic-stair', '#/shelf/col-demo-1', '#/library/discoveries', '#/gallery', '#/art/pd-crane-prince', '#/babel', '#/babel/lx-gege', '#/babel/new', '#/signin', '#/signup'];
   for (const theme of ['twilight', 'daylight']) {
     const t = await fresh();
     await t.ctx.addInitScript((th) => localStorage.setItem('kindly.prefs.v2', JSON.stringify({ siteTheme: th, librarian: false, atmosphere: false })), theme);

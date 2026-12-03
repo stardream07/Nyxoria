@@ -18,7 +18,7 @@ try {
   ok('ratings are not tags', !/'(General Audiences|Teen And Up Audiences)'/.test(seed.split('SEED_TAG_GROUPS')[1]));
 
   const ctx = await b.newContext({ viewport: { width: 1360, height: 900 } });
-  await ctx.addInitScript(() => localStorage.setItem('kindly.entrance.v1', '1'));
+  await ctx.addInitScript(() => (localStorage.setItem('kindly.entrance.v1', '1'), localStorage.getItem('kindly.session.v1') || localStorage.setItem('kindly.session.v1', '{"userId":"me"}')));
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push('PAGE ' + String(e)));
   p.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_|favicon/.test(m.text())) errors.push(m.text()); });
