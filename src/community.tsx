@@ -1,8 +1,9 @@
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { bundledAuthors } from './content';
 import { ARCHIVE_PLATES } from './content/gallery';
 import { LEX_LIMITS, RELATION_KEYS, seedLexicon, type LexEntry, type LexLang, type LexLink, type LexRelation } from './content/lexicon';
 import { seedSocial } from './content/seed';
+import { SEED_CREDENTIALS, SESSION_KEY, checkPassword, cleanHandle, makeCredentials, type Credentials } from './auth';
 import { uid, type TextRange } from './design';
 import { readJSON, usePersisted } from './storage';
 import type { Rating, Story } from './types';
@@ -45,6 +46,10 @@ export interface User {
   fandoms: string[];
   /** Favourite ships ("A/B" or "A & B") the user lists on their profile. */
   ships: string[];
+  /** Username for signing in (lowercase, unique). Profiles without one can only be reached with the demo switch. */
+  handle?: string;
+  /** Salted password hash (demo-grade, see auth.ts). */
+  auth?: Credentials;
 }
 export interface Follows {
   authors: string[];
@@ -289,6 +294,22 @@ function initialDB(): DB {
   return db;
 }
 
+/** Judge accounts and usernames for the demo profiles. Runs on every load, so older saves get them too. */
+function seedAccounts(db: DB) {
+  if (!db.users.judge) {
+    db.users.judge = newUser('judge', 'Judge', { bio: 'Visiting the archive for Kiroween. Reads by lamplight.', accent: '#3f6f6a', joined: Date.parse('2026-12-01T12:00:00Z') });
+    db.library.judge = emptyLibrary();
+    db.follows.judge = emptyFollows();
+  }
+  const handles: Record<string, string> = { judge: 'judge', wren: 'wren', ilios: 'ilios', inkwell: 'inkwell', hollyhock: 'hollyhock' };
+  for (const [id, h] of Object.entries(handles)) {
+    const u = db.users[id];
+    if (!u) continue;
+    u.handle ??= h;
+    if (!u.auth && SEED_CREDENTIALS[id]) u.auth = SEED_CREDENTIALS[id];
+  }
+}
+
 /** Same spelling in the same language counts as the same entry (case-insensitive, Unicode-normalised). */
 const sameTerm = (a: string, b: string) => a.trim().normalize('NFC').toLowerCase() === b.trim().normalize('NFC').toLowerCase();
 export const findLex = (db: Pick<DB, 'lexicon'>, term: string, language: LexLang) => db.lexicon.find((e) => !e.hidden && e.language === language && sameTerm(e.term, term));
@@ -308,6 +329,7 @@ function normalize(db: DB): DB {
     db.lexLinks = seed.links;
   }
   if (!Array.isArray(db.lexLinks)) db.lexLinks = [];
+  seedAccounts(db);
   return db;
 }
 
@@ -318,8 +340,16 @@ export interface SocialState {
   users: User[];
   getUser: (id: string | undefined) => User | undefined;
   displayName: (id?: string) => string;
+  /** Demo tool: act as another profile on this device (signs in as them). */
   switchUser: (id: string) => void;
   createUser: (name: string) => string;
+  /** False for guests: they can read and browse, but must sign in to write, comment, follow or bookmark. */
+  signedIn: boolean;
+  /** Resolves to an error message, or null on success. */
+  signIn: (handle: string, password: string) => Promise<string | null>;
+  signUp: (f: { name: string; handle: string; password: string }) => Promise<string | null>;
+  signOut: () => void;
+  handleTaken: (handle: string) => boolean;
   updateMe: (p: Partial<User>) => void;
 
   follows: Follows;
@@ -429,17 +459,30 @@ export interface SocialState {
 const Ctx = createContext<SocialState | null>(null);
 
 export function CommunityProvider({ children }: { children: ReactNode }) {
+  // Browsers that already had data before sign-in existed stay signed in as their profile; new visitors are guests.
+  const [hadData] = useState(() => readJSON<{ current?: string } | null>('kindly.social.v3', null));
   const [raw, setRaw] = usePersisted<DB>('kindly.social.v3', initialDB());
+  const [session, setSession] = usePersisted<{ userId: string | null }>(SESSION_KEY, { userId: hadData ? hadData.current ?? ME_ID : null });
+  useEffect(() => {
+    // Write the starting session once, so a guest stays a guest after their first visit.
+    if (window.localStorage.getItem(SESSION_KEY) === null) setSession((s) => s);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const db = useMemo(() => normalize(structuredClone(raw)), [raw]);
-  const meId = db.current;
+  const signedIn = !!session.userId && !!db.users[session.userId];
+  // Guests act through the local "me" profile for reading progress, but can't post as it.
+  const meId = signedIn ? session.userId! : ME_ID;
+  if (db.current !== meId) db.current = meId;
   const me = db.users[meId];
 
   const mutate = (fn: (d: DB) => void) =>
     setRaw((cur) => {
       const next = normalize(structuredClone(cur));
+      next.current = meId;
       fn(next);
       return next;
     });
+  const findHandle = (h: string) => Object.values(db.users).find((u) => u.handle === cleanHandle(h));
   const userName = (d: DB, id?: string) => (id && d.users[id]?.name.trim()) || (id === ME_ID ? 'You (no name yet)' : 'A reader');
   /** Adds a notification unless it's to yourself or the recipient blocked the actor. */
   const push = (d: DB, userId: string | undefined, n: Omit<Notification, 'id' | 'at' | 'read' | 'userId'>) => {
@@ -493,14 +536,49 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
     users: Object.values(db.users),
     getUser: (id) => (id ? db.users[id] : undefined),
     displayName: (id = meId) => userName(db, id),
-    switchUser: (id) => mutate((d) => { if (d.users[id]) d.current = id; }),
+    switchUser: (id) => {
+      if (!db.users[id]) return;
+      setSession({ userId: id });
+      setRaw((cur) => ({ ...cur, current: id }));
+    },
     createUser: (name) => {
       const id = uid('u');
-      mutate((d) => {
-        d.users[id] = newUser(id, name.trim() || 'New reader');
-        d.current = id;
+      setRaw((cur) => {
+        const next = normalize(structuredClone(cur));
+        next.users[id] = newUser(id, name.trim() || 'New reader');
+        next.current = id;
+        return next;
       });
+      setSession({ userId: id });
       return id;
+    },
+    signedIn,
+    handleTaken: (h) => !!findHandle(h),
+    signIn: async (handle, password) => {
+      const u = findHandle(handle);
+      // Same message either way, so it doesn't reveal which usernames exist.
+      if (!u || !(await checkPassword(u.auth, password))) return 'That username and password don’t match an account in this browser.';
+      setSession({ userId: u.id });
+      setRaw((cur) => ({ ...cur, current: u.id }));
+      return null;
+    },
+    signUp: async ({ name, handle, password }) => {
+      const h = cleanHandle(handle);
+      if (findHandle(h)) return 'That username is taken. Try another.';
+      const auth = await makeCredentials(password);
+      const id = uid('u');
+      setRaw((cur) => {
+        const next = normalize(structuredClone(cur));
+        next.users[id] = newUser(id, name.trim().slice(0, 40), { handle: h, auth });
+        next.current = id;
+        return next;
+      });
+      setSession({ userId: id });
+      return null;
+    },
+    signOut: () => {
+      setSession({ userId: null });
+      setRaw((cur) => ({ ...cur, current: ME_ID }));
     },
     updateMe: (p) => mutate((d) => { d.users[d.current] = { ...d.users[d.current], ...p, id: d.current }; }),
 

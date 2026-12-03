@@ -30,6 +30,9 @@ export type Route =
   | { name: 'babel'; query: string }
   | { name: 'lex'; id: string }
   | { name: 'lexnew'; query: string }
+  /** Demo sign-in and sign-up. `next` in the query is where to return afterwards. */
+  | { name: 'signin'; query: string }
+  | { name: 'signup'; query: string }
   | { name: 'notfound' };
 
 export function parseHash(hash: string): Route {
@@ -95,6 +98,10 @@ export function parseHash(hash: string): Route {
     case 'art':
       if (!parts[1]) return { name: 'gallery', query };
       return parts[2] === 'edit' ? { name: 'artform', id: parts[1] } : { name: 'art', id: parts[1] };
+    case 'signin':
+      return { name: 'signin', query };
+    case 'signup':
+      return { name: 'signup', query };
     case 'babel':
       if (parts[1] === 'new') return { name: 'lexnew', query };
       return parts[1] ? { name: 'lex', id: parts[1] } : { name: 'babel', query };
@@ -132,6 +139,8 @@ export const hrefs = {
   art: (id: string) => `#/art/${encodeURIComponent(id)}`,
   artEdit: (id: string) => `#/art/${encodeURIComponent(id)}/edit`,
   shelf: (id: string) => `#/shelf/${encodeURIComponent(id)}`,
+  signin: (next = '') => (next ? `#/signin?${new URLSearchParams({ next })}` : '#/signin'),
+  signup: (next = '') => (next ? `#/signup?${new URLSearchParams({ next })}` : '#/signup'),
   babel: (query = '') => (query ? `#/babel?${query}` : '#/babel'),
   lex: (id: string) => `#/babel/${encodeURIComponent(id)}`,
   /** 	erm prefills the form (used when a reader looks up a word that isn't in the cabinet yet). */

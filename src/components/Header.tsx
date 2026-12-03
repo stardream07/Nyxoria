@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { updatesFor, useCommunity } from '../community';
 import { hrefs, type Route } from '../router';
+import { notify } from '../storage';
 import { useApp } from '../store';
 import { REPLAY_EVENT } from './Entrance';
 import { Icon } from './Icon';
@@ -98,8 +99,12 @@ function UserMenu({ route, onNavigate }: { route: Route; onNavigate: () => void 
       <div className="user-menu__who">
         <Avatar user={c.me} size={40} />
         <div>
-          <strong>{c.displayName()}</strong>
-          <a href={hrefs.author('me')} onClick={onNavigate} className="hint">View profile</a>
+          <strong>{c.signedIn ? c.displayName() : 'Reading as a guest'}</strong>
+          {c.signedIn ? (
+            <a href={hrefs.author('me')} onClick={onNavigate} className="hint">{c.me.handle ? `@${c.me.handle} · ` : ''}View profile</a>
+          ) : (
+            <a href={hrefs.signin()} onClick={onNavigate} className="hint">Sign in to comment, follow and write</a>
+          )}
         </div>
       </div>
       <nav className="user-menu__links" aria-label="Your account">
@@ -108,9 +113,14 @@ function UserMenu({ route, onNavigate }: { route: Route; onNavigate: () => void 
         <a role="menuitem" href={hrefs.following()} aria-current={at('following')} onClick={onNavigate}>Following <Badge n={fresh} label="new chapters" /></a>
         <a role="menuitem" href={hrefs.inbox()} aria-current={at('inbox')} onClick={onNavigate}>Inbox <Badge n={c.unreadMessages} label="unread messages" /></a>
         <a role="menuitem" href={hrefs.notifications()} aria-current={at('notifications')} onClick={onNavigate}>Notifications <Badge n={c.unreadNotifications} label="unread notifications" /></a>
+        {c.signedIn ? (
+          <button type="button" role="menuitem" className="user-menu__signout" onClick={() => { c.signOut(); onNavigate(); notify('You are signed out. You can keep reading as a guest.'); }}>Sign out</button>
+        ) : (
+          <a role="menuitem" href={hrefs.signin()} onClick={onNavigate}>Sign in</a>
+        )}
       </nav>
       <div className="user-menu__switch">
-        <p className="user-menu__label">Switch profile <span className="hint">(local demo, no passwords)</span></p>
+        <p className="user-menu__label">Demo: act as another profile <span className="hint">(skips the password, so you can see both sides of kudos, comments and messages)</span></p>
         <ul>
           {c.users.map((u) => (
             <li key={u.id}>
@@ -189,10 +199,11 @@ export function Header({ route }: { route: Route }) {
           <button type="button" className="icon-link menu__btn" aria-label="Comfort settings" aria-expanded={menu === 'comfort'} onClick={() => setMenu(menu === 'comfort' ? 'none' : 'comfort')}><Icon name="sliders" size={20} /></button>
           {menu === 'comfort' && <ComfortMenu />}
         </div>
-        <div className="menu user-menu">
-          <button type="button" className="user-menu__btn" aria-label={c.me.name.trim() ? `${c.me.name.trim()}: your profile and settings` : 'Your profile and settings'} aria-expanded={menu === 'user'} aria-haspopup="menu" onClick={() => setMenu(menu === 'user' ? 'none' : 'user')}>
+        {!c.signedIn && <a className="btn btn--small header-signin" href={hrefs.signin(route.name === 'signin' || route.name === 'signup' ? '' : window.location.hash.replace(/^#/, ''))}>Sign in</a>}
+        <div className={`menu user-menu${c.signedIn ? '' : ' user-menu--guest'}`}>
+          <button type="button" className="user-menu__btn" aria-label={!c.signedIn ? 'Guest menu' : c.me.name.trim() ? `${c.me.name.trim()}: your profile and settings` : 'Your profile and settings'} aria-expanded={menu === 'user'} aria-haspopup="menu" onClick={() => setMenu(menu === 'user' ? 'none' : 'user')}>
             <Avatar user={c.me} size={32} />
-            <span className="user-menu__name">{c.displayName()}</span>
+            {c.signedIn && <span className="user-menu__name">{c.displayName()}</span>}
           </button>
           {menu === 'user' && <UserMenu route={route} onNavigate={close} />}
         </div>

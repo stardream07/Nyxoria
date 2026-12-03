@@ -25,8 +25,18 @@ export function UserChip({ id }: { id: string }) {
   );
 }
 
+/** What a guest sees in place of an action that needs an account. */
+export function GuestAction({ label, small }: { label: string; small?: boolean }) {
+  return (
+    <a className={`btn btn--ghost${small ? ' btn--small' : ''}`} href={hrefs.signin(window.location.hash.replace(/^#/, '') || '/')} title="Sign in first">
+      {label}
+    </a>
+  );
+}
+
 export function FollowButton({ kind, id, small }: { kind: 'authors' | 'stories' | 'fandoms'; id: string; small?: boolean }) {
-  const { isFollowing, toggleFollow, meId, isBlocked } = useCommunity();
+  const { isFollowing, toggleFollow, meId, isBlocked, signedIn } = useCommunity();
+  if (!signedIn) return <GuestAction small={small} label={kind === 'stories' ? 'Sign in to subscribe' : kind === 'authors' ? 'Sign in to follow' : 'Sign in to follow fandom'} />;
   if (kind === 'authors' && (id === meId || isBlocked(id))) return null;
   const on = isFollowing(kind, id);
   const label = kind === 'stories' ? (on ? '✓ Subscribed' : '+ Subscribe') : on ? '✓ Following' : kind === 'authors' ? '+ Follow author' : '+ Follow fandom';
@@ -38,7 +48,8 @@ export function FollowButton({ kind, id, small }: { kind: 'authors' | 'stories' 
 }
 
 export function MessageButton({ userId, small }: { userId: string; small?: boolean }) {
-  const { canMessage, startConversation, meId } = useCommunity();
+  const { canMessage, startConversation, meId, signedIn } = useCommunity();
+  if (!signedIn) return <GuestAction small={small} label="Sign in to message" />;
   if (userId === meId) return null;
   const check = canMessage(userId);
   return (
@@ -58,8 +69,8 @@ export function MessageButton({ userId, small }: { userId: string; small?: boole
 }
 
 export function BlockButton({ userId }: { userId: string }) {
-  const { isBlocked, toggleBlock, meId, displayName } = useCommunity();
-  if (userId === meId) return null;
+  const { isBlocked, toggleBlock, meId, displayName, signedIn } = useCommunity();
+  if (userId === meId || !signedIn) return null;
   const on = isBlocked(userId);
   return (
     <button

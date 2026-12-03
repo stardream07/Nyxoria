@@ -9,6 +9,7 @@ import { Threshold } from './pages/Threshold';
 import { WingPage } from './pages/Wings';
 import { DiscoveryWatcher, RoomPage, ShelfPage } from './pages/Rooms';
 import { hrefs, useRoute } from './router';
+import { SignInGate } from './components/SignInGate';
 import { AppProvider, useApp } from './store';
 
 /**
@@ -25,6 +26,7 @@ const PAGES = {
   fandoms: () => import('./pages/Fandoms'),
   reader: () => import('./pages/Reader'),
   write: () => import('./pages/Write'),
+  auth: () => import('./pages/Auth'),
 };
 /**
  * One promise per page chunk. Once it resolves it is marked fulfilled, which React's use() reads synchronously,
@@ -72,6 +74,8 @@ const FandomPage = lazyPage(PAGES.fandoms, 'FandomPage');
 const Reader = lazyPage(PAGES.reader, 'Reader');
 const StoryHome = lazyPage(PAGES.reader, 'StoryHome');
 const Write = lazyPage(PAGES.write, 'Write');
+const SignInPage = lazyPage(PAGES.auth, 'SignInPage');
+const SignUpPage = lazyPage(PAGES.auth, 'SignUpPage');
 
 function Opening() {
   return (
@@ -106,6 +110,8 @@ const SECTION: Record<string, string> = {
   babel: 'hall',
   lex: 'hall',
   lexnew: 'commons',
+  signin: 'hall',
+  signup: 'hall',
   notfound: 'hall',
 };
 
@@ -195,19 +201,19 @@ function Shell() {
       page = <LibraryPage tab={route.tab} />;
       break;
     case 'following':
-      page = <FollowingPage tab={route.tab} />;
+      page = <SignInGate action="follow writers and fandoms" title="Sign in to see who you follow"><FollowingPage tab={route.tab} /></SignInGate>;
       break;
     case 'inbox':
-      page = <InboxPage key={route.id ?? 'list'} id={route.id} />;
+      page = <SignInGate action="read and send messages" title="Sign in to open your inbox"><InboxPage key={route.id ?? 'list'} id={route.id} /></SignInGate>;
       break;
     case 'notifications':
-      page = <NotificationsPage tab={route.tab} />;
+      page = <SignInGate action="see your notifications" title="Sign in to see notifications"><NotificationsPage tab={route.tab} /></SignInGate>;
       break;
     case 'studio':
-      page = <Atelier key={route.id ?? 'home'} storyId={route.id} />;
+      page = <SignInGate action="dress stories in the Atelier" title="Sign in to open the Atelier"><Atelier key={route.id ?? 'home'} storyId={route.id} /></SignInGate>;
       break;
     case 'write':
-      page = <Write key={route.id ?? 'list'} id={route.id} />;
+      page = <SignInGate action="write and post stories" title="Sign in to write"><Write key={route.id ?? 'list'} id={route.id} /></SignInGate>;
       break;
     case 'community':
       page = <CommunityPage key={nonce} tab={route.tab} query={route.query} />;
@@ -231,7 +237,7 @@ function Shell() {
       page = <ArtPage key={`${route.id}|${meId}`} id={route.id} />;
       break;
     case 'artform':
-      page = <ArtForm key={`${route.id ?? 'new'}|${meId}`} id={route.id} />;
+      page = <SignInGate action="share your artwork" title="Sign in to share artwork"><ArtForm key={`${route.id ?? 'new'}|${meId}`} id={route.id} /></SignInGate>;
       break;
     case 'babel':
       page = <BabelPage key={route.query} query={route.query} />;
@@ -240,7 +246,13 @@ function Shell() {
       page = <LexPage key={`${route.id}|${meId}`} id={route.id} />;
       break;
     case 'lexnew':
-      page = <LexForm key={`${route.query}|${meId}`} query={route.query} />;
+      page = <SignInGate action="add a word to the cabinet" title="Sign in to add a word"><LexForm key={`${route.query}|${meId}`} query={route.query} /></SignInGate>;
+      break;
+    case 'signin':
+      page = <SignInPage key={route.query} query={route.query} />;
+      break;
+    case 'signup':
+      page = <SignUpPage key={route.query} query={route.query} />;
       break;
     default:
       page = (

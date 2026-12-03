@@ -4,7 +4,8 @@ import { uid, type TextRange } from '../design';
 import { hrefs } from '../router';
 import { Icon } from './Icon';
 import type { Story } from '../types';
-import { Avatar } from './Social';
+import { SignInNote } from './SignInGate';
+import { Avatar, GuestAction } from './Social';
 
 const MAX_LEN = 4000;
 export const when = (t: number) => new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
@@ -29,8 +30,9 @@ export function Reactions({ storyId }: { storyId: string }) {
 
 /** Story bookmark with an optional note; "recommend" puts it on the public recommendations shelf. */
 export function BookmarkStory({ story }: { story: Story }) {
-  const { library, setMark, collections, toggleInCollection, saveCollection, meId } = useCommunity();
+  const { library, setMark, collections, toggleInCollection, saveCollection, meId, signedIn } = useCommunity();
   const mark = library.marks[story.id];
+  if (!signedIn) return <GuestAction label="Sign in to bookmark" />;
   const mine = collections.filter((c) => c.ownerId === meId);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<StoryMark>(mark ?? { at: Date.now(), note: '', rec: false, private: false });
@@ -77,9 +79,10 @@ export function BookmarkStory({ story }: { story: Story }) {
 }
 
 export function ReportButton({ kind, targetId, reviewerId, storyId, label = 'Report' }: { kind: ReportKind; targetId: string; reviewerId?: string; storyId?: string; label?: string }) {
-  const { report, myReports } = useCommunity();
+  const { report, myReports, signedIn } = useCommunity();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
+  if (!signedIn) return null;
   const filed = myReports.some((r) => r.targetId === targetId);
   if (filed) return <span className="hint">Reported</span>;
   if (!open) return <button type="button" className="link-btn" onClick={() => setOpen(true)}>{label}</button>;
@@ -99,7 +102,13 @@ export function ReportButton({ kind, targetId, reviewerId, storyId, label = 'Rep
   );
 }
 
-export function Composer({ onPost, label = 'Comment', placeholder, quote, onCancel, compact }: { onPost: (text: string) => void; label?: string; placeholder?: string; quote?: string; onCancel?: () => void; compact?: boolean }) {
+export function Composer(props: { onPost: (text: string) => void; label?: string; placeholder?: string; quote?: string; onCancel?: () => void; compact?: boolean }) {
+  const { signedIn } = useCommunity();
+  if (!signedIn) return <SignInNote action="comment" compact={props.compact} />;
+  return <SignedInComposer {...props} />;
+}
+
+function SignedInComposer({ onPost, label = 'Comment', placeholder, quote, onCancel, compact }: { onPost: (text: string) => void; label?: string; placeholder?: string; quote?: string; onCancel?: () => void; compact?: boolean }) {
   const { me, meId, displayName } = useCommunity();
   const [text, setText] = useState('');
   const [error, setError] = useState('');

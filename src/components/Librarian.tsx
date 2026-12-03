@@ -47,6 +47,8 @@ const GREETINGS: Record<Route['name'], string[]> = {
   babel: ['Every word in these drawers was written by a reader.', 'A connection shows what is close, never what is the same.'],
   lex: ['If you know this word differently, add your voice.'],
   lexnew: ['Explain it as you would to a friend.'],
+  signin: ['Your name is already in the ledger, I expect.', 'Judges, your keys are on the card.'],
+  signup: ['Ink on the line, and the doors open.'],
   notfound: ['That shelf seems to be empty.'],
 };
 
