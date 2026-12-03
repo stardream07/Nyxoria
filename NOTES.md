@@ -62,6 +62,52 @@ The Monkey's Paw (Jacobs, 1902), Alice's Adventures in Wonderland (Carroll, 1865
 - The local "me" profile is the curator (`ownerId: "me"`) and moderates comments on these books, as with Dreams.
   Looks for each book are in `appearance.json` / `design.json` like any other story and can be changed in the Atelier.
 
+## Lighting, entrance, wings and hidden rooms
+- Twilight is the default (`:root`); daylight is `html[data-theme="daylight"]`. Story pages tint the header with the
+  story's own colours (`--room-*`). Both modes are contrast-checked (WCAG AA) on every main page.
+- The doorway entrance (`components/Entrance.tsx`) plays on the Threshold once (`kindly.entrance.v1`), or every visit,
+  or never (Comfort menu). It is skippable and fades under reduced motion.
+- Wings (`pages/Wings.tsx`): fandoms, genre halls, new arrivals, rare books, curated shelves, author studies.
+- Hidden rooms (`content/rooms.ts`, `pages/Rooms.tsx`), saved per profile in `library.discoveries`:
+  the Lamplighter's Room (the flickering lantern on the Threshold), the Gothic Stair (finish 3 rare books), and
+  the Translators' Alcove (follow a Babel Cabinet connection into another language).
+
+## Effects, drawings and AI review
+- Three ways to bring a story to life (Write step 5 and the Atelier): let AI or the rule-based helper suggest,
+  start from a starter set, or make it yourself (effect maker with shapes, motions and colours, describe-in-words,
+  uploads, and a drawing pad for sprites and illustrations).
+- `atelier/SuggestionReview.tsx`: every suggestion is previewed on a copy and accepted or rejected one by one or all
+  at once; edits keep their origin label. `useLookHistory` gives 30 undo steps for a story's whole look and design.
+
+## Fandoms, ships and ship names
+- `content/fandomSeed.ts`: 209 fandoms (merged with the original catalog in `taxonomy.ts`), ships per fandom with
+  common ship names (`"A/B = Nickname"`), and grouped genre/AU/trope/theme tags. Cleaning notes are at the top of
+  the file (duplicates merged, a typo fixed, one adult/parent-figure pairing not pre-filled).
+- `Fandom.shipNames` maps a relationship to its nicknames. Local additions (`kindly.fandoms.v1`) merge over the
+  bundled list. Ship names are searchable in the fandom library, the Write and profile pickers (Enter on "Drarry"
+  picks the ship) and the archive search. `User.ships` holds a profile's favourite ships.
+
+## Gallery
+- Readers' art (`db.art`) with required descriptions, ratings, warnings, spoiler veils, owner-only edits, likes,
+  comments and reports. Mature and explicit art is veiled unless the reader turns that off.
+- Public-domain plates (`content/gallery/index.ts`) are merged in at read time and never stored. Each credits its
+  artist, first publication, scan holder, licence (read from its Commons page) and what was changed.
+
+## Babel Cabinet and glossary notes
+- `content/lexicon.ts` and `db.lexicon` / `db.lexLinks`: entries with one shared summary (revisions kept; restoring
+  adds a new revision), voices owned by their writers (helpful marks, reports), and connections that require a note
+  on how the words differ. Search ignores tone marks ("shizun" finds 师尊).
+- `glossary.ts` and `StoryDesign.glossary`: writers' notes on words in a story, optionally linked to a cabinet entry.
+  `ChapterView` marks each word where it first appears in a chapter (the text itself is unchanged) and opens a
+  popover (Enter, Escape, focus returns to the word). Notes show in distraction-free mode; readers can turn them off.
+  AI help (`gloss` task) sends only the word and its sentence.
+
+## Performance
+Pages beyond the Threshold, wings and stacks load as their own chunks (`App.tsx`) and are fetched in the background
+once the first page is up. Main bundle: 318 KB (98 KB gzipped), down from 766 KB. The public-domain book text stays a
+separate 695 KB chunk loaded after first render; it is the one chunk Vite still warns about, and it is never on the
+critical path.
+
 ## Verified (Playwright, Nov 30 2026)
 95 checks for navigation, social, inbox, notifications, library, paragraph/range comments, moderation,
 blocking, narrative layers, Atelier range attach, reduced motion and mobile; 24 regression checks for earlier
@@ -69,6 +115,12 @@ features. AI path was tested earlier against a mock OpenAI-compatible server.
 Dec 1 2026: 37 checks for the public-domain library (catalog, shelf filter, source notes, verse and footnotes,
 passage comments on a book, Atelier shelf, cold deep links); all 95 + 24 earlier checks still pass.
 
+Dec 3 2026: 699 checks in 21 suites, all passing. They include axe-core (WCAG 2.1 A and AA rules) on 19 pages in
+both lighting modes, contrast on every main page, and a sweep at 390, 768, 1024 and 1440 px in both modes with no
+sideways overflow and no gap under the footer.
+
 ## Limits
 - Single device, no accounts or sync. "Popular" counts activity from profiles on this device.
-- The brief arrived cut off after "Visual interruptions"; anything after that isn't built yet.
+- Babel Cabinet voices and connections on the demo entries are written as the demo profiles, like the demo stories.
+- The fandom and ship list is a curated demo seed, not a live AO3 tag export.
+- AI features need a configured OpenAI-compatible service; without one, only labelled rule-based help is offered.

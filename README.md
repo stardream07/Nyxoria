@@ -1,9 +1,27 @@
 # Nyxoria
 
-A fanfiction archive where every story builds its own world. Writers dress their stories with palettes,
-particle effects, illustrations and narrative layers; readers can always set the decoration aside.
-Passage-level comments, follows, messages, a public-domain library and an AI-assisted design studio
-(the Atelier) are included.
+A fan fiction archive laid out as a labyrinth of books, lit for twilight by default (with a daylight option).
+Every story can build its own world: writers dress their stories with palettes, particle effects, illustrations
+and narrative layers, and readers can always set the decoration aside.
+
+What's inside:
+
+- **The Threshold and its wings**: a doorway entrance (skippable, shown once unless you choose otherwise), wings for
+  fandoms, genres, new arrivals, rare books, curated shelves and author studies, and hidden rooms found by reading
+  and exploring.
+- **Reading Room**: immersive or distraction-free reading, passage and word-level comments, bookmarks, and glossary
+  notes on words writers explain.
+- **Write and the Atelier**: a five-step writing flow, then a design studio for palettes, covers, chapter motion,
+  narrative layers, custom particle effects, drawings and glossary notes, with undo and redo.
+- **Fandom library**: 209 well-known fandoms on nine shelves with their famous ships and ship names (search
+  "Drarry" or "Destiel"). Readers add their own fandoms, characters, ships and ship names, and list favourite ships
+  on their profile.
+- **The Gallery**: fan art shared by readers, beside public-domain illustrations from the rare books. Every
+  picture has a description; spoilers and mature art are veiled until the reader chooses to look.
+- **The Babel Cabinet**: a community lexicon of words from Chinese, Korean, Japanese and English fan fiction. Each
+  word has one shared summary (every revision kept) and individual voices underneath, plus connections across
+  languages that always say how the words differ.
+- **Community**: profiles, follows, messages, notifications, discussions, reports, blocking and moderation.
 
 Built with Vite, React 19 and TypeScript. There is no backend yet: stories, designs, comments, follows and
 uploaded images are saved in your browser (localStorage and IndexedDB). Several local profiles can share
@@ -28,9 +46,17 @@ Copy `.env.example` to `.env` and fill in an OpenAI-compatible key and model ids
 (`server/ai.mjs`). Without a key, the app offers clearly labelled rule-based suggestions instead, and it never
 pretends an image or suggestion came from a model.
 
+AI never changes a writer's work on its own. Every suggestion is previewed on a copy, labelled "AI-suggested",
+and applied only when the writer accepts it (all at once or one by one). Accepted suggestions the writer edits
+stay labelled "AI-suggested, edited by you"; glossary notes written with AI help say "AI-assisted, written by…".
+
 ## Content
 
 - Demo fan works in `src/content/stories.json` and `src/content/text/`.
 - Public-domain books in `src/content/library/`, converted from Standard Ebooks editions (CC0).
+- Public-domain engravings, botanical plates and gallery illustrations from Wikimedia Commons, each credited with
+  its source file and licence on the Credits page (`#/credits`).
+- The fandom, ship and genre list in `src/content/fandomSeed.ts` is a curated demo list with AO3-style names. It was
+  not checked against AO3's live canonical tags.
 
 More detail on the architecture is in `NOTES.md`.
