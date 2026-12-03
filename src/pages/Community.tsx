@@ -44,6 +44,7 @@ const ACTIVITY_TEXT: Record<string, string> = {
   reaction: 'reacted to',
   art: 'shared fan art',
   lexicon: 'wrote in the Babel Cabinet about',
+  kudos: 'left kudos on',
 };
 
 export function CommunityPage({ tab: raw, query }: { tab?: string; query: string }) {

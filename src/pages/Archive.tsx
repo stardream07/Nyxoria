@@ -4,10 +4,13 @@ import { BookCover } from '../components/Art';
 import { Engraving } from '../components/Nyx';
 import { RatingBadge, Spoiler, Summary, authorName, isSpoiler } from '../components/StoryMeta';
 import { nicknamesFor } from '../fandomPickers';
+import { WorkStats } from '../components/Kudos';
+import { TrackerLink } from '../components/Tracker';
+import { trackerFor } from '../tracker';
 import { hrefs } from '../router';
 import { useApp } from '../store';
 import { CATEGORIES, RATINGS, STATUS_LABELS, ratingInfo, uniqueSorted } from '../taxonomy';
-import { formatCount, storyWords } from '../text';
+import { storyWords } from '../text';
 import type { Category, Rating, Story } from '../types';
 
 type SortKey = 'updated' | 'published' | 'popular' | 'bookmarks' | 'comments' | 'words' | 'title';
@@ -131,9 +134,8 @@ function TriChips({ facet, counts, f, cycle, spoilers }: { facet: Facet; counts:
 
 function Volume({ story, onPick }: { story: Story; onPick: (k: Facet, v: string) => void }) {
   const { getDesign } = useApp();
-  const { library, commentCount, readerCount, bookmarkCount } = useCommunity();
+  const { library, readerCount, hasKudos } = useCommunity();
   const { reactions, marks } = library;
-  const words = storyWords(story);
   const p = library.progress[story.id];
   const idx = p ? story.chapters.findIndex((c) => c.id === p.chapterId) : -1;
   const tags = [...story.relationships.map((v) => ['rel', v] as const), ...story.characters.map((v) => ['char', v] as const), ...story.tags.map((v) => ['tag', v] as const)];
@@ -180,18 +182,17 @@ function Volume({ story, onPick }: { story: Story; onPick: (k: Facet, v: string)
             {tags.length > 7 && <button type="button" className="link-btn" onClick={() => setMore(!more)}>{more ? 'fewer' : `+${tags.length - 7} more`}</button>}
           </p>
         )}
+        <WorkStats story={story} className="volume__numbers" />
         <p className="volume__stats">
           <span>{STATUS_LABELS[story.status]}</span>
-          <span>{story.chapters.length} {story.chapters.length === 1 ? 'chapter' : 'chapters'}</span>
-          <span>{formatCount(words)} words</span>
           {readerCount(story.id) > 0 && <span>{readerCount(story.id)} {readerCount(story.id) === 1 ? 'reader' : 'readers'}</span>}
+          {hasKudos(story.id) && <span>you left kudos</span>}
           {(reactions[story.id]?.length ?? 0) > 0 && <span>you reacted</span>}
-          {marks[story.id] ? <span>bookmarked by you</span> : bookmarkCount(story.id) > 0 && <span>{bookmarkCount(story.id)} bookmarks</span>}
-          {commentCount(story.id) > 0 && <span>{commentCount(story.id)} comments</span>}
+          {marks[story.id] && <span>bookmarked by you</span>}
         </p>
         <div className="volume__actions">
-          <a className="btn btn--small" href={hrefs.story(story.id, 1)}>Read</a>
-          {idx >= 0 && <a className="btn btn--ghost btn--small" href={hrefs.story(story.id, idx + 1, p.pct)}>Continue</a>}
+          {idx >= 0 ? <TrackerLink story={story} /> : <a className="btn btn--small" href={hrefs.story(story.id, 1)}>Read</a>}
+          {idx >= 0 && !trackerFor(story, library) && <a className="btn btn--small" href={hrefs.story(story.id, 1)}>Read again</a>}
           <a className="btn btn--ghost btn--small" href={hrefs.landing(story.id)}>Story page</a>
         </div>
       </div>

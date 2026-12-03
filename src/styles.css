@@ -1869,3 +1869,26 @@ html[data-theme="daylight"] .wing-head__art .engraving { opacity: 0.3; }
 .signin-note--compact { font-size: 0.84rem; }
 .signin-gate .row--center { justify-content: center; }
 @media (max-width: 44rem) { .header-signin { padding-inline: 0.6rem; } }
+
+/* Kudos and AO3-style work statistics */
+.kudos { display: grid; gap: 0.4rem; justify-items: start; margin: 1rem 0; }
+.kudos__btn { display: inline-flex; align-items: center; gap: 0.4rem; }
+.kudos__btn.is-on { opacity: 1; }
+.kudos__list { margin: 0; font: 0.88rem/1.7 var(--sans); }
+.kudos__list .user-chip { vertical-align: middle; display: inline-flex; flex-wrap: nowrap; }
+.kudos__label { color: var(--text-soft); }
+.room .kudos__label { color: inherit; opacity: 0.85; }
+.kudos__list { max-width: 100%; overflow-wrap: anywhere; }
+.kudos__list .user-chip { max-width: 100%; }
+.kudos__guest { margin: 0; }
+.work-stats { display: flex; flex-wrap: wrap; gap: 0.15rem 1rem; margin: 0.4rem 0; font: 0.8rem var(--sans); }
+.work-stats div { display: flex; gap: 0.25rem; }
+.work-stats dt { color: var(--text-soft); }
+.work-stats dd { margin: 0; font-weight: 600; }
+.room .work-stats dt { color: inherit; opacity: 0.8; }
+.volume__numbers { margin: 0.6rem 0 0.2rem; }
+
+/* Chapter tracker */
+.tracker { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin-top: 0.4rem; }
+.tracker__new { font: 700 0.68rem var(--sans); letter-spacing: 0.08em; text-transform: uppercase; padding: 0.18rem 0.5rem; border-radius: 2px; background: var(--wine); color: #fff4ec; }
+html[data-theme="daylight"] .tracker__new { background: #7a2e3f; }

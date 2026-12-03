@@ -69,7 +69,7 @@ export interface Conversation {
   messages: Message[];
   lastRead: Record<string, number>;
 }
-export type NotificationKind = 'chapter' | 'story' | 'reply' | 'para-reply' | 'comment' | 'follower' | 'announcement' | 'message' | 'story-update' | 'report' | 'art' | 'lexicon';
+export type NotificationKind = 'chapter' | 'story' | 'reply' | 'para-reply' | 'comment' | 'follower' | 'announcement' | 'message' | 'story-update' | 'report' | 'art' | 'lexicon' | 'kudos';
 export interface Notification {
   id: string;
   userId: string;
@@ -202,7 +202,7 @@ export interface Library {
   /** Fan art this profile liked (art id → when). */
   artLikes: Record<string, number>;
 }
-export type ActivityKind = 'comment' | 'rec' | 'follow' | 'collection' | 'publish' | 'chapter' | 'announce' | 'thread' | 'reaction' | 'art' | 'lexicon';
+export type ActivityKind = 'comment' | 'rec' | 'follow' | 'collection' | 'publish' | 'chapter' | 'announce' | 'thread' | 'reaction' | 'art' | 'lexicon' | 'kudos';
 export interface Activity {
   id: string;
   userId: string;
@@ -238,6 +238,14 @@ export interface DB {
   /** The Babel Cabinet: entries and the connections between them. */
   lexicon: LexEntry[];
   lexLinks: LexLink[];
+  /** Kudos: one per account per work, or one per browser for guests. */
+  kudos: Kudos[];
+}
+export interface Kudos {
+  storyId: string;
+  userId?: string;
+  guestId?: string;
+  at: number;
 }
 
 export const ME_ID = 'me';
@@ -252,7 +260,7 @@ export const newUser = (id: string, name: string, extra: Partial<User> = {}): Us
 function initialDB(): DB {
   const db: DB = {
     v: 3, current: ME_ID, users: {}, follows: {}, blocks: {}, conversations: [], notifications: [], announcements: [], comments: [],
-    reports: [], threads: [], collections: [], library: {}, activity: [], storySettings: {}, art: [], lexicon: [], lexLinks: [],
+    reports: [], threads: [], collections: [], library: {}, activity: [], storySettings: {}, art: [], lexicon: [], lexLinks: [], kudos: undefined as unknown as Kudos[],
   };
   const lex = seedLexicon();
   db.lexicon = lex.entries;
@@ -294,12 +302,33 @@ function initialDB(): DB {
   return db;
 }
 
+/** Kudos from the demo profiles on each other's demo stories (only for profiles that exist). */
+function seedKudos(db: DB): Kudos[] {
+  const t0 = Date.parse('2026-11-26T12:00:00Z');
+  const given: [string, string[]][] = [
+    ['angel-lantern-room', ['hollyhock', 'inkwell', 'ilios']],
+    ['tea-for-the-recently-deceased', ['wren', 'hollyhock']],
+    ['what-the-dust-remembers', ['hollyhock', 'wren', 'inkwell']],
+    ['small-garden-after-rain', ['ilios', 'wren']],
+  ];
+  return given.flatMap(([storyId, who], i) => who.filter((u) => db.users[u]).map((userId, j) => ({ storyId, userId, at: t0 - (i * 3 + j) * 3_600_000 })));
+}
+
 /** Judge accounts and usernames for the demo profiles. Runs on every load, so older saves get them too. */
 function seedAccounts(db: DB) {
   if (!db.users.judge) {
     db.users.judge = newUser('judge', 'Judge', { bio: 'Visiting the archive for Kiroween. Reads by lamplight.', accent: '#3f6f6a', joined: Date.parse('2026-12-01T12:00:00Z') });
-    db.library.judge = emptyLibrary();
-    db.follows.judge = emptyFollows();
+    // A work in progress the judge read in October; its second chapter arrived in November (the chapter tracker shows it).
+    const read = Date.parse('2026-10-28T20:00:00Z');
+    db.library.judge = {
+      ...emptyLibrary(),
+      progress: { 'tea-for-the-recently-deceased': { chapterId: 'c1', pct: 1, done: ['c1'], at: read } },
+      history: [{ storyId: 'tea-for-the-recently-deceased', chapterId: 'c1', at: read }],
+      reads: { 'tea-for-the-recently-deceased': 1 },
+      seen: { 'tea-for-the-recently-deceased': read },
+      marks: { 'tea-for-the-recently-deceased': { at: read, note: 'Waiting for chapter two.', rec: false, private: true } },
+    };
+    db.follows.judge = { ...emptyFollows(), stories: ['tea-for-the-recently-deceased'] };
   }
   const handles: Record<string, string> = { judge: 'judge', wren: 'wren', ilios: 'ilios', inkwell: 'inkwell', hollyhock: 'hollyhock' };
   for (const [id, h] of Object.entries(handles)) {
@@ -330,6 +359,8 @@ function normalize(db: DB): DB {
   }
   if (!Array.isArray(db.lexLinks)) db.lexLinks = [];
   seedAccounts(db);
+  // Demo kudos are seeded once, for new and older saves alike.
+  if (!Array.isArray(db.kudos)) db.kudos = seedKudos(db);
   return db;
 }
 
@@ -454,6 +485,13 @@ export interface SocialState {
   bookmarkCount: (storyId: string) => number;
   commentCount: (storyId: string) => number;
   readerCount: (storyId: string) => number;
+  /** Visits across every profile on this device (guests included). */
+  hitCount: (storyId: string) => number;
+  /** Who left kudos: signed-in names, and how many guests. */
+  kudosFor: (storyId: string) => { users: string[]; guests: number; total: number };
+  hasKudos: (storyId: string) => boolean;
+  /** Leaves kudos once. Returns false if already given (or it's the reader's own work). */
+  giveKudos: (story: Story) => boolean;
 }
 
 const Ctx = createContext<SocialState | null>(null);
@@ -469,6 +507,15 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const db = useMemo(() => normalize(structuredClone(raw)), [raw]);
+  // Guests leave kudos once per browser.
+  const [guestId] = useState(() => {
+    let g = window.localStorage.getItem('kindly.guest.v1');
+    if (!g) {
+      g = uid('g');
+      window.localStorage.setItem('kindly.guest.v1', g);
+    }
+    return g;
+  });
   const signedIn = !!session.userId && !!db.users[session.userId];
   // Guests act through the local "me" profile for reading progress, but can't post as it.
   const meId = signedIn ? session.userId! : ME_ID;
@@ -976,6 +1023,27 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
     bookmarkCount: (sid) => allLibs.filter((l) => l.marks[sid]).length + db.collections.filter((c) => c.storyIds.includes(sid)).length,
     commentCount: (sid) => db.comments.filter((c) => c.storyId === sid && !c.deleted && !c.hidden).length,
     readerCount: (sid) => allLibs.filter((l) => (l.reads[sid] ?? 0) > 0).length,
+    hitCount: (sid) => allLibs.reduce((n, l) => n + (l.reads[sid] ?? 0), 0),
+    kudosFor: (sid) => {
+      const list = db.kudos.filter((k) => k.storyId === sid);
+      const users = list.filter((k) => k.userId && db.users[k.userId] && !blocked(db, meId, k.userId)).map((k) => k.userId!);
+      const guests = list.filter((k) => !k.userId).length;
+      return { users, guests, total: users.length + guests };
+    },
+    hasKudos: (sid) => db.kudos.some((k) => k.storyId === sid && (signedIn ? k.userId === meId : k.guestId === guestId)),
+    giveKudos: (story) => {
+      const sid = story.id;
+      const author = ownerOf(story);
+      if (signedIn && author === meId) return false;
+      if (db.kudos.some((k) => k.storyId === sid && (signedIn ? k.userId === meId : k.guestId === guestId))) return false;
+      mutate((d) => {
+        d.kudos.push(signedIn ? { storyId: sid, userId: meId, at: now() } : { storyId: sid, guestId, at: now() });
+        const who = signedIn ? userName(d, meId) : 'A guest';
+        push(d, author, { kind: 'kudos', actorId: signedIn ? meId : undefined, text: `${who} left kudos on ${story.title}.`, href: `#/story/${encodeURIComponent(sid)}` });
+        if (signedIn) log(d, { kind: 'kudos', storyId: sid });
+      });
+      return true;
+    },
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

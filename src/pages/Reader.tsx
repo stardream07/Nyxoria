@@ -5,6 +5,7 @@ import { ChapterView, type Annotations } from '../components/ChapterView';
 import { BookmarkStory, CommentTree, Comments, Discussions, ParagraphPanel, Reactions, when } from '../components/CommunityPanel';
 import { Icon } from '../components/Icon';
 import { useGlossaryEntries } from '../components/Glossary';
+import { KudosBox, WorkStats } from '../components/Kudos';
 import { FollowButton } from '../components/Social';
 import { StoryLanding } from '../components/StoryLanding';
 import { LibraryLoading, authorName } from '../components/StoryMeta';
@@ -13,7 +14,7 @@ import { AMBIENCES } from '../design';
 import { paragraphIds, resolveParagraph, resolveRange } from '../narrative';
 import { hrefs } from '../router';
 import { resolveTheme, useApp } from '../store';
-import { formatCount, parseChapter, storyWords } from '../text';
+import { parseChapter } from '../text';
 import { FONTS, focusTheme, ownColorsTheme, themeVars } from '../themes';
 import type { CleanTone, ReaderFont, ReaderPrefs, Story, ThemeSettings } from '../types';
 
@@ -223,11 +224,10 @@ export function StoryHome({ storyId, thread }: { storyId: string; thread?: strin
             <a className="btn btn--begin" href={hrefs.story(story.id, lastIdx >= 0 ? lastIdx + 1 : 1, lastIdx >= 0 ? p.pct : undefined)}>
               {lastIdx >= 0 ? `Continue chapter ${lastIdx + 1}` : 'Begin reading'} <Icon name="arrow-right" size={18} />
             </a>
-            <p className="room-begin__meta">
-              {story.chapters.length} {story.chapters.length === 1 ? 'chapter' : 'chapters'} · {formatCount(storyWords(story))} words
-              {lastIdx >= 0 && ` · you stopped in ${story.chapters[lastIdx].title ?? `chapter ${lastIdx + 1}`}`}
-            </p>
+            <WorkStats story={story} />
+            {lastIdx >= 0 && <p className="room-begin__meta">You stopped in {story.chapters[lastIdx].title ?? `chapter ${lastIdx + 1}`}.</p>}
           </div>
+          <KudosBox story={story} />
           <div className="room-actions">
             <FollowButton kind="stories" id={story.id} />
             {story.authorId && <FollowButton kind="authors" id={story.authorId} />}
@@ -562,6 +562,7 @@ export function Reader({ storyId, chapterNumber, at, para, comment }: { storyId:
 
       <div className="room__foot">
         {nav}
+        <KudosBox story={story} />
         <div className="room-actions">
           <Reactions storyId={story.id} />
           <BookmarkStory story={story} />

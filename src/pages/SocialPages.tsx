@@ -4,6 +4,8 @@ import { BookCover } from '../components/Art';
 import { ReportButton, when } from '../components/CommunityPanel';
 import { Avatar, BlockButton, FollowButton, UserChip } from '../components/Social';
 import { authorName } from '../components/StoryMeta';
+import { TrackerLink } from '../components/Tracker';
+import { trackerFor } from '../tracker';
 import { uid } from '../design';
 import { DiscoveriesList } from './Rooms';
 import { hrefs } from '../router';
@@ -34,6 +36,7 @@ function Shelf({ items, empty }: { items: { story: Story; meta?: React.ReactNode
             <p className="lib-item__title"><a href={hrefs.landing(story.id)}>{story.title}</a></p>
             <p className="muted">by {authorName(story)} · {story.fandoms.join(', ')}</p>
             {meta}
+            <TrackerLink story={story} />
           </div>
           {actions && <div className="lib-item__actions">{actions}</div>}
         </li>
@@ -83,12 +86,7 @@ export function LibraryPage({ tab: raw }: { tab?: string }) {
                 {bar(((x!.i + x!.p.pct) / s.chapters.length))} Last read: {s.chapters[x!.i]?.title ?? `Chapter ${x!.i + 1}`} ({x!.i + 1} of {s.chapters.length}), {when(x!.p.at)}
               </p>
             ),
-            actions: (
-              <>
-                <a className="btn btn--small" href={hrefs.story(s.id, x!.i + 1, x!.p.pct)}>Continue</a>
-                <button type="button" className="link-btn link-btn--danger" onClick={() => remove(s)}>Remove</button>
-              </>
-            ),
+            actions: <button type="button" className="link-btn link-btn--danger" onClick={() => remove(s)}>Remove</button>,
           }))}
         />
       )}
@@ -213,6 +211,7 @@ export function FollowingPage({ tab: raw }: { tab?: string }) {
           {u.isNew && <span className="pill pill--new">New</span>}
           <a href={hrefs.story(u.story.id, u.index + 1)}><strong>{u.story.title}</strong>: {u.chapter.title ?? `Chapter ${u.index + 1}`}</a>
           <span className="muted"> · {authorName(u.story)} · {u.at ? when(u.at) : 'undated'}</span>
+          {trackerFor(u.story, c.library)?.index === u.index && <> <TrackerLink story={u.story} /></>}
         </>
       ),
     })),
@@ -418,6 +417,7 @@ const KIND_LABEL: Record<NotificationKind, string> = {
   report: 'Report',
   art: 'Fan art',
   lexicon: 'Babel Cabinet',
+  kudos: 'Kudos',
 };
 const FILTERS = { all: 'All', unread: 'Unread', replies: 'Replies', stories: 'Stories', social: 'People', moderation: 'Moderation' } as const;
 type Filter = keyof typeof FILTERS;
