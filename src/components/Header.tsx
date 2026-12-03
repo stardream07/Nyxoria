@@ -64,6 +64,7 @@ function ComfortMenu() {
           ['interactive', 'Interactive moments'],
           ['audio', 'Ambient sound'],
           ['transitions', 'Page transitions'],
+          ['glossary', 'Glossary notes on words in stories'],
           ['librarian', 'The librarian'],
           ['atmosphere', 'Drifting light on archive pages'],
         ] as const

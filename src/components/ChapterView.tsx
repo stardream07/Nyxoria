@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { useAsset } from '../assets';
 import { fxHash } from '../customFx';
 import type { AmbienceKey, NarrativeLayer, StoryDesign, TextRange } from '../design';
+import { findTermMarks, type GlossEntry } from '../glossary';
 import { buildSegments, paragraphIds, placeLayers, splitMarks, type Mark, type PlacedLayer, type Segment } from '../narrative';
 import type { Block } from '../text';
 import { DIVIDERS, FONTS, defaultTheme, focusTheme, ownColorsTheme, themeVars } from '../themes';
@@ -45,7 +46,8 @@ function Artwork({ src }: { src: string }) {
 export type ChapterPrefs = Pick<
   ReaderPrefs,
   'fontSize' | 'lineHeight' | 'paraSpacing' | 'width' | 'font' | 'mode' | 'ownColors' | 'cleanTone' | 'storyEffects' | 'layers' | 'interactive'
->;
+> &
+  Partial<Pick<ReaderPrefs, 'glossary'>>;
 
 export interface Selection {
   paraId: string;
@@ -81,9 +83,36 @@ interface Props {
   annotations?: Annotations;
   /** Buttons offered when the reader or author selects words inside one paragraph. */
   selectionActions?: { label: string; run: (s: Selection) => void }[];
+  /** The story's glossary notes, resolved for display (see useGlossaryEntries). */
+  glossary?: GlossEntry[];
 }
 
 const SEGMENTED = new Set(['mood', 'audio', 'light', 'overlay', 'parallax', 'flashback']);
+const NO_GLOSSARY: GlossEntry[] = [];
+
+/** The note a reader opens from a marked word. Rendered under the paragraph, outside its text. */
+function GlossCard({ entry, id, onClose }: { entry: GlossEntry; id: string; onClose: (refocus?: boolean) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => ref.current?.focus(), []);
+  return (
+    <div ref={ref} id={id} className="cv-gloss-card" role="dialog" aria-label={`Glossary: ${entry.term}`} tabIndex={-1}>
+      <p className="cv-gloss-card__term">
+        <span lang={entry.lang}>{entry.term}</span>
+        {entry.romanization && <span className="cv-gloss-card__roman">{entry.romanization}</span>}
+      </p>
+      <p className="cv-gloss-card__note">{entry.note}</p>
+      <p className="cv-gloss-card__by">{entry.byline}</p>
+      <p className="cv-gloss-card__foot">
+        {entry.lex && (
+          <a href={entry.lex.href}>
+            More in the Babel Cabinet: <span lang={entry.lex.lang}>{entry.lex.term}</span>
+          </a>
+        )}
+        <button type="button" className="link-btn" onClick={() => onClose()}>Close</button>
+      </p>
+    </div>
+  );
+}
 
 /**
  * The single chapter renderer, shared by the Atelier preview and the Reading Room.
@@ -91,7 +120,7 @@ const SEGMENTED = new Set(['mood', 'audio', 'light', 'overlay', 'parallax', 'fla
  * background and removes effects, layers, artwork, dividers and motion.
  */
 export function ChapterView(props: Props) {
-  const { blocks, sceneThemes, layers = [], design, prefs, title, kicker, footer, contained, showDrafts, onPickParagraph, selectedPara, onSound, annotations, selectionActions } = props;
+  const { blocks, sceneThemes, layers = [], design, prefs, title, kicker, footer, contained, showDrafts, onPickParagraph, selectedPara, onSound, annotations, selectionActions, glossary = NO_GLOSSARY } = props;
   const reduced = useReducedMotion();
   const immersive = prefs.mode === 'immersive';
   const layersOn = immersive && prefs.layers;
@@ -117,6 +146,51 @@ export function ChapterView(props: Props) {
   const ids = useMemo(() => paragraphIds(paraBlocks.map((i) => blocks[i].text)), [blocks, paraBlocks]);
 
   const placed = useMemo(() => (layersOn ? placeLayers(blocks, layers.filter((l) => l.approved || showDrafts)) : []), [blocks, layers, layersOn, showDrafts]);
+
+  // Glossary notes: each word is marked where it first appears in the chapter. They show in both reading modes.
+  const glossOn = prefs.glossary !== false && glossary.length > 0;
+  const glossById = useMemo(() => new Map(glossary.map((g) => [g.id, g])), [glossary]);
+  const glossByPara = useMemo(() => {
+    const out = new Map<number, { start: number; end: number; id: string }[]>();
+    if (!glossOn) return out;
+    const seen = new Set<string>();
+    paraBlocks.forEach((bi, pi) => {
+      const marks = findTermMarks(blocks[bi].text, glossary).filter((m) => !seen.has(m.id) && (seen.add(m.id), true));
+      if (marks.length) out.set(pi, marks);
+    });
+    return out;
+  }, [glossOn, glossary, blocks, paraBlocks]);
+  const [glossOpen, setGlossOpen] = useState<string | null>(null);
+  const glossTriggers = useRef(new Map<string, HTMLElement>());
+  const openGloss = useMemo(() => {
+    if (!glossOpen) return null;
+    const [p, id] = glossOpen.split(':');
+    const entry = glossById.get(id);
+    return entry ? { pi: Number(p), entry } : null;
+  }, [glossOpen, glossById]);
+  /** Closes the note; Escape and the Close button hand focus back to the word. */
+  const closeGloss = useCallback(
+    (refocus = true) => {
+      const t = glossOpen ? glossTriggers.current.get(glossOpen) : undefined;
+      setGlossOpen(null);
+      if (refocus) t?.focus();
+    },
+    [glossOpen],
+  );
+  useEffect(() => {
+    if (!glossOpen) return;
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); closeGloss(); } };
+    const down = (e: MouseEvent) => {
+      const t = e.target as Element | null;
+      if (!t?.closest('.cv-gloss-card') && !t?.closest('.cv-gloss')) closeGloss(false);
+    };
+    document.addEventListener('keydown', key);
+    document.addEventListener('mousedown', down);
+    return () => {
+      document.removeEventListener('keydown', key);
+      document.removeEventListener('mousedown', down);
+    };
+  }, [glossOpen, closeGloss]);
   const segments = useMemo(
     () => buildSegments(blocks, sceneThemes.length ? sceneThemes : [defaultTheme()], placed, interactive ? clicked : new Set(), design.ambience.sound),
     [blocks, sceneThemes, placed, clicked, interactive, design.ambience.sound],
@@ -430,11 +504,36 @@ export function ChapterView(props: Props) {
       if (l.kind === 'inline') marks.push({ start: l.range.start, end: l.range.end, cls: ['cv-fx', `cv-fx--${l.inlineEffect ?? 'glow'}`, ...(l.approved ? [] : ['is-draft-text'])], ids: [`l:${l.id}`] });
       else if (l.kind === 'hotspot') marks.push({ start: l.range.start, end: l.range.end, cls: ['cv-hot', ...(l.approved ? [] : ['is-draft-text'])], ids: [`h:${l.id}`] });
     }
+    for (const g of glossByPara.get(pi) ?? []) marks.push({ start: g.start, end: g.end, cls: ['cv-gloss'], ids: [`g:${g.id}`] });
     if (!marks.length) return text;
     return splitMarks(text, marks).map((seg, i) => {
       if (!seg.cls.length) return seg.text;
       const hot = seg.ids.find((x) => x.startsWith('h:'))?.slice(2);
       const ann = seg.ids.find((x) => x.startsWith('c:'));
+      const gloss = !hot ? seg.ids.find((x) => x.startsWith('g:'))?.slice(2) : undefined;
+      const entry = gloss ? glossById.get(gloss) : undefined;
+      if (gloss && entry) {
+        const key = `${pi}:${gloss}`;
+        const isOpen = glossOpen === key;
+        const toggle = () => setGlossOpen(isOpen ? null : key);
+        return (
+          <span
+            key={i}
+            ref={(el) => { if (el) glossTriggers.current.set(key, el); }}
+            className={seg.cls.join(' ')}
+            role="button"
+            tabIndex={0}
+            aria-expanded={isOpen}
+            aria-haspopup="dialog"
+            aria-controls={isOpen ? `gloss-${key}` : undefined}
+            aria-label={`${seg.text}: glossary note`}
+            onClick={(e) => { e.stopPropagation(); toggle(); }}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggle(); } }}
+          >
+            {seg.text}
+          </span>
+        );
+      }
       const props = hot
         ? {
             role: 'button' as const,
@@ -563,6 +662,7 @@ export function ChapterView(props: Props) {
                     {count > 0 && <span className="cv-note-btn__n">{count}</span>}
                   </button>
                 )}
+                {openGloss && openGloss.pi === pi && <GlossCard entry={openGloss.entry} id={`gloss-${glossOpen}`} onClose={closeGloss} />}
                 {hot && (
                   <div className="cv-hot-card" role="dialog" aria-label={hot.caption ?? 'Hidden detail'}>
                     {hot.image && <Illustration src={hot.image} alt={hot.caption ?? ''} />}

@@ -2,11 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAiStatus } from '../ai/director';
 import { DirectorTool } from '../atelier/DirectorTool';
 import { ChapterTool, CoverTool, LandingTool } from '../atelier/DesignTools';
+import { GlossaryTool } from '../atelier/GlossaryTool';
 import { LayersTool } from '../atelier/LayersTool';
 import { PreviewProvider, useLookHistory, type LookPreview } from '../atelier/SuggestionReview';
 import { ThemeTool, parseScope } from '../atelier/ThemeTool';
 import { BookCover } from '../components/Art';
 import { ChapterView } from '../components/ChapterView';
+import { useGlossaryEntries } from '../components/Glossary';
 import { StoryLanding } from '../components/StoryLanding';
 import { LibraryLoading, authorName } from '../components/StoryMeta';
 import { hrefs } from '../router';
@@ -15,6 +17,9 @@ import { notify } from '../storage';
 import { parseChapter, sceneSnippet } from '../text';
 import type { ReadingMode } from '../types';
 import type { TextRange } from '../design';
+import type { GlossNote } from '../glossary';
+
+const NO_NOTES: GlossNote[] = [];
 
 const TOOLS = {
   director: { label: 'Art Director', icon: '✦' },
@@ -23,6 +28,7 @@ const TOOLS = {
   landing: { label: 'Story page', icon: '▤' },
   chapter: { label: 'Chapters, motion, sound', icon: '¶' },
   layers: { label: 'Narrative layers', icon: '◉' },
+  glossary: { label: 'Glossary notes', icon: '“' },
 } as const;
 type Tool = keyof typeof TOOLS;
 type View = 'cover' | 'landing' | 'chapter';
@@ -82,6 +88,8 @@ export function Atelier({ storyId }: { storyId?: string }) {
   const [preview, setPreview] = useState<LookPreview | null>(null);
   const history = useLookHistory(story?.id ?? '');
   const previewRef = useRef<HTMLDivElement>(null);
+  const [glossTerm, setGlossTerm] = useState<string | undefined>();
+  const glossary = useGlossaryEntries(story ? getDesign(story.id).glossary : NO_NOTES);
 
   const parsed = useMemo(() => story?.chapters.map((c) => parseChapter(c.body)) ?? [], [story]);
 
@@ -89,7 +97,7 @@ export function Atelier({ storyId }: { storyId?: string }) {
   useEffect(() => {
     if (tool === 'cover') setView('cover');
     else if (tool === 'landing') setView('landing');
-    else if (tool === 'chapter' || tool === 'layers') setView('chapter');
+    else if (tool === 'chapter' || tool === 'layers' || tool === 'glossary') setView('chapter');
   }, [tool]);
   useEffect(() => setPicked(undefined), [chapterIdx, tool]);
 
@@ -127,7 +135,7 @@ export function Atelier({ storyId }: { storyId?: string }) {
   const sceneThemes = Array.from({ length: pc.sceneCount }, (_, i) => resolveTheme(appearance, chapter.id, i));
   const paragraphs = pc.blocks.filter((b) => b.kind === 'p').map((b) => b.text);
   const many = story.chapters.length > 1;
-  const previewPrefs = { ...prefs, mode, ownColors: false, storyEffects: true, layers: true, interactive: true };
+  const previewPrefs = { ...prefs, mode, ownColors: false, storyEffects: true, layers: true, interactive: true, glossary: true };
   const drafts = saved.layers.filter((l) => !l.approved).length;
 
   return (
@@ -199,6 +207,7 @@ export function Atelier({ storyId }: { storyId?: string }) {
           {tool === 'cover' && <CoverTool story={story} design={saved} update={update} status={status} />}
           {tool === 'landing' && <LandingTool design={saved} update={update} selected={block} onSelect={setBlock} status={status} />}
           {tool === 'chapter' && <ChapterTool design={saved} update={update} />}
+          {tool === 'glossary' && <GlossaryTool story={story} design={saved} update={update} status={status} prefill={glossTerm} onPrefillUsed={() => setGlossTerm(undefined)} />}
           {tool === 'layers' && (
             <LayersTool
               story={story}
@@ -269,7 +278,14 @@ export function Atelier({ storyId }: { storyId?: string }) {
                 title={chapter.title ?? (many ? `Chapter ${chapterIdx + 1}` : story.title)}
                 onPickParagraph={tool === 'layers' ? setPicked : undefined}
                 selectedPara={tool === 'layers' ? picked : undefined}
-                selectionActions={tool === 'layers' ? [{ label: 'Attach a visual to these words', run: (s) => setPickedRange({ index: s.index, range: s.range }) }] : undefined}
+                selectionActions={
+                  tool === 'layers'
+                    ? [{ label: 'Attach a visual to these words', run: (s) => setPickedRange({ index: s.index, range: s.range }) }]
+                    : tool === 'glossary'
+                      ? [{ label: 'Add a glossary note', run: (s) => setGlossTerm(s.range.quote) }]
+                      : undefined
+                }
+                glossary={glossary}
               />
             )}
           </div>
@@ -277,6 +293,8 @@ export function Atelier({ storyId }: { storyId?: string }) {
             {view === 'chapter'
               ? tool === 'layers'
                 ? 'Click a paragraph to place a layer. Dashed items are suggestions that readers cannot see yet.'
+                : tool === 'glossary'
+                  ? 'Select a word in the preview to write a note on it. Dotted words already have one; click them to see what readers see.'
                 : 'Scroll inside the preview to watch scenes and mood shifts change. The Reading Room uses this same renderer.'
               : view === 'landing'
                 ? 'This is the story page readers see first. The same component renders it in the archive.'

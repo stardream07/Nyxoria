@@ -26,8 +26,10 @@ const TASKS = {
   effect: `Turn the author's description of a particle effect into settings. Return {"summary": one short sentence, "effect": {"shape": SHAPE, "motion": MOTION, "speed": 0.2-3, "size": 2-40 (pixels), "density": 0.1-1, "colors": [1 to 3 hex], "glow": 0-1, "spin": 0-1, "wind": -1 (left) to 1 (right)}}. SHAPE and MOTION must come from the allowed "shapes" and "motions" lists.`,
 };
 
-/** Tasks that describe an effect rather than a story, so no story text is sent. */
-const NO_STORY = new Set(['effect']);
+TASKS.gloss = `Help a writer explain one word or phrase from their story to readers who may not know it. Return {"romanization": string (the usual Latin-letter reading, or "" if it is already in Latin letters), "gloss": one or two plain sentences under 300 characters saying what it means here, "related": [ids from the allowed "cabinet" list for entries that are related, or []]}. Say how the word is used; never claim it means exactly the same as an English word. If you are unsure, say so in the gloss.`;
+
+/** Tasks that work from a short description, not the story, so no story text is sent. */
+const NO_STORY = new Set(['effect', 'gloss']);
 
 function json(res, status, body) {
   res.statusCode = status;

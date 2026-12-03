@@ -1811,3 +1811,30 @@ html[data-theme="daylight"] .wing-head__art .engraving { opacity: 0.3; }
   .add-fandom__ship { grid-template-columns: 1fr; }
   .fandom-list__add { flex-wrap: wrap; }
 }
+
+/* Glossary notes in the chapter text */
+.cv-gloss { text-decoration: underline dotted; text-decoration-color: color-mix(in srgb, var(--t-accent, currentColor) 80%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 0.22em; cursor: help; border-radius: 2px; }
+.cv-gloss:hover, .cv-gloss[aria-expanded="true"] { background: color-mix(in srgb, var(--t-accent, currentColor) 16%, transparent); }
+.cv-gloss:focus-visible { outline: 2px solid var(--t-accent, currentColor); outline-offset: 2px; }
+.cv-gloss-card {
+  max-width: 28rem; margin: 0.4rem 0 1rem; padding: 0.8rem 1rem; border-radius: 3px;
+  background: color-mix(in srgb, var(--t-bg, #fff) 88%, var(--t-text, #000)); color: var(--t-text, inherit);
+  border-left: 3px solid var(--t-accent, currentColor); box-shadow: 0 10px 22px -16px rgb(0 0 0 / 60%);
+  font-family: var(--sans); font-size: 0.9rem; line-height: 1.5;
+}
+.cv-gloss-card:focus { outline: none; }
+.cv-gloss-card:focus-visible { outline: 2px solid var(--t-accent, currentColor); }
+.cv-text .cv-gloss-card p { white-space: normal; margin: 0 0 0.35rem; text-indent: 0; }
+.cv-gloss-card__term { font: 600 1.15rem var(--display); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; }
+.cv-gloss-card__roman { font: italic 0.95rem var(--serif); opacity: 0.85; }
+.cv-gloss-card__by { font-size: 0.78rem; opacity: 0.85; }
+.cv-gloss-card__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1rem; margin-top: 0.3rem !important; }
+.cv-gloss-card a { color: var(--t-accent, inherit); }
+
+/* Glossary tool in the Atelier */
+.glossary-tool__list, .glossary-tool__notes { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+.glossary-tool__list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; }
+.glossary-tool__notes li p { margin: 0 0 0.3rem; }
+.glossary-tool__term strong { font: 600 1.1rem var(--display); }
+.glossary-tool__ai { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.glossary-tool__suggestion p { margin: 0 0 0.4rem; }

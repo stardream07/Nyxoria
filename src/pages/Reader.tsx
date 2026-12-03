@@ -4,6 +4,7 @@ import { ownerOf, useCommunity, type Comment } from '../community';
 import { ChapterView, type Annotations } from '../components/ChapterView';
 import { BookmarkStory, CommentTree, Comments, Discussions, ParagraphPanel, Reactions, when } from '../components/CommunityPanel';
 import { Icon } from '../components/Icon';
+import { useGlossaryEntries } from '../components/Glossary';
 import { FollowButton } from '../components/Social';
 import { StoryLanding } from '../components/StoryLanding';
 import { LibraryLoading, authorName } from '../components/StoryMeta';
@@ -73,6 +74,7 @@ export function ReadingSettings() {
         {check('interactive', 'Interactive moments (veils, click to reveal)')}
         {check('audio', 'Ambient sound')}
         {check('transitions', 'Page transitions')}
+        {check('glossary', 'Glossary notes on words')}
         <p className="hint">Animations also stop when your system asks for reduced motion.</p>
       </fieldset>
       <fieldset>
@@ -294,6 +296,7 @@ export function Reader({ storyId, chapterNumber, at, para, comment }: { storyId:
   const [openPara, setOpenPara] = useState<{ pid: string; index: number; range?: TextRange } | null>(null);
   const [leaving, setLeaving] = useState<{ layer: NarrativeLayer; href: string; title: string } | null>(null);
   const design = getDesign(storyId);
+  const glossary = useGlossaryEntries(design.glossary);
   useAmbience(prefs.audio && prefs.mode === 'immersive', sound, design.ambience.volume);
   const onSound = useCallback((s: AmbienceKey) => setSound(s), []);
 
@@ -553,6 +556,7 @@ export function Reader({ storyId, chapterNumber, at, para, comment }: { storyId:
           footer={footer}
           annotations={annotations}
           selectionActions={annotationsOn ? [{ label: 'Comment on these words', run: (s) => setOpenPara({ pid: s.paraId, index: s.index, range: s.range }) }] : undefined}
+          glossary={glossary}
         />
       </div>
 

@@ -94,6 +94,19 @@ export function cleanCustomEffect(v: unknown): { fx: CustomEffect; summary: stri
   return { fx, summary: text(o.summary, 240) };
 }
 
+export interface GlossSuggestion {
+  romanization: string;
+  gloss: string;
+  /** Babel Cabinet ids the model thought related, kept only if they exist in the list it was given. */
+  related: string[];
+}
+/** Validates a model's glossary help: short text only, and cabinet ids from the allowed list. */
+export function cleanGloss(v: unknown, allowedIds: string[]): GlossSuggestion {
+  const o = rec(v);
+  const related = Array.isArray(o.related) ? [...new Set(o.related.filter((x): x is string => typeof x === 'string' && allowedIds.includes(x)))].slice(0, 5) : [];
+  return { romanization: text(o.romanization, 80), gloss: text(o.gloss, 400), related };
+}
+
 export function cleanIdentity(v: unknown, source: Source): IdentitySuggestion {
   const o = rec(v);
   const c = rec(o.cover);

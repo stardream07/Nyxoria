@@ -1,4 +1,5 @@
 import { normalizeCustomFx, normalizeSavedEffects, type SavedEffect } from './customFx';
+import { normalizeGlossary, type GlossNote } from './glossary';
 import type { FontKey, ThemeSettings } from './types';
 
 /**
@@ -161,6 +162,8 @@ export interface StoryDesign {
   layers: NarrativeLayer[];
   /** Effects the writer made and saved by name for this story. */
   effects: SavedEffect[];
+  /** Notes on words in the story, shown to readers in a popover. */
+  glossary: GlossNote[];
 }
 
 export const MOTIFS: Record<MotifKey, string> = {
@@ -229,6 +232,7 @@ export const defaultDesign = (): StoryDesign => ({
   ambience: { sound: 'none', volume: 0.35 },
   layers: [],
   effects: [],
+  glossary: [],
 });
 
 const rec = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
@@ -252,5 +256,6 @@ export function normalizeDesign(v: unknown): StoryDesign {
           .map((l) => (l.mood?.customFx !== undefined ? { ...l, mood: { ...l.mood, customFx: normalizeCustomFx(l.mood.customFx) } } : l))
       : [],
     effects: normalizeSavedEffects(o.effects),
+    glossary: normalizeGlossary(o.glossary),
   };
 }

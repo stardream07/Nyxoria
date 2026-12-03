@@ -8,11 +8,13 @@ import {
   EFFECT_ALLOWED,
   cleanCovers,
   cleanCustomEffect,
+  cleanGloss,
   cleanIdentity,
   cleanMoments,
   cleanScenes,
   type CoverConcept,
   type EffectSuggestion,
+  type GlossSuggestion,
   type IdentitySuggestion,
   type SceneSuggestion,
 } from './shapes';
@@ -100,6 +102,18 @@ export async function aiEffect(description: string): Promise<EffectSuggestion> {
   const { result } = await post<{ result: unknown }>('api/ai/direct', { task: 'effect', brief: description.slice(0, 600), allowed: EFFECT_ALLOWED });
   const { fx, summary } = cleanCustomEffect(result);
   return { source: 'ai', fx, summary: summary || 'An effect based on your description.' };
+}
+
+/**
+ * Asks for a reading, a short explanation and related Babel Cabinet words for one term, given the sentence it is in.
+ * Only the term, that sentence and the cabinet's word list are sent. The writer decides what to keep.
+ */
+export async function aiGloss(term: string, sentence: string, cabinet: { id: string; term: string; language: string }[]): Promise<GlossSuggestion> {
+  const brief = `Word: ${term.slice(0, 60)}\nSentence: ${sentence.slice(0, 500)}`;
+  const { result } = await post<{ result: unknown }>('api/ai/direct', { task: 'gloss', brief, allowed: { cabinet: cabinet.slice(0, 200) } });
+  const out = cleanGloss(result, cabinet.map((c) => c.id));
+  if (!out.gloss) throw new Error('The AI did not suggest an explanation. Try again, or write your own.');
+  return out;
 }
 
 /** Generates an image with the configured service and stores it locally. Returns an asset reference. */
