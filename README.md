@@ -23,6 +23,9 @@ What's inside:
   languages that always say how the words differ.
 - **Community**: profiles, follows, messages, notifications, discussions, reports, blocking and moderation.
 
+**Live demo:** https://stardream07.github.io/Nyxoria/ (judge accounts are listed on the sign-in page).
+Licence: MIT (see `LICENSE`). Built with Kiro: steering and specs are in `.kiro/`.
+
 Built with Vite, React 19 and TypeScript. There is no backend yet: stories, designs, comments, follows and
 uploaded images are saved in your browser (localStorage and IndexedDB). Several local profiles can share
 one device, switched from the user menu.
@@ -39,6 +42,13 @@ one device, switched from the user menu.
 
 `npm run test:e2e -- library` runs only the suites whose file name contains "library".
 Playwright needs a browser the first time: `npx playwright install chromium`.
+
+## Deploying
+
+Pushes to `main` build and publish to GitHub Pages via `.github/workflows/deploy.yml`. One-time setup on GitHub:
+Settings → Pages → Build and deployment → Source: **GitHub Actions**. The build uses relative paths, so it works from
+the `/Nyxoria/` sub-path (checked by `tests/e2e/t-pages.mjs`). On Pages there is no AI server, so the app offers its
+labelled rule-based helpers instead.
 
 ## AI (optional)
 
