@@ -27,6 +27,7 @@ try {
     await go(p, '#/');
     ok('new visitor is a guest', (await session(p))?.userId === null);
     ok('header offers sign in', (await p.locator('.header-signin').count()) === 1);
+    ok('guest sees no unread counts', (await p.locator('.site-header .nav-badge').count()) === 0);
     await go(p, '#/story/angel-lantern-room/1');
     await p.waitForSelector('.cv-text p');
     ok('guest can read', (await p.locator('.cv-text p').count()) > 3);
