@@ -320,7 +320,7 @@ The timings below come from the recording itself, so each line fits its scene. R
 ${timings.map((s) => `| ${mmss(s.start)}–${mmss(s.end)} | **${s.title}**${s.caption ? `<br>Caption: “${s.caption}”` : ''} | ${s.say} |`).join('\n')}
 
 ## Recording the voice
-1. Open the video (\`${out.replace(/\\/g, '/')}\`) in any editor that can add an audio track: Clipchamp (built into Windows), CapCut,
+1. Open the video (\`nyxoria-demo/nyxoria-demo.webm\` on your Desktop, or wherever \`DEMO_OUT\` pointed) in any editor that can add an audio track: Clipchamp (built into Windows), CapCut,
    DaVinci Resolve, or iMovie. Trim the first second: it is the browser's blank tab opening.
 2. Record yourself reading each line as its scene plays. A phone in a quiet room is fine; hold it a hand's width away.
 3. Don't add copyrighted music. If you want music, use YouTube Studio's free Audio Library after uploading.
