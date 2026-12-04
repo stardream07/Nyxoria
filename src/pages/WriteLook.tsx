@@ -156,7 +156,7 @@ export function LookStep({ look, setLook, story, storyKey }: { look: DraftLook; 
   const base: StoryAppearance = { theme: defaultTheme(), chapters: {}, scenes: {} };
   const shown = preview?.appearance ? { appearance: preview.appearance, layers: preview.design?.layers ?? [] } : lookOnto(base, look);
   const first = story.chapters[0];
-  const blocks = first?.body.trim() ? parseChapter(first.body).blocks : [];
+  const blocks = first?.body.trim() ? parseChapter(first.body, story.format).blocks : [];
 
   return (
     <PreviewProvider value={{ preview, setPreview }}>

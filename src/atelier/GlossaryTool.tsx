@@ -49,7 +49,7 @@ export function GlossaryTool({ story, design, update, status, prefill, onPrefill
   const [busy, setBusy] = useState(false);
   const [ai, setAi] = useState<GlossSuggestion | null>(null);
   const notes = design.glossary;
-  const text = useMemo(() => story.chapters.map((ch) => parseChapter(ch.body).blocks.filter((b) => b.kind === 'p').map((b) => b.text).join('\n\n')).join('\n\n'), [story]);
+  const text = useMemo(() => story.chapters.map((ch) => parseChapter(ch.body, story.format).blocks.filter((b) => b.kind === 'p').map((b) => b.text).join('\n\n')).join('\n\n'), [story]);
   const fromCabinet = useMemo(
     () => cabinetWordsIn(text, c.lexicon).filter(({ entry, found }) => !notes.some((n) => n.lexId === entry.id || fold(n.term) === fold(found))),
     [text, c.lexicon, notes],

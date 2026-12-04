@@ -87,6 +87,7 @@ export function sanitizeStory(s: unknown, source: Story['source'], lookup: TextL
     spoilerSummary: o.spoilerSummary === true,
     status: o.status === 'complete' ? 'complete' : 'in-progress',
     chapters,
+    format: o.format === 'markdown' ? 'markdown' : undefined,
     artwork: str(o.artwork),
     authorNote: str(o.authorNote),
     authorBio: str(o.authorBio),

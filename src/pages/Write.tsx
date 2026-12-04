@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { RatingBadge } from '../components/StoryMeta';
 import { TagPicker, type PickerGroup } from '../components/TagPicker';
 import { fandomPickerGroups, shipPickerGroups } from '../fandomPickers';
@@ -18,9 +18,54 @@ import {
   sameTag,
   uniqueSorted,
 } from '../taxonomy';
-import { chapterWords, formatCount, parseChapter } from '../text';
+import { chapterWords, formatCount, parseChapter, stylePieces, type Span } from '../text';
 import type { Category, Rating, Status, Story } from '../types';
 import { DRAFT_KEY, LookStep, emptyLook, normalizeLook, useApplyLook, validateLook, type DraftLook } from './WriteLook';
+
+type MdTool = 'bold' | 'italic' | 'strike' | 'link' | 'quote' | 'divider';
+const MD_WRAP = { bold: '**', italic: '*', strike: '~~' } as const;
+const MD_PLACEHOLDER = { bold: 'bold words', italic: 'italic words', strike: 'struck words' } as const;
+const MD_TOOLS: { kind: MdTool; label: string; show: string; keys?: string }[] = [
+  { kind: 'bold', label: 'Bold', show: 'B', keys: 'Control+B' },
+  { kind: 'italic', label: 'Italic', show: 'I', keys: 'Control+I' },
+  { kind: 'strike', label: 'Strikethrough', show: 'S' },
+  { kind: 'link', label: 'Link', show: 'Link' },
+  { kind: 'quote', label: 'Quote', show: '“ ”' },
+  { kind: 'divider', label: 'Scene divider', show: '* * *' },
+];
+
+/** One paragraph with its Markdown styles. Links are http(s) only; the parser refuses anything else. */
+function Styled({ text, spans }: { text: string; spans?: Span[] }) {
+  return (
+    <>
+      {stylePieces(text, spans).map((p, k) => {
+        let n: ReactNode = p.text;
+        if (p.b) n = <strong>{n}</strong>;
+        if (p.i) n = <em>{n}</em>;
+        if (p.s) n = <s>{n}</s>;
+        if (p.href) n = <a href={p.href} target="_blank" rel="noopener noreferrer nofollow">{n}</a>;
+        return <span key={k}>{n}</span>;
+      })}
+    </>
+  );
+}
+
+/** How a Markdown chapter will read, shown under the text box while writing. */
+function MarkdownPreview({ body, label }: { body: string; label: string }) {
+  const { blocks } = parseChapter(body, 'markdown');
+  return (
+    <section className="md-preview" aria-label={label}>
+      {blocks.length === 0 && <p className="hint">Nothing to preview yet.</p>}
+      {blocks.map((b, k) =>
+        b.kind === 'break' ? (
+          <p key={k} className="md-preview__break" role="separator" aria-label="Scene break"><span aria-hidden="true">{b.text}</span></p>
+        ) : (
+          <p key={k} className={b.quote ? 'md-preview__quote' : undefined}><Styled text={b.text} spans={b.spans} /></p>
+        ),
+      )}
+    </section>
+  );
+}
 
 interface DraftChapter {
   id: string;
@@ -44,6 +89,8 @@ interface Draft {
   author: string;
   summary: string;
   authorNote: string;
+  /** Plain text is shown exactly as typed; Markdown reads **bold**, *italic*, links, quotes and dividers. */
+  format: 'plain' | 'markdown';
   chapters: DraftChapter[];
   /** Step 5: how the story comes to life (applied on save). */
   look: DraftLook;
@@ -66,6 +113,7 @@ const emptyDraft = (): Draft => ({
   author: '',
   summary: '',
   authorNote: '',
+  format: 'plain',
   chapters: [emptyChapter()],
   look: emptyLook(),
 });
@@ -87,6 +135,7 @@ const fromStory = (s: Story): Draft => ({
   author: s.author ?? '',
   summary: s.summary ?? '',
   authorNote: s.authorNote ?? '',
+  format: s.format === 'markdown' ? 'markdown' : 'plain',
   chapters: s.chapters.map((c) => ({ id: c.id, title: c.title ?? '', body: c.body, note: c.note ?? '', publishedAt: c.publishedAt })),
   look: emptyLook(),
 });
@@ -137,6 +186,7 @@ export function buildStory(draft: Draft, existing: Story | undefined, id: string
     spoilerSummary: draft.spoilerSummary,
     status: draft.status,
     chapters: draft.chapters.map((c) => ({ id: c.id, title: c.title.trim() || undefined, body: c.body, note: c.note.trim() || undefined, publishedAt: c.publishedAt ?? now })),
+    format: draft.format === 'markdown' ? 'markdown' : undefined,
     authorNote: draft.authorNote.trim() || undefined,
     source: 'local',
     publishedAt: existing?.publishedAt ?? now,
@@ -239,7 +289,46 @@ function StoryForm({ draft, setDraft, existing, onSaved }: { draft: Draft; setDr
     setDraft((d) => ({ ...d, chapters: d.chapters.filter((_, j) => j !== i) }));
   };
 
-  const totalWords = draft.chapters.reduce((n, c) => n + chapterWords(c.body), 0);
+  const md = draft.format === 'markdown';
+  const fmt = md ? 'markdown' : undefined;
+  const totalWords = draft.chapters.reduce((n, c) => n + chapterWords(c.body, fmt), 0);
+  const [previewing, setPreviewing] = useState<string[]>([]);
+
+  /** Wraps the selected words (or a placeholder) in Markdown, then selects the words again so typing replaces them. */
+  const format = (i: number, kind: MdTool) => {
+    const ta = document.getElementById(`chapter-body-${draft.chapters[i].id}`) as HTMLTextAreaElement | null;
+    if (!ta) return;
+    const { selectionStart: a, selectionEnd: z, value } = ta;
+    const sel = value.slice(a, z);
+    let from = a;
+    let insert: string;
+    let selA: number;
+    let selZ: number;
+    if (kind === 'quote') {
+      from = value.lastIndexOf('\n', a - 1) + 1;
+      insert = value.slice(from, z).split('\n').map((l) => (/^\s*>/.test(l) ? l : `> ${l}`)).join('\n');
+      [selA, selZ] = [from, from + insert.length];
+    } else if (kind === 'divider') {
+      insert = `${value.slice(0, a).trim() ? '\n\n' : ''}---\n\n`;
+      selA = selZ = a + insert.length;
+    } else if (kind === 'link') {
+      const t = sel || 'link text';
+      insert = `[${t}](https://)`;
+      selA = a + t.length + 3;
+      selZ = selA + 'https://'.length;
+    } else {
+      const w = MD_WRAP[kind];
+      const t = sel || MD_PLACEHOLDER[kind];
+      insert = `${w}${t}${w}`;
+      selA = a + w.length;
+      selZ = selA + t.length;
+    }
+    setChapter(i, { body: value.slice(0, from) + insert + value.slice(z) });
+    requestAnimationFrame(() => {
+      ta.focus();
+      ta.setSelectionRange(selA, selZ);
+    });
+  };
   const last = step === STEPS.length - 1;
 
   return (
@@ -404,14 +493,29 @@ function StoryForm({ draft, setDraft, existing, onSaved }: { draft: Draft; setDr
                 Leave a blank line between paragraphs. A line made only of dots (<code>......</code>) or <code>***</code> starts a new
                 scene. In the Appearance Studio each scene can get its own sky, colors and effect.
               </p>
+              <fieldset className="format-pick">
+                <legend>How you write</legend>
+                <label className="check">
+                  <input type="radio" name="text-format" checked={!md} onChange={() => patch({ format: 'plain' })} />
+                  Plain text <span className="hint">shown exactly as you type it</span>
+                </label>
+                <label className="check">
+                  <input type="radio" name="text-format" checked={md} onChange={() => patch({ format: 'markdown' })} />
+                  Markdown <span className="hint">
+                    <code>**bold**</code>, <code>*italic*</code>, <code>~~strike~~</code>, <code>[link](https://…)</code>, <code>&gt; quote</code>, <code>---</code> divider
+                  </span>
+                </label>
+              </fieldset>
               {draft.chapters.map((c, i) => {
-                const pc = parseChapter(c.body);
+                const pc = parseChapter(c.body, fmt);
+                const bodyId = `chapter-body-${c.id}`;
+                const showing = md && previewing.includes(c.id);
                 return (
                   <fieldset key={c.id} className="chapter-edit">
                     <legend>Chapter {i + 1}</legend>
                     <div className="chapter-edit__tools">
-                      <button type="button" className="link-btn" disabled={i === 0} onClick={() => moveChapter(i, -1)} aria-label={`Move chapter ${i + 1} up`}>Move up</button>
-                      <button type="button" className="link-btn" disabled={i === draft.chapters.length - 1} onClick={() => moveChapter(i, 1)} aria-label={`Move chapter ${i + 1} down`}>Move down</button>
+                      <button type="button" className="link-btn" disabled={i === 0} onClick={() => moveChapter(i, -1)} aria-label={`Move up, chapter ${i + 1}`}>Move up</button>
+                      <button type="button" className="link-btn" disabled={i === draft.chapters.length - 1} onClick={() => moveChapter(i, 1)} aria-label={`Move down, chapter ${i + 1}`}>Move down</button>
                       {draft.chapters.length > 1 && (
                         <button type="button" className="link-btn link-btn--danger" onClick={() => removeChapter(i)} aria-label={`Remove chapter ${i + 1}`}>Remove</button>
                       )}
@@ -420,12 +524,54 @@ function StoryForm({ draft, setDraft, existing, onSaved }: { draft: Draft; setDr
                       Chapter title (optional)
                       <input type="text" value={c.title} maxLength={200} onChange={(e) => setChapter(i, { title: e.target.value })} />
                     </label>
+                    {md && (
+                      <div className="md-tools" role="toolbar" aria-label={`Formatting for chapter ${i + 1}`} aria-controls={bodyId}>
+                        {MD_TOOLS.map((t) => (
+                          <button
+                            key={t.kind}
+                            type="button"
+                            className={`md-tools__btn md-tools__btn--${t.kind}`}
+                            aria-label={t.label}
+                            title={t.keys ? `${t.label} (${t.keys.replace('Control', 'Ctrl')})` : t.label}
+                            {...(t.keys ? { 'aria-keyshortcuts': t.keys } : {})}
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => format(i, t.kind)}
+                          >
+                            {t.show}
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          className="md-tools__btn md-tools__preview"
+                          aria-pressed={showing}
+                          onClick={() => setPreviewing((v) => (v.includes(c.id) ? v.filter((x) => x !== c.id) : [...v, c.id]))}
+                        >
+                          Preview
+                        </button>
+                      </div>
+                    )}
                     <label>
                       Text
-                      <textarea className="chapter-edit__body" rows={16} value={c.body} onChange={(e) => setChapter(i, { body: e.target.value })} />
+                      <textarea
+                        id={bodyId}
+                        className="chapter-edit__body"
+                        rows={16}
+                        value={c.body}
+                        onChange={(e) => setChapter(i, { body: e.target.value })}
+                        onKeyDown={(e) => {
+                          if (!md || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+                          const k = e.key.toLowerCase();
+                          if (k === 'b' || k === 'i') {
+                            e.preventDefault();
+                            format(i, k === 'b' ? 'bold' : 'italic');
+                          }
+                        }}
+                      />
                     </label>
+                    {showing && <MarkdownPreview body={c.body} label={`Preview of chapter ${i + 1}`} />}
                     <p className="hint">
-                      {formatCount(chapterWords(c.body))} words · {pc.sceneCount} {pc.sceneCount === 1 ? 'scene' : 'scenes'}
+                      {formatCount(chapterWords(c.body, fmt))} words · {pc.sceneCount} {pc.sceneCount === 1 ? 'scene' : 'scenes'}
+                      {md && ' · Ctrl+B bold, Ctrl+I italic'}
                     </p>
                     <label>
                       Chapter note (optional)

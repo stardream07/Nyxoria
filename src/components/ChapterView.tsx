@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { useAsset } from '../assets';
 import { fxHash } from '../customFx';
 import type { AmbienceKey, NarrativeLayer, StoryDesign, TextRange } from '../design';
 import { findTermMarks, type GlossEntry } from '../glossary';
 import { buildSegments, paragraphIds, placeLayers, splitMarks, type Mark, type PlacedLayer, type Segment } from '../narrative';
-import type { Block } from '../text';
+import type { Block, Span } from '../text';
 import { DIVIDERS, FONTS, defaultTheme, focusTheme, ownColorsTheme, themeVars } from '../themes';
 import type { ReaderPrefs, ThemeSettings } from '../types';
 import { Illustration, Motif, isPlate } from './Art';
@@ -495,9 +495,11 @@ export function ChapterView(props: Props) {
   };
 
   // Words inside a paragraph: comment highlights, living words and hidden details.
-  const paragraphText = (pi: number, text: string, here: PlacedLayer[]) => {
+  const paragraphText = (pi: number, text: string, here: PlacedLayer[], spans: Span[] = []) => {
     const pid = ids[pi];
     const marks: Mark[] = [];
+    // Markdown styles share the cutting with comments and layers, so every offset stays in displayed text.
+    spans.forEach((s, k) => marks.push({ start: s.start, end: s.end, cls: s.kind === 'a' ? [] : [`md-${s.kind}`], ids: s.kind === 'a' ? [`a:${k}`] : [] }));
     for (const r of annotations?.enabled ? annotations.ranges[pid] ?? [] : []) marks.push({ start: r.start, end: r.end, cls: ['cv-ann'], ids: [`c:${r.id}`] });
     for (const l of here) {
       if (!l.range) continue;
@@ -507,7 +509,16 @@ export function ChapterView(props: Props) {
     for (const g of glossByPara.get(pi) ?? []) marks.push({ start: g.start, end: g.end, cls: ['cv-gloss'], ids: [`g:${g.id}`] });
     if (!marks.length) return text;
     return splitMarks(text, marks).map((seg, i) => {
-      if (!seg.cls.length) return seg.text;
+      const linkId = seg.ids.find((x) => x.startsWith('a:'));
+      const href = linkId ? spans[Number(linkId.slice(2))]?.href : undefined;
+      let words: ReactNode = seg.text;
+      if (seg.cls.includes('md-b')) words = <strong>{words}</strong>;
+      if (seg.cls.includes('md-i')) words = <em>{words}</em>;
+      if (seg.cls.includes('md-s')) words = <s>{words}</s>;
+      const cls = seg.cls.filter((c) => !c.startsWith('md-'));
+      // Links open in a new tab. Nothing interactive is nested inside a link.
+      if (href) return <a key={i} className={['cv-link', ...cls].join(' ')} href={href} target="_blank" rel="noopener noreferrer nofollow">{words}</a>;
+      if (!cls.length) return typeof words === 'string' ? words : <Fragment key={i}>{words}</Fragment>;
       const hot = seg.ids.find((x) => x.startsWith('h:'))?.slice(2);
       const ann = seg.ids.find((x) => x.startsWith('c:'));
       const gloss = !hot ? seg.ids.find((x) => x.startsWith('g:'))?.slice(2) : undefined;
@@ -520,7 +531,7 @@ export function ChapterView(props: Props) {
           <span
             key={i}
             ref={(el) => { if (el) glossTriggers.current.set(key, el); }}
-            className={seg.cls.join(' ')}
+            className={cls.join(' ')}
             role="button"
             tabIndex={0}
             aria-expanded={isOpen}
@@ -530,7 +541,7 @@ export function ChapterView(props: Props) {
             onClick={(e) => { e.stopPropagation(); toggle(); }}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggle(); } }}
           >
-            {seg.text}
+            {words}
           </span>
         );
       }
@@ -545,7 +556,7 @@ export function ChapterView(props: Props) {
         : ann && annotations
           ? { onClick: () => annotations.onOpen(pid, pi), title: 'Readers commented on these words' }
           : {};
-      return <span key={i} className={seg.cls.join(' ')} {...props}>{seg.text}</span>;
+      return <span key={i} className={cls.join(' ')} {...props}>{words}</span>;
     });
   };
 
@@ -633,6 +644,7 @@ export function ChapterView(props: Props) {
                 <p
                   data-pid={pid}
                   data-pi={pi}
+                  {...(b.quote ? { className: 'cv-md-quote' } : {})}
                   {...(picking
                     ? {
                         role: 'button',
@@ -648,7 +660,7 @@ export function ChapterView(props: Props) {
                       }
                     : {})}
                 >
-                  {paragraphText(pi, b.text, here)}
+                  {paragraphText(pi, b.text, here, b.spans)}
                 </p>
                 {annotations?.enabled && (
                   <button

@@ -65,7 +65,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 /** The story as the AI sees it: metadata plus numbered paragraphs with their scene numbers. */
 export function storyPayload(story: Story) {
   const chapters = story.chapters.map((c, i) => {
-    const blocks = parseChapter(c.body).blocks.filter((b) => b.kind === 'p');
+    const blocks = parseChapter(c.body, story.format).blocks.filter((b) => b.kind === 'p');
     return { id: c.id, title: c.title ?? `Chapter ${i + 1}`, paragraphs: blocks.map((b) => b.text), scenes: blocks.map((b) => b.scene) };
   });
   return {

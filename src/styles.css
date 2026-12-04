@@ -798,6 +798,28 @@ button.tag-btn:hover { background: color-mix(in srgb, var(--accent-soft) 45%, tr
 .chapter-edit { display: grid; gap: 0.7rem; margin: 0; }
 .chapter-edit__tools { display: flex; gap: 1rem; justify-content: flex-end; }
 .chapter-edit__body { font-family: var(--serif); font-size: 1rem; line-height: 1.6; }
+/* Write, the Chapters step: plain or Markdown, the formatting bar and the preview */
+.format-pick { display: grid; gap: 0.45rem; margin: 0 0 0.4rem; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-radius: 6px; }
+.format-pick legend { font: 600 0.86rem var(--sans); padding: 0 0.3rem; }
+.format-pick label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.5rem; font-family: var(--sans); font-size: 0.9rem; cursor: pointer; }
+.format-pick input { margin: 0; align-self: center; }
+.format-pick .hint { margin: 0; }
+.format-pick code { font-size: 0.8em; }
+.md-tools { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: -0.3rem; }
+.md-tools__btn { font: 600 0.8rem var(--sans); min-width: 2.4rem; min-height: 2.2rem; padding: 0.3rem 0.65rem; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 4px; background: transparent; color: inherit; cursor: pointer; }
+.md-tools__btn:hover { background: color-mix(in srgb, var(--accent-soft) 18%, transparent); }
+.md-tools__btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.md-tools__btn--bold { font-weight: 800; }
+.md-tools__btn--italic { font-style: italic; font-family: var(--serif); }
+.md-tools__btn--strike { text-decoration: line-through; }
+.md-tools__preview { margin-left: auto; }
+.md-tools__preview[aria-pressed="true"] { background: var(--fill); color: var(--on-fill); border-color: var(--fill); }
+.md-preview { font-family: var(--serif); font-size: 1rem; line-height: 1.65; padding: 0.9rem 1.1rem; border: 1px dashed var(--accent-soft); border-radius: 6px; background: var(--surface-glass); }
+.md-preview p { margin: 0 0 0.8em; white-space: pre-line; }
+.md-preview p:last-child { margin-bottom: 0; }
+.md-preview a { color: inherit; text-decoration-color: var(--accent); }
+.md-preview__quote { margin-left: 1em !important; padding-left: 0.9em; border-left: 3px solid var(--accent-soft); font-style: italic; }
+.md-preview__break { text-align: center; letter-spacing: 0.3em; opacity: 0.75; }
 .empty { text-align: center; max-width: 36rem; margin: 1.5rem auto; padding: 2rem 1.5rem; border: 1px dashed var(--accent-soft); border-radius: 6px; background: var(--surface-glass); }
 .empty--small { padding: 1.2rem; }
 
@@ -1813,6 +1835,13 @@ html[data-theme="daylight"] .wing-head__art .engraving { opacity: 0.3; }
   .add-fandom__ship { grid-template-columns: 1fr; }
   .fandom-list__add { flex-wrap: wrap; }
 }
+
+/* Markdown stories: links keep the text colour (so contrast follows the theme) with an accent underline; quotes are set in. */
+.cv-link { color: inherit; text-decoration: underline; text-decoration-color: var(--t-accent, currentColor); text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+.cv-link:hover { text-decoration-thickness: 2.5px; }
+.cv-link:focus-visible { outline: 2px solid var(--t-accent, currentColor); outline-offset: 2px; border-radius: 2px; }
+.cv-text p.cv-md-quote { margin-inline: 1.4em 0; padding-left: 1em; border-left: 3px solid color-mix(in srgb, var(--t-accent, currentColor) 70%, transparent); font-style: italic; }
+.cv-md-quote em { font-style: normal; }
 
 /* Glossary notes in the chapter text */
 .cv-gloss { text-decoration: underline dotted; text-decoration-color: color-mix(in srgb, var(--t-accent, currentColor) 80%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 0.22em; cursor: help; border-radius: 2px; }

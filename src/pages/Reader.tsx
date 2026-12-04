@@ -296,7 +296,7 @@ export function FullWork({ storyId }: { storyId: string }) {
     recordFullRead(story.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storyId, !!story]);
-  const parsed = useMemo(() => story?.chapters.map((c) => parseChapter(c.body)) ?? [], [story]);
+  const parsed = useMemo(() => story?.chapters.map((c) => parseChapter(c.body, story.format)) ?? [], [story]);
   if (!story) return libraryReady ? <NotFound /> : <LibraryLoading />;
   const many = story.chapters.length > 1;
   return (
@@ -372,7 +372,8 @@ export function Reader({ storyId, chapterNumber, at, para, comment }: { storyId:
   useAmbience(prefs.audio && prefs.mode === 'immersive', sound, design.ambience.volume);
   const onSound = useCallback((s: AmbienceKey) => setSound(s), []);
 
-  const parsed = useMemo(() => (chapter ? parseChapter(chapter.body) : { blocks: [], sceneCount: 1 }), [chapter]);
+  const format = story?.format;
+  const parsed = useMemo(() => (chapter ? parseChapter(chapter.body, format) : { blocks: [], sceneCount: 1 }), [chapter, format]);
   const paras = useMemo(() => parsed.blocks.filter((b) => b.kind === 'p').map((b) => b.text), [parsed]);
   const ids = useMemo(() => paragraphIds(paras), [paras]);
 

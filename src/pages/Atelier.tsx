@@ -91,7 +91,7 @@ export function Atelier({ storyId }: { storyId?: string }) {
   const [glossTerm, setGlossTerm] = useState<string | undefined>();
   const glossary = useGlossaryEntries(story ? getDesign(story.id).glossary : NO_NOTES);
 
-  const parsed = useMemo(() => story?.chapters.map((c) => parseChapter(c.body)) ?? [], [story]);
+  const parsed = useMemo(() => story?.chapters.map((c) => parseChapter(c.body, story.format)) ?? [], [story]);
 
   // Each tool shows the view it edits.
   useEffect(() => {

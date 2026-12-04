@@ -90,7 +90,7 @@ export function StoryLanding({ story, theme, design, prefs, children, selected, 
                     <a href={link(hrefs.story(story.id, i + 1))}>
                       <span className="lp-chapters__n">{i + 1}</span>
                       <span className="lp-chapters__t">{c.title ?? `Chapter ${i + 1}`}</span>
-                      <span className="lp-chapters__w">{formatCount(chapterWords(c.body))} words</span>
+                      <span className="lp-chapters__w">{formatCount(chapterWords(c.body, story.format))} words</span>
                     </a>
                   </li>
                 ))}

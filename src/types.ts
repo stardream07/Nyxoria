@@ -42,6 +42,11 @@ export interface Story {
   spoilerSummary?: boolean;
   status: Status;
   chapters: Chapter[];
+  /**
+   * How chapter text is written. Missing means plain text, shown exactly as typed.
+   * 'markdown' reads **bold**, *italic*, ~~strike~~, [links](https://…), > quotes and --- dividers.
+   */
+  format?: 'markdown';
   /** Optional cover artwork URL or asset reference. */
   artwork?: string;
   authorNote?: string;
