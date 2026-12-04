@@ -28,6 +28,8 @@ const PAGES = [
   '#/credits',
   '#/signin',
   '#/signup',
+  '#/stats',
+  '#/story/angel-lantern-room/all',
 ];
 
 try {
