@@ -48,6 +48,8 @@ const GREETINGS: Record<Route['name'], string[]> = {
   lex: ['If you know this word differently, add your voice.'],
   lexnew: ['Explain it as you would to a friend.'],
   signin: ['Your name is already in the ledger, I expect.', 'Judges, your keys are on the card.'],
+  fullwork: ['Every chapter, one long candle.'],
+  stats: ['Every reader leaves a footprint in the dust.'],
   signup: ['Ink on the line, and the doors open.'],
   notfound: ['That shelf seems to be empty.'],
 };

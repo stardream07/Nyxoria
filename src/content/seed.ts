@@ -84,6 +84,6 @@ export function seedSocial(db: DB) {
     { id: 'a-demo-2', userId: 'inkwell', kind: 'announce', at: t0 - 2 * day, storyId: 'tea-for-the-recently-deceased', text: 'Chapter three is with our beta reader.' },
     { id: 'a-demo-3', userId: 'ilios', kind: 'comment', at: t0 - 9 * day, storyId: 'small-garden-after-rain', text: 'Darcy kneeling in the puddle is canon now.' },
   );
-  db.library.hollyhock = { progress: {}, history: [], marks: { 'angel-lantern-room': { at: t0 - 5 * day, note: 'Read it at night. Then read it again in daylight.', rec: true, private: false } }, placeMarks: {}, reactions: { 'angel-lantern-room': ['chills'] }, reads: { 'angel-lantern-room': 2 }, seen: {}, discoveries: {}, artLikes: {} };
+  db.library.hollyhock = { progress: {}, history: [], marks: { 'angel-lantern-room': { at: t0 - 5 * day, note: 'Read it at night. Then read it again in daylight.', rec: true, private: false } }, placeMarks: {}, reactions: { 'angel-lantern-room': ['chills'] }, reads: { 'angel-lantern-room': 2 }, seen: {}, discoveries: {}, artLikes: {}, chapterHits: { 'angel-lantern-room': { c1: 1, c2: 1 } }, fullReads: {} };
   db.collections.push({ id: 'col-demo-1', ownerId: 'wren', name: 'Gentle horrors', description: 'Monsters who mean well.', storyIds: ['angel-lantern-room', 'tea-for-the-recently-deceased'], at: t0 - 10 * day, isPublic: true });
 }

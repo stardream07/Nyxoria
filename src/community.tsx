@@ -201,6 +201,20 @@ export interface Library {
   discoveries: Record<string, number>;
   /** Fan art this profile liked (art id → when). */
   artLikes: Record<string, number>;
+  /** Visits to each chapter (story id → chapter id → count), for writers' statistics. */
+  chapterHits: Record<string, Record<string, number>>;
+  /** Visits to the one-page "Entire work" view, counted apart from chapter hits. */
+  fullReads: Record<string, number>;
+}
+/** Seeded numbers from imaginary demo readers, so writers' charts aren't empty. Always labelled on the stats page. */
+export interface DemoReaders {
+  /** Readers who opened each chapter, by chapter index. */
+  reached: number[];
+  /** Hits on each chapter, by chapter index. */
+  chapterHits: number[];
+  finished: number;
+  fullReads: number;
+  downloads: number;
 }
 export type ActivityKind = 'comment' | 'rec' | 'follow' | 'collection' | 'publish' | 'chapter' | 'announce' | 'thread' | 'reaction' | 'art' | 'lexicon' | 'kudos';
 export interface Activity {
@@ -240,6 +254,22 @@ export interface DB {
   lexLinks: LexLink[];
   /** Kudos: one per account per work, or one per browser for guests. */
   kudos: Kudos[];
+  downloads: { storyId: string; userId?: string; at: number }[];
+  demoReaders: Record<string, DemoReaders>;
+}
+export interface WorkNumbers {
+  hits: number;
+  /** Per chapter: hits, and readers who opened it. */
+  chapters: { id: string; title: string; hits: number; reached: number }[];
+  started: number;
+  finished: number;
+  fullReads: number;
+  downloads: number;
+  kudos: number;
+  bookmarks: number;
+  comments: number;
+  /** How many of the readers are seeded demo readers (0 when none). */
+  demoReaders: number;
 }
 export interface Kudos {
   storyId: string;
@@ -250,7 +280,16 @@ export interface Kudos {
 
 export const ME_ID = 'me';
 const now = () => Date.now();
-export const emptyLibrary = (): Library => ({ progress: {}, history: [], marks: {}, placeMarks: {}, reactions: {}, reads: {}, seen: {}, discoveries: {}, artLikes: {} });
+export const emptyLibrary = (): Library => ({ progress: {}, history: [], marks: {}, placeMarks: {}, reactions: {}, reads: {}, seen: {}, discoveries: {}, artLikes: {}, chapterHits: {}, fullReads: {} });
+
+/** Demo readers for the demo stories: where imaginary readers stopped. Shown only on writers' statistics, labelled. */
+const DEMO_READERS: Record<string, DemoReaders> = {
+  'angel-lantern-room': { reached: [41, 26], chapterHits: [58, 33], finished: 22, fullReads: 9, downloads: 6 },
+  'tea-for-the-recently-deceased': { reached: [33, 17], chapterHits: [44, 19], finished: 14, fullReads: 4, downloads: 3 },
+  'what-the-dust-remembers': { reached: [24], chapterHits: [30], finished: 19, fullReads: 0, downloads: 2 },
+  'small-garden-after-rain': { reached: [29], chapterHits: [35], finished: 25, fullReads: 0, downloads: 4 },
+  dreams: { reached: [12], chapterHits: [15], finished: 8, fullReads: 0, downloads: 1 },
+};
 export const emptyFollows = (): Follows => ({ authors: [], fandoms: [], stories: [] });
 export const newUser = (id: string, name: string, extra: Partial<User> = {}): User => ({
   id, name, pronouns: '', bio: '', avatar: null, banner: null, accent: '#8a6b2f', joined: now(), messages: 'everyone', showActivity: true, fandoms: [], ships: [], ...extra,
@@ -260,7 +299,7 @@ export const newUser = (id: string, name: string, extra: Partial<User> = {}): Us
 function initialDB(): DB {
   const db: DB = {
     v: 3, current: ME_ID, users: {}, follows: {}, blocks: {}, conversations: [], notifications: [], announcements: [], comments: [],
-    reports: [], threads: [], collections: [], library: {}, activity: [], storySettings: {}, art: [], lexicon: [], lexLinks: [], kudos: undefined as unknown as Kudos[],
+    reports: [], threads: [], collections: [], library: {}, activity: [], storySettings: {}, art: [], lexicon: [], lexLinks: [], kudos: undefined as unknown as Kudos[], downloads: [], demoReaders: structuredClone(DEMO_READERS),
   };
   const lex = seedLexicon();
   db.lexicon = lex.entries;
@@ -361,6 +400,8 @@ function normalize(db: DB): DB {
   seedAccounts(db);
   // Demo kudos are seeded once, for new and older saves alike.
   if (!Array.isArray(db.kudos)) db.kudos = seedKudos(db);
+  if (!Array.isArray(db.downloads)) db.downloads = [];
+  if (!db.demoReaders || typeof db.demoReaders !== 'object') db.demoReaders = structuredClone(DEMO_READERS);
   return db;
 }
 
@@ -492,6 +533,11 @@ export interface SocialState {
   hasKudos: (storyId: string) => boolean;
   /** Leaves kudos once. Returns false if already given (or it's the reader's own work). */
   giveKudos: (story: Story) => boolean;
+  /** A visit to the one-page "Entire work" view. */
+  recordFullRead: (storyId: string) => void;
+  recordDownload: (storyId: string) => void;
+  /** Everything a writer sees about one work, across this device's profiles plus labelled demo readers. */
+  workStats: (story: Story) => WorkNumbers;
 }
 
 const Ctx = createContext<SocialState | null>(null);
@@ -798,6 +844,8 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
         l.history = [{ storyId: sid, chapterId: cid, at: now() }, ...l.history.filter((h) => !(h.storyId === sid && h.chapterId === cid))].slice(0, 200);
         l.reads[sid] = (l.reads[sid] ?? 0) + 1;
         l.seen[sid] = now();
+        const ch = (l.chapterHits[sid] ??= {});
+        ch[cid] = (ch[cid] ?? 0) + 1;
       }),
     markSeen: (sid) => mutate((d) => { d.library[d.current].seen[sid] = now(); }),
     removeFromLibrary: (sid) =>
@@ -1023,7 +1071,44 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
     bookmarkCount: (sid) => allLibs.filter((l) => l.marks[sid]).length + db.collections.filter((c) => c.storyIds.includes(sid)).length,
     commentCount: (sid) => db.comments.filter((c) => c.storyId === sid && !c.deleted && !c.hidden).length,
     readerCount: (sid) => allLibs.filter((l) => (l.reads[sid] ?? 0) > 0).length,
-    hitCount: (sid) => allLibs.reduce((n, l) => n + (l.reads[sid] ?? 0), 0),
+    hitCount: (sid) => {
+      const demo = db.demoReaders[sid];
+      const fromDemo = demo ? demo.chapterHits.reduce((a, b) => a + b, 0) + demo.fullReads : 0;
+      return allLibs.reduce((n, l) => n + (l.reads[sid] ?? 0) + (l.fullReads[sid] ?? 0), 0) + fromDemo;
+    },
+    recordFullRead: (sid) =>
+      mutate((d) => {
+        const l = d.library[d.current];
+        l.fullReads[sid] = (l.fullReads[sid] ?? 0) + 1;
+        l.seen[sid] = now();
+      }),
+    recordDownload: (sid) => mutate((d) => { d.downloads.push({ storyId: sid, userId: signedIn ? d.current : undefined, at: now() }); }),
+    workStats: (story) => {
+      const sid = story.id;
+      const demo = db.demoReaders[sid];
+      const libs = Object.values(db.library);
+      const opened = (l: Library, cid: string) => (l.chapterHits[sid]?.[cid] ?? 0) > 0 || l.history.some((h) => h.storyId === sid && h.chapterId === cid) || !!l.progress[sid]?.done.includes(cid);
+      const chapters = story.chapters.map((ch, i) => ({
+        id: ch.id,
+        title: ch.title ?? `Chapter ${i + 1}`,
+        hits: libs.reduce((n, l) => n + (l.chapterHits[sid]?.[ch.id] ?? 0), 0) + (demo?.chapterHits[i] ?? 0),
+        reached: libs.filter((l) => opened(l, ch.id)).length + (demo?.reached[i] ?? 0),
+      }));
+      const finished = libs.filter((l) => story.chapters.length > 0 && story.chapters.every((ch) => l.progress[sid]?.done.includes(ch.id))).length + (demo?.finished ?? 0);
+      const started = libs.filter((l) => !!l.progress[sid] || (l.reads[sid] ?? 0) > 0 || (l.fullReads[sid] ?? 0) > 0).length + (demo?.reached[0] ?? 0);
+      return {
+        hits: value.hitCount(sid),
+        chapters,
+        started,
+        finished,
+        fullReads: libs.reduce((n, l) => n + (l.fullReads[sid] ?? 0), 0) + (demo?.fullReads ?? 0),
+        downloads: db.downloads.filter((x) => x.storyId === sid).length + (demo?.downloads ?? 0),
+        kudos: value.kudosFor(sid).total,
+        bookmarks: value.bookmarkCount(sid),
+        comments: value.commentCount(sid),
+        demoReaders: demo?.reached[0] ?? 0,
+      };
+    },
     kudosFor: (sid) => {
       const list = db.kudos.filter((k) => k.storyId === sid);
       const users = list.filter((k) => k.userId && db.users[k.userId] && !blocked(db, meId, k.userId)).map((k) => k.userId!);

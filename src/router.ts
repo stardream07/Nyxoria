@@ -31,6 +31,10 @@ export type Route =
   | { name: 'lex'; id: string }
   | { name: 'lexnew'; query: string }
   /** Demo sign-in and sign-up. `next` in the query is where to return afterwards. */
+  /** Every chapter on one page ("Entire work"), counted apart from chapter hits. */
+  | { name: 'fullwork'; id: string }
+  /** A writer's statistics for their own works. */
+  | { name: 'stats' }
   | { name: 'signin'; query: string }
   | { name: 'signup'; query: string }
   | { name: 'notfound' };
@@ -49,6 +53,7 @@ export function parseHash(hash: string): Route {
   switch (parts[0]) {
     case 'story': {
       if (!parts[1]) return { name: 'notfound' };
+      if (parts[2] === 'all') return { name: 'fullwork', id: parts[1] };
       const n = parts[2] ? Number.parseInt(parts[2], 10) : undefined;
       const atRaw = params.get('at');
       const at = atRaw === null ? undefined : Number.parseFloat(atRaw);
@@ -98,6 +103,8 @@ export function parseHash(hash: string): Route {
     case 'art':
       if (!parts[1]) return { name: 'gallery', query };
       return parts[2] === 'edit' ? { name: 'artform', id: parts[1] } : { name: 'art', id: parts[1] };
+    case 'stats':
+      return { name: 'stats' };
     case 'signin':
       return { name: 'signin', query };
     case 'signup':
@@ -139,6 +146,8 @@ export const hrefs = {
   art: (id: string) => `#/art/${encodeURIComponent(id)}`,
   artEdit: (id: string) => `#/art/${encodeURIComponent(id)}/edit`,
   shelf: (id: string) => `#/shelf/${encodeURIComponent(id)}`,
+  fullWork: (id: string) => `#/story/${encodeURIComponent(id)}/all`,
+  stats: () => '#/stats',
   signin: (next = '') => (next ? `#/signin?${new URLSearchParams({ next })}` : '#/signin'),
   signup: (next = '') => (next ? `#/signup?${new URLSearchParams({ next })}` : '#/signup'),
   babel: (query = '') => (query ? `#/babel?${query}` : '#/babel'),

@@ -27,6 +27,7 @@ const PAGES = {
   reader: () => import('./pages/Reader'),
   write: () => import('./pages/Write'),
   auth: () => import('./pages/Auth'),
+  stats: () => import('./pages/Stats'),
 };
 /**
  * One promise per page chunk. Once it resolves it is marked fulfilled, which React's use() reads synchronously,
@@ -74,6 +75,8 @@ const FandomPage = lazyPage(PAGES.fandoms, 'FandomPage');
 const Reader = lazyPage(PAGES.reader, 'Reader');
 const StoryHome = lazyPage(PAGES.reader, 'StoryHome');
 const Write = lazyPage(PAGES.write, 'Write');
+const FullWork = lazyPage(PAGES.reader, 'FullWork');
+const StatsPage = lazyPage(PAGES.stats, 'StatsPage');
 const SignInPage = lazyPage(PAGES.auth, 'SignInPage');
 const SignUpPage = lazyPage(PAGES.auth, 'SignUpPage');
 
@@ -112,6 +115,8 @@ const SECTION: Record<string, string> = {
   lexnew: 'commons',
   signin: 'hall',
   signup: 'hall',
+  fullwork: 'room',
+  stats: 'commons',
   notfound: 'hall',
 };
 
@@ -247,6 +252,12 @@ function Shell() {
       break;
     case 'lexnew':
       page = <SignInGate action="add a word to the cabinet" title="Sign in to add a word"><LexForm key={`${route.query}|${meId}`} query={route.query} /></SignInGate>;
+      break;
+    case 'fullwork':
+      page = <FullWork key={`${route.id}|${meId}`} storyId={route.id} />;
+      break;
+    case 'stats':
+      page = <SignInGate action="see statistics for your works" title="Sign in to see your statistics"><StatsPage key={meId} /></SignInGate>;
       break;
     case 'signin':
       page = <SignInPage key={route.query} query={route.query} />;

@@ -110,6 +110,7 @@ function UserMenu({ route, onNavigate }: { route: Route; onNavigate: () => void 
       <nav className="user-menu__links" aria-label="Your account">
         <a role="menuitem" href={hrefs.author('me')} aria-current={route.name === 'author' && (route.id === 'me' || route.id === c.meId) ? 'page' : undefined} onClick={onNavigate}>My Profile</a>
         <a role="menuitem" href={hrefs.library()} aria-current={at('library')} onClick={onNavigate}>My Library</a>
+        <a role="menuitem" href={hrefs.stats()} aria-current={at('stats')} onClick={onNavigate}>My Statistics</a>
         <a role="menuitem" href={hrefs.following()} aria-current={at('following')} onClick={onNavigate}>Following <Badge n={fresh} label="new chapters" /></a>
         <a role="menuitem" href={hrefs.inbox()} aria-current={at('inbox')} onClick={onNavigate}>Inbox <Badge n={c.unreadMessages} label="unread messages" /></a>
         <a role="menuitem" href={hrefs.notifications()} aria-current={at('notifications')} onClick={onNavigate}>Notifications <Badge n={c.unreadNotifications} label="unread notifications" /></a>

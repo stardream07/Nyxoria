@@ -6,6 +6,7 @@ import { BookmarkStory, CommentTree, Comments, Discussions, ParagraphPanel, Reac
 import { Icon } from '../components/Icon';
 import { useGlossaryEntries } from '../components/Glossary';
 import { KudosBox, WorkStats } from '../components/Kudos';
+import { downloadWork } from '../download';
 import { FollowButton } from '../components/Social';
 import { StoryLanding } from '../components/StoryLanding';
 import { LibraryLoading, authorName } from '../components/StoryMeta';
@@ -235,6 +236,9 @@ export function StoryHome({ storyId, thread }: { storyId: string; thread?: strin
             <Reactions storyId={story.id} />
           </div>
           <p className="room-begin__more">
+            {story.chapters.length > 1 && <a href={hrefs.fullWork(story.id)}>Entire work on one page</a>}
+            <DownloadButton story={story} />
+            {owner === meId && <a href={hrefs.stats()}>Your statistics</a>}
             <a href={hrefs.studio(story.id)}>Open in the Atelier</a>
             {story.source === 'local' && owner === meId && <a href={hrefs.write(story.id)}>Edit text</a>}
           </p>
@@ -261,6 +265,74 @@ function NotFound() {
         <p>That story is not on the shelves.</p>
         <a className="btn" href={hrefs.archive()}>Back to the archive</a>
       </section>
+    </main>
+  );
+}
+
+/** Downloads the work as an HTML file and counts it for the writer's statistics. */
+function DownloadButton({ story }: { story: Story }) {
+  const { recordDownload } = useCommunity();
+  return (
+    <button type="button" className="link-btn" onClick={() => { downloadWork(story, authorName(story)); recordDownload(story.id); }}>
+      Download (HTML)
+    </button>
+  );
+}
+
+/** Every chapter on one page. Counted as an "Entire work" view, apart from chapter hits. */
+export function FullWork({ storyId }: { storyId: string }) {
+  const { prefs, getStory, getAppearance, getDesign, libraryReady } = useApp();
+  const { recordFullRead } = useCommunity();
+  const story = getStory(storyId);
+  const design = getDesign(storyId);
+  const glossary = useGlossaryEntries(design.glossary);
+  const appearance = getAppearance(storyId);
+  const style = story ? roomStyle(appearance.theme, prefs) : undefined;
+  useRoomChrome(style);
+  const counted = useRef('');
+  useEffect(() => {
+    if (!story || counted.current === story.id) return;
+    counted.current = story.id;
+    recordFullRead(story.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storyId, !!story]);
+  const parsed = useMemo(() => story?.chapters.map((c) => parseChapter(c.body)) ?? [], [story]);
+  if (!story) return libraryReady ? <NotFound /> : <LibraryLoading />;
+  const many = story.chapters.length > 1;
+  return (
+    <main id="main" className="room room--full" style={style}>
+      <header className="room-full__head">
+        <a href={hrefs.landing(story.id)}>← {story.title}</a>
+        <h1>{story.title}</h1>
+        <p className="room-full__by">by {authorName(story)} · Entire work, {story.chapters.length} {many ? 'chapters' : 'chapter'}</p>
+        <WorkStats story={story} />
+        <div className="row">
+          <ModeSwitch />
+          <DownloadButton story={story} />
+        </div>
+      </header>
+      {story.chapters.map((ch, i) => (
+        <div key={ch.id} className="room__chapter room-full__chapter" id={`chapter-${i + 1}`}>
+          <ChapterView
+            blocks={parsed[i].blocks}
+            sceneThemes={Array.from({ length: parsed[i].sceneCount }, (_, n) => resolveTheme(appearance, ch.id, n))}
+            layers={design.layers.filter((l) => l.chapterId === ch.id)}
+            // Only the first chapter keeps its opening veil; the rest simply follow on.
+            design={i === 0 ? design : { ...design, chapter: { ...design.chapter, opening: design.chapter.opening === 'veil' ? 'fade' : design.chapter.opening } }}
+            prefs={prefs}
+            kicker={many ? `Chapter ${i + 1} of ${story.chapters.length}` : undefined}
+            title={ch.title ?? (many ? `Chapter ${i + 1}` : story.title)}
+            glossary={glossary}
+          />
+        </div>
+      ))}
+      <div className="room__foot">
+        <KudosBox story={story} />
+        <div className="room-actions">
+          <BookmarkStory story={story} />
+          <FollowButton kind="stories" id={story.id} />
+        </div>
+      </div>
     </main>
   );
 }
@@ -304,8 +376,12 @@ export function Reader({ storyId, chapterNumber, at, para, comment }: { storyId:
   const paras = useMemo(() => parsed.blocks.filter((b) => b.kind === 'p').map((b) => b.text), [parsed]);
   const ids = useMemo(() => paragraphIds(paras), [paras]);
 
+  // One hit per chapter opened (the ref stops React's development double-run from counting it twice).
+  const visited = useRef('');
   useEffect(() => {
-    if (story && chapter) recordVisit(story.id, chapter.id);
+    if (!story || !chapter || visited.current === `${story.id}|${chapter.id}`) return;
+    visited.current = `${story.id}|${chapter.id}`;
+    recordVisit(story.id, chapter.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storyId, chapter?.id]);
 
