@@ -119,8 +119,25 @@ Dec 3 2026: 699 checks in 21 suites, all passing. They include axe-core (WCAG 2.
 both lighting modes, contrast on every main page, and a sweep at 390, 768, 1024 and 1440 px in both modes with no
 sideways overflow and no gap under the footer.
 
+Dec 4 2026 (hackathon plan, `.kiro/specs/hackathon-submission`): 828 checks in 26 suites, all passing. New suites
+cover demo sign-in (`t-auth`), kudos (`t-kudos`), the chapter tracker (`t-tracker`), statistics and downloads
+(`t-stats`), Markdown (`t-markdown`) and the GitHub Pages sub-path build (`t-pages`). axe now scans 23 pages in both
+lighting modes.
+
+## Markdown
+- Per story: `Story.format = 'markdown'`, or missing for plain text. Plain text is never parsed, so older stories
+  and their comment anchors are unchanged.
+- `parseChapter(body, format)` removes the syntax and returns spans, so comments, layers, glossary marks and
+  selections all use the displayed text. Supported: `**bold**`, `*italic*` / `_italic_`, `~~strike~~`,
+  `[text](https://…)`, `> quote` paragraphs, `---` dividers (scene breaks), and `\` escapes.
+- Not supported: headings, lists, images, code, tables and raw HTML. They show as typed.
+- Changing an existing story from plain to Markdown (or back) changes its displayed text, so comments on words that
+  contained syntax may move to the first matching words or drop their highlight.
+
 ## Limits
-- Single device, no accounts or sync. "Popular" counts activity from profiles on this device.
+- Single device, no sync. Accounts are demo-grade (salted SHA-256 in localStorage, no server), and "Demo: act as
+  another profile" switches without a password. "Popular" counts activity from profiles on this device.
+- Kudos, hits and downloads count profiles in this browser plus the labelled demo readers.
 - Babel Cabinet voices and connections on the demo entries are written as the demo profiles, like the demo stories.
 - The fandom and ship list is a curated demo seed, not a live AO3 tag export.
 - AI features need a configured OpenAI-compatible service; without one, only labelled rule-based help is offered.

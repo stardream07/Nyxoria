@@ -11,8 +11,14 @@ What's inside:
   and exploring.
 - **Reading Room**: immersive or distraction-free reading, passage and word-level comments, bookmarks, and glossary
   notes on words writers explain.
-- **Write and the Atelier**: a five-step writing flow, then a design studio for palettes, covers, chapter motion,
-  narrative layers, custom particle effects, drawings and glossary notes, with undo and redo.
+- **Write and the Atelier**: a five-step writing flow in plain text or optional Markdown (toolbar, Ctrl+B / Ctrl+I,
+  preview), then a design studio for palettes, covers, chapter motion, narrative layers, custom particle effects,
+  drawings and glossary notes, with undo and redo.
+- **Appreciation and statistics**: kudos with names, AO3-style counts on every work, a chapter tracker that opens
+  the first chapter you haven't read, and writer statistics (hits per chapter, entire-work views counted apart,
+  downloads, how many readers finished). Works download as standalone HTML.
+- **Sign-in**: demo-grade accounts kept in this browser (salted password hashes). Guests read freely and are asked
+  to sign in before they write, comment, follow or bookmark.
 - **Fandom library**: 209 well-known fandoms on nine shelves with their famous ships and ship names (search
   "Drarry" or "Destiel"). Readers add their own fandoms, characters, ships and ship names, and list favourite ships
   on their profile.

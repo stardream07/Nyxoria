@@ -17,7 +17,7 @@ always set the decoration aside.
 ## Links
 - **Live app:** https://stardream07.github.io/Nyxoria/
 - **Code:** https://github.com/stardream07/Nyxoria (MIT licence; Kiro steering and specs in `/.kiro`)
-- **Video:** [paste the YouTube link]
+- **Video:** [paste the YouTube link] (2:22, recorded by `demo/record.mjs`; narration in `demo/SCRIPT.md`)
 
 ## Judge accounts
 Sign in from the button at the top right (or go to `#/signin`). The sign-in page also lists these, with a "Fill in"
@@ -59,6 +59,13 @@ actually feels gothic, without ever trapping a reader who just wants plain text.
   "bring it to life" three ways: let AI suggest, start from a starter set, or make it yourself (an effect maker, uploads,
   describe an effect in words, a drawing pad). AI never changes a work on its own. Every suggestion is previewed on a
   copy, labelled "AI-suggested", and accepted or rejected one by one, with undo and redo.
+- **Markdown, if you want it.** Each story is plain text (shown exactly as typed) or Markdown: bold, italic,
+  strikethrough, links, quotes and dividers, with a toolbar, Ctrl+B / Ctrl+I and a live preview. Only http(s) links
+  become links.
+- **Writer statistics and downloads.** Hits per chapter, "entire work" views counted separately, how many readers
+  reached each chapter and finished, and download counts. Any work downloads as a standalone HTML file.
+- **Chapter tracker.** My Library, Following and archive cards show "New: chapter N" and a "Continue at chapter N"
+  link that opens the first chapter you haven't read.
 - **Fandom library.** 209 well-known fandoms on nine shelves, with their famous ships and ship names. Search
   "Drarry" or "Destiel". Readers add their own fandoms, ships and ship names.
 - **The Gallery.** Fan art with required picture descriptions, spoiler and mature veils, plus public-domain
@@ -85,8 +92,8 @@ actually feels gothic, without ever trapping a reader who just wants plain text.
   worked through it one task at a time. The final submission tasks are in `/.kiro/specs/hackathon-submission/`.
 - **Steering.** `/.kiro/steering/` holds the product rules (readers in control, AI never edits without permission,
   honest labels), the tech conventions and the folder map. Kiro followed them in every task.
-- **Tests as the definition of done.** Every task ended with a build and the full Playwright suite: 23 suites and
-  more than 750 checks. Those include axe-core WCAG 2.1 A/AA scans of 21 pages in both lighting modes, a contrast
+- **Tests as the definition of done.** Every task ended with a build and the full Playwright suite: 26 suites and
+  828 checks. Those include axe-core WCAG 2.1 A/AA scans of 23 pages in both lighting modes, a contrast
   check on every main page, and a check that the production build works from the GitHub Pages sub-path.
 - **Visual review.** Kiro screenshotted every new page at phone, tablet and desktop widths in both lighting modes and
   fixed what it found. For example: a render loop in suggestion previews, a public-domain plate with a blank text-wrap
@@ -118,7 +125,8 @@ TypeScript, React, Vite, Playwright, axe-core, the Web Crypto API, IndexedDB, Gi
 - **Data is per browser.** There is no backend. Each judge gets the full demo in their own browser, and accounts are
   demo-grade (salted password hashes, kept locally), labelled as such in the app.
 - **AI is optional.** On the static host there is no AI server, so the Atelier offers its rule-based helper instead,
-  labelled "Rule-based suggestion". The video shows the AI review flow with a mocked model, and says so.
+  labelled "Rule-based suggestion". The video shows that rule-based helper, with its label on screen. With a
+  configured AI service (see `.env.example`), the same review flow shows "AI-suggested" instead.
 - **Third-party material:**
   - Public-domain and CC0 images from Wikimedia Commons: engravings, botanical plates, and illustrations by Tenniel,
     Paget, Leech, Clarke, Rackham, Crane and Jacomb-Hood.

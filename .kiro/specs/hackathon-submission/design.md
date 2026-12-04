@@ -38,10 +38,15 @@ flowchart LR
 - `#/stats` aggregates across profiles: per-chapter reach = profiles whose history includes that chapter.
 
 ## Markdown
-- `Story.format = 'markdown'` turns on inline parsing in `ChapterView.paragraphText`: syntax is stripped, and bold,
-  italic, strike and link spans become marks through `splitMarks`, so comments, glossary words and selections share
-  one coordinate system on the displayed text. Paragraph ids still hash the stored text.
-- Plain stories never go through the parser.
+- `Story.format = 'markdown'` (missing means plain) is passed to `parseChapter(body, format)`. For Markdown, each
+  paragraph's `Block.text` is the displayed text with the syntax removed, plus `spans` (bold, italic, strike, link)
+  and a `quote` flag. Dividers (`---`, `***`) were already scene breaks.
+- Because every consumer reads `Block.text`, comments, glossary words, layers, selections, paragraph ids, word counts,
+  the AI payload and the download all use one coordinate system: the text on the page.
+- `ChapterView.paragraphText` adds the spans as extra marks for `splitMarks`, so styles and highlights can overlap.
+- Links are made only for `http(s)://` addresses, open in a new tab with `rel="noopener noreferrer nofollow"`, and
+  anything else stays as typed text. The download escapes all text first.
+- Plain stories never go through the inline parser, so their text, ids and offsets are unchanged.
 
 ## Testing
 One Playwright suite per feature (`t-auth`, `t-kudos`, `t-tracker`, `t-stats`, `t-markdown`), plus the existing 21
