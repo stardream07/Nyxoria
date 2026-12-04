@@ -756,10 +756,11 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
         for (const n of d.notifications) if (n.userId === d.current && n.kind === 'message' && n.href === `#/inbox/${cid}`) n.read = true;
       }),
     unreadIn,
-    unreadMessages: myConversations.reduce((n, c) => n + unreadIn(c), 0),
+    // Guests have no inbox or notifications of their own, so they see no counts.
+    unreadMessages: signedIn ? myConversations.reduce((n, c) => n + unreadIn(c), 0) : 0,
 
     notifications: myNotifications,
-    unreadNotifications: myNotifications.filter((n) => !n.read).length,
+    unreadNotifications: signedIn ? myNotifications.filter((n) => !n.read).length : 0,
     markNotificationsRead: (ids) => mutate((d) => { for (const n of d.notifications) if (n.userId === d.current && (!ids || ids.includes(n.id))) n.read = true; }),
     clearNotification: (id) => mutate((d) => { d.notifications = d.notifications.filter((n) => !(n.id === id && n.userId === d.current)); }),
 

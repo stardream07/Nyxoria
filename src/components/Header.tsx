@@ -92,7 +92,7 @@ function UserMenu({ route, onNavigate }: { route: Route; onNavigate: () => void 
   const c = useCommunity();
   const { stories } = useApp();
   const [newName, setNewName] = useState('');
-  const fresh = updatesFor(stories, c).filter((u) => u.isNew).length;
+  const fresh = c.signedIn ? updatesFor(stories, c).filter((u) => u.isNew).length : 0;
   const at = (n: Route['name']) => (route.name === n ? 'page' : undefined);
   return (
     <div className="user-menu__panel" role="menu">
