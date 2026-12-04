@@ -71,6 +71,7 @@ await ctx.addInitScript(() => {
   document.addEventListener('DOMContentLoaded', mount);
 });
 
+const tVideo = Date.now();
 const p = await ctx.newPage();
 // The recording starts with the tab, so open on the site's night colour instead of a white page.
 await p.setContent('<body style="margin:0;background:#0d0a12"></body>');
@@ -331,4 +332,11 @@ Start the dev server (\`npm run dev -- --port 4173\`), then run \`node demo/reco
 script starts from a clean one automatically.
 `;
 await writeFile(join(here, 'SCRIPT.md'), script);
+// Scene timings for demo/narrate.py, which voices each line at the start of its scene.
+const round = (n) => Math.round(n * 10) / 10;
+await writeFile(join(here, 'timings.json'), JSON.stringify({
+  total: round(total),
+  videoOffset: round((t0 - tVideo) / 1000),
+  scenes: timings.map((s) => ({ title: s.title, start: round(s.start), say: s.say })),
+}, null, 2) + '\n');
 console.log(`\nVideo: ${out}\nLength: ${mmss(total)}\nScript: ${join(here, 'SCRIPT.md')}`);

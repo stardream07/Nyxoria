@@ -17,7 +17,8 @@ always set the decoration aside.
 ## Links
 - **Live app:** https://stardream07.github.io/Nyxoria/
 - **Code:** https://github.com/stardream07/Nyxoria (MIT licence; Kiro steering and specs in `/.kiro`)
-- **Video:** [paste the YouTube link] (2:22, recorded by `demo/record.mjs`; narration in `demo/SCRIPT.md`)
+- **Video:** [paste the YouTube link] (2:22, recorded by `demo/record.mjs`; the narration in `demo/SCRIPT.md` is
+  voiced by `demo/narrate.py` with Kokoro, an open-source text-to-speech model, so the voice is synthetic)
 
 ## Judge accounts
 Sign in from the button at the top right (or go to `#/signin`). The sign-in page also lists these, with a "Fill in"

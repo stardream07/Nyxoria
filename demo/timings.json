@@ -1,0 +1,17 @@
+{
+  "total": 142.7,
+  "videoOffset": 0.9,
+  "scenes": [
+    { "title": "The Threshold", "start": 0, "say": "This is Nyxoria, a fan fiction archive built as a twilight labyrinth of books. A candlelit door opens once, and you can skip it. Each corridor is a wing: fandoms, genres, new arrivals, rare books." },
+    { "title": "Sign in", "start": 15.7, "say": "Anyone can read as a guest. To leave your name on kudos, comment or write, you sign in. Judges have their own account on the sign-in card." },
+    { "title": "Chapter tracker", "start": 27.8, "say": "Readers asked for a chapter tracker. A new chapter came out since I last read this, so my library says so, and one click opens it." },
+    { "title": "A dressed story", "start": 39.4, "say": "Here’s a story dressed by its writer. The chapter opens behind a veil, light drifts across the page, and the mood shifts as you read. One switch turns it into plain, distraction-free text, and back again." },
+    { "title": "Kudos", "start": 58.0, "say": "At the end of a chapter readers leave kudos, and the author is notified. Every work shows its words, kudos, bookmarks and hits." },
+    { "title": "The Atelier", "start": 68.4, "say": "In the Atelier, writers can ask for help. Here the rule-based helper suggests a look. Every suggestion is labelled, previewed on a copy, and accepted or rejected one by one, with undo." },
+    { "title": "Glossary notes", "start": 84.9, "say": "Writers can explain words readers may not know. The Atelier finds Babel Cabinet words in the story. Readers then tap the word for the note, in either reading mode." },
+    { "title": "Writer statistics", "start": 100.7, "say": "Writers asked where readers stop. Switching to the demo writer Wren: hits per chapter, entire-work views counted apart, downloads, and where readers drop off." },
+    { "title": "The Gallery", "start": 112.4, "say": "The Gallery hangs fan art beside the rare books’ original illustrations. Every picture needs a description, and mature art stays veiled until you choose." },
+    { "title": "The Babel Cabinet", "start": 123.2, "say": "The Babel Cabinet is a lexicon written by readers: one shared summary, and individual voices underneath. Following a word into another language opens a hidden room, the Translators’ Alcove." },
+    { "title": "Closing", "start": 136.1, "say": "Nyxoria. Haunting on the outside, made for reading on the inside. Built with Kiro." }
+  ]
+}
