@@ -5,3 +5,5 @@ tests/e2e/.shots
 .env
 .env.*
 !.env.example
+demo/*.webm
+demo/*.mp4
