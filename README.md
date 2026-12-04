@@ -31,6 +31,8 @@ What's inside:
 
 **Live demo:** https://stardream07.github.io/Nyxoria/ (judge accounts are listed on the sign-in page).
 Licence: MIT (see `LICENSE`). Built with Kiro: steering and specs are in `.kiro/`.
+Third-party content keeps its own terms: public-domain and CC0 images from Wikimedia Commons, CC0 texts from
+Standard Ebooks, and fonts under the SIL Open Font License. Every source is listed on the in-app Credits page.
 
 Built with Vite, React 19 and TypeScript. There is no backend yet: stories, designs, comments, follows and
 uploaded images are saved in your browser (localStorage and IndexedDB). Several local profiles can share
